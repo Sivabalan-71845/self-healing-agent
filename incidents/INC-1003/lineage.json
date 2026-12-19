@@ -1,0 +1,43 @@
+{
+ "nodes": [
+  {
+   "id": "carrier_tracking_api",
+   "type": "external_api",
+   "limit": "documented 600 requests/min"
+  },
+  {
+   "id": "tracking_ingest",
+   "type": "ingestion_job"
+  },
+  {
+   "id": "fact_tracking_events",
+   "type": "table"
+  },
+  {
+   "id": "eta_prediction_model",
+   "type": "ml_feature_pipeline"
+  },
+  {
+   "id": "customer_tracking_page",
+   "type": "app"
+  }
+ ],
+ "edges": [
+  {
+   "from": "carrier_tracking_api",
+   "to": "tracking_ingest"
+  },
+  {
+   "from": "tracking_ingest",
+   "to": "fact_tracking_events"
+  },
+  {
+   "from": "fact_tracking_events",
+   "to": "eta_prediction_model"
+  },
+  {
+   "from": "fact_tracking_events",
+   "to": "customer_tracking_page"
+  }
+ ]
+}

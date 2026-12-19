@@ -1,0 +1,23 @@
+id: app_code_defect
+name: Framework or application-code defects
+description: A bug in ingestion framework or application code (exception, wrong logic, regression) introduced by a code change.
+signals: [traceback, exception, NullPointer, KeyError, TypeError, regression, after release, stack trace]
+hypotheses:
+  - id: regression_from_commit
+    statement: A recent commit introduced a bug in the code path that fails.
+    confirm_if: Stack trace points to a file changed in a recent commit, failures start after it.
+    reject_if: Failing code unchanged.
+  - id: unhandled_edge_case
+    statement: Existing code cannot handle a new input condition (edge case).
+    confirm_if: Exception triggered by a specific input; code unchanged.
+    reject_if: Input normal.
+  - id: framework_dependency_bug
+    statement: A framework/library bug or incompatible version.
+    confirm_if: Error inside library frames after a version change.
+    reject_if: No library changes.
+evidence:
+  - {tool: search_logs, args: {pattern: "traceback|exception|error|at |line \\d+"}, why: stack traces}
+  - {tool: git_log, args: {max_count: 15}, why: recent code changes}
+  - {tool: git_ls_files, args: {rev: HEAD}, why: map stack trace to files}
+  - {tool: get_run_history, args: {last_n: 20}, why: when failures started}
+missing_evidence_checklist: [full stack trace, diff of suspect commit, input that triggered it]

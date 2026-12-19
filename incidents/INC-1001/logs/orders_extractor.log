@@ -1,0 +1,4 @@
+2026-12-13T19:00:01Z INFO  orders_extractor v2.4.0 starting (schema version 7)
+2026-12-13T19:00:02Z INFO  writing to raw.orders with columns [order_id, cust_id, order_ts, amount, currency, status]
+2026-12-13T19:22:40Z INFO  load complete rows=179955
+2026-12-14T01:21:05Z INFO  load complete rows=181002

@@ -1,0 +1,4 @@
+2026-12-14T18:02:11Z terraform apply -auto-approve (pipeline: infra-cleanup)
+2026-12-14T18:02:40Z google_bigquery_dataset_iam_member.loader_editor: Destroying... [id=logistics_mart/roles/bigquery.dataEditor/serviceAccount:sa-loader]
+2026-12-14T18:02:41Z google_bigquery_dataset_iam_member.loader_editor: Destruction complete after 1s
+2026-12-14T18:02:42Z Apply complete! Resources: 0 added, 0 changed, 1 destroyed.

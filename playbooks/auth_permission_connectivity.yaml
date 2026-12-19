@@ -1,0 +1,23 @@
+id: auth_permission_connectivity
+name: Authentication, permissions, connectivity
+description: Credentials expired/rotated, a service account or role lost access, network/firewall/DNS/TLS blocks a connection.
+signals: [403, 401, permission denied, access denied, unauthorized, forbidden, token expired, connection refused, timeout, DNS, SSL]
+hypotheses:
+  - id: iam_role_removed
+    statement: The identity running the job lost a role/permission (IAM or config change).
+    confirm_if: 403/permission errors start right after an IAM/config change removing a role.
+    reject_if: Permissions unchanged and no 403s.
+  - id: credential_expired_or_rotated
+    statement: A key/secret/token expired or was rotated without updating consumers.
+    confirm_if: 401/invalid credential errors; rotation in change history.
+    reject_if: Credentials valid.
+  - id: network_connectivity
+    statement: Network path (firewall, VPC, DNS, TLS, proxy) blocks the connection.
+    confirm_if: connection refused/timeout/DNS errors; network config change.
+    reject_if: Connections succeed.
+evidence:
+  - {tool: search_logs, args: {pattern: "403|401|denied|forbidden|unauthori|permission|credential|expired|refused|timed out|dns|ssl|tls"}, why: auth/network errors}
+  - {tool: git_log, args: {max_count: 15}, why: IAM/config changes}
+  - {tool: search_all, args: {pattern: "role|member|serviceAccount|service_account|iam|binding|firewall"}, why: IAM / network config}
+  - {tool: get_run_history, args: {last_n: 20}, why: when failures started}
+missing_evidence_checklist: [IAM audit log, secret rotation history, network/firewall change log]

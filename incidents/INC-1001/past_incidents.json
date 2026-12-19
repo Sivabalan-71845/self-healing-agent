@@ -1,0 +1,14 @@
+[
+ {
+  "id": "PI-0311",
+  "title": "stg_shipments broke after producer added column",
+  "root_cause": "schema drift from upstream producer",
+  "class": "schema_contract_change"
+ },
+ {
+  "id": "PI-0290",
+  "title": "Airflow worker CPU high during backfill",
+  "root_cause": "expected backfill load",
+  "class": "infra"
+ }
+]

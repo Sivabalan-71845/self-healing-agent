@@ -1,0 +1,44 @@
+[
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2025-10-20",
+  "value": 58300
+ },
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2025-10-21",
+  "value": 55900
+ },
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2026-11-05",
+  "value": 88120
+ },
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2026-11-06",
+  "value": 87455
+ },
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2026-11-07",
+  "value": 86990
+ },
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2026-11-08",
+  "value": 61210
+ },
+ {
+  "metric": "inventory_movements",
+  "component": "warehouse_inventory_snapshot",
+  "date": "2026-11-09",
+  "value": 57002
+ }
+]

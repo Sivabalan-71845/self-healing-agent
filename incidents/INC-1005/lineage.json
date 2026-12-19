@@ -1,0 +1,34 @@
+{
+ "nodes": [
+  {
+   "id": "crm_contacts",
+   "type": "source"
+  },
+  {
+   "id": "churn_feature_job",
+   "type": "spark_job"
+  },
+  {
+   "id": "customer_churn_scores",
+   "type": "table"
+  },
+  {
+   "id": "retention_campaigns",
+   "type": "app"
+  }
+ ],
+ "edges": [
+  {
+   "from": "crm_contacts",
+   "to": "churn_feature_job"
+  },
+  {
+   "from": "churn_feature_job",
+   "to": "customer_churn_scores"
+  },
+  {
+   "from": "customer_churn_scores",
+   "to": "retention_campaigns"
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+workers: 16
+page_size: 500
+max_retries: 2
+backoff_seconds: 1
+endpoint: https://api.carrier.example/v2/tracking

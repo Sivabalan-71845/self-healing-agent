@@ -1,0 +1,63 @@
+{
+ "nodes": [
+  {
+   "id": "orders_service_db",
+   "type": "source"
+  },
+  {
+   "id": "orders_extractor",
+   "type": "ingestion_job",
+   "repo_path": "ingestion/orders_extractor.py"
+  },
+  {
+   "id": "raw.orders",
+   "type": "table"
+  },
+  {
+   "id": "stg_orders",
+   "type": "dbt_model",
+   "repo_path": "models/staging/stg_orders.sql"
+  },
+  {
+   "id": "fct_daily_revenue",
+   "type": "dbt_model",
+   "sla": "08:00 UTC daily",
+   "owner": "finance-data"
+  },
+  {
+   "id": "exec_revenue_dashboard",
+   "type": "dashboard",
+   "consumers": "CFO office"
+  },
+  {
+   "id": "marketing_attribution",
+   "type": "dbt_model"
+  }
+ ],
+ "edges": [
+  {
+   "from": "orders_service_db",
+   "to": "orders_extractor"
+  },
+  {
+   "from": "orders_extractor",
+   "to": "raw.orders"
+  },
+  {
+   "from": "raw.orders",
+   "to": "stg_orders"
+  },
+  {
+   "from": "stg_orders",
+   "to": "fct_daily_revenue"
+  },
+  {
+   "from": "stg_orders",
+   "to": "marketing_attribution"
+  },
+  {
+   "from": "fct_daily_revenue",
+   "to": "exec_revenue_dashboard"
+  }
+ ]
+}

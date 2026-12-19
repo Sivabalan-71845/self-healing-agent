@@ -1,0 +1,12 @@
+[
+ {
+  "id": "VOL-9",
+  "trigger": true,
+  "ts": "2026-11-09T05:00:00Z",
+  "source": "volume_monitor",
+  "component": "warehouse_inventory_snapshot",
+  "name": "Volume drop",
+  "message": "warehouse_inventory_snapshot movements -35% vs 7-day average",
+  "severity": "medium"
+ }
+]

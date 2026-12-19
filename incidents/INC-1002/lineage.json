@@ -1,0 +1,45 @@
+{
+ "nodes": [
+  {
+   "id": "gcs://carrier-drops/shipments",
+   "type": "bucket"
+  },
+  {
+   "id": "shipment_events_load",
+   "type": "composer_task",
+   "runs_as": "sa-loader"
+  },
+  {
+   "id": "logistics_mart.shipment_events",
+   "type": "bq_table"
+  },
+  {
+   "id": "delivery_sla_report",
+   "type": "report",
+   "sla": "06:00 UTC",
+   "consumers": "ops + customer success"
+  },
+  {
+   "id": "late_delivery_alerts",
+   "type": "service"
+  }
+ ],
+ "edges": [
+  {
+   "from": "gcs://carrier-drops/shipments",
+   "to": "shipment_events_load"
+  },
+  {
+   "from": "shipment_events_load",
+   "to": "logistics_mart.shipment_events"
+  },
+  {
+   "from": "logistics_mart.shipment_events",
+   "to": "delivery_sla_report"
+  },
+  {
+   "from": "logistics_mart.shipment_events",
+   "to": "late_delivery_alerts"
+  }
+ ]
+}

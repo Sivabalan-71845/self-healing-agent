@@ -1,0 +1,23 @@
+id: data_quality_source
+name: Data-quality or unexpected source-data conditions
+description: Source data arrived late, empty, duplicated, with nulls/outliers/invalid values, or volume changed unexpectedly.
+signals: [null rate, duplicate, volume drop, volume spike, outlier, invalid value, late file, empty file, freshness]
+hypotheses:
+  - id: bad_source_values
+    statement: Source data contains invalid/null/outlier values that break checks or numbers.
+    confirm_if: Source sample shows the bad values; DQ check failures.
+    reject_if: Source sample clean.
+  - id: source_volume_or_freshness
+    statement: Source delivered late, partial, empty or duplicated data.
+    confirm_if: Volume/freshness metrics deviate; arrival logs.
+    reject_if: Normal volume and arrival time.
+  - id: legit_business_change
+    statement: The anomaly is a real business change, not a fault (possible false alarm).
+    confirm_if: No errors anywhere; values consistent across sources.
+    reject_if: Errors or inconsistencies found.
+evidence:
+  - {tool: get_metrics, args: {}, why: volume/null/freshness metrics}
+  - {tool: list_bundle, args: {}, why: find source data samples}
+  - {tool: search_logs, args: {pattern: "null|duplicate|invalid|check|expect|quality|empty|rows"}, why: DQ failures}
+  - {tool: get_run_history, args: {last_n: 20}, why: row counts over time}
+missing_evidence_checklist: [source data sample, DQ check results, source system notice]

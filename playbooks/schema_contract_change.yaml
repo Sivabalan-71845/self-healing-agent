@@ -1,0 +1,23 @@
+id: schema_contract_change
+name: Schema or data-contract changes
+description: A column/field/type was added, renamed, removed or changed upstream and broke a consumer or silently produced nulls/stale data.
+signals: [column not found, unrecognized field, type mismatch, null spike, schema drift, contract violation, stale downstream table]
+hypotheses:
+  - id: upstream_column_renamed_or_removed
+    statement: An upstream producer renamed/removed a field that a downstream query or loader depends on.
+    confirm_if: Commit/config diff changes the field AND downstream errors or nulls start after that change.
+    reject_if: Schemas unchanged in the time window.
+  - id: type_or_format_change
+    statement: A field changed type/format (e.g. string->int, date format) breaking parsing.
+    confirm_if: Cast/parse errors and a matching schema change.
+    reject_if: No parse/cast errors.
+  - id: contract_not_enforced
+    statement: The change was allowed because no schema/contract validation guards the interface.
+    confirm_if: No contract check in config/code for that interface.
+    reject_if: Contract check exists and fired.
+evidence:
+  - {tool: git_log, args: {max_count: 20}, why: find recent schema/model changes}
+  - {tool: search_logs, args: {pattern: "column|field|schema|not found|unrecognized|cannot cast|type|null"}, why: schema errors}
+  - {tool: search_all, args: {pattern: "schema|columns|fields"}, why: schema definitions in config}
+  - {tool: get_lineage, args: {node: "<first_affected_component>", direction: upstream, depth: 4}, why: which producer feeds the broken table}
+missing_evidence_checklist: [schema registry / table DDL history, producer commit diff, consumer query]

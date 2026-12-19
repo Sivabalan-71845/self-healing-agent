@@ -1,0 +1,23 @@
+id: sql_transformation_error
+name: SQL or transformation errors
+description: A SQL/dbt/Spark transformation has a logic or syntax error, bad join, wrong filter or division by zero causing failures or wrong numbers.
+signals: [syntax error, division by zero, duplicate rows, row count drop or explosion, wrong aggregates, join fan-out]
+hypotheses:
+  - id: recent_query_change
+    statement: A recent change to the transformation SQL introduced the error or wrong logic.
+    confirm_if: Commit diff touches the query and symptom starts after deploy.
+    reject_if: Query unchanged for a long time.
+  - id: join_or_filter_logic
+    statement: A join/filter condition causes fan-out or drops rows.
+    confirm_if: Row-count metrics jump/drop sharply with no source volume change.
+    reject_if: Row counts consistent with source.
+  - id: runtime_sql_error
+    statement: The engine rejects the query at runtime (syntax, ambiguous column, divide by zero).
+    confirm_if: Engine error in logs.
+    reject_if: No SQL errors.
+evidence:
+  - {tool: search_logs, args: {pattern: "sql|syntax|query|division|ambiguous|duplicate|row"}, why: SQL errors}
+  - {tool: git_log, args: {max_count: 15}, why: recent SQL changes}
+  - {tool: get_metrics, args: {name_contains: row}, why: row count anomalies}
+  - {tool: get_run_history, args: {last_n: 20}, why: when it started}
+missing_evidence_checklist: [compiled query text, row-count history, query plan]

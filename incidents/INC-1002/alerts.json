@@ -1,0 +1,21 @@
+[
+ {
+  "id": "MON-77",
+  "trigger": true,
+  "ts": "2026-12-15T04:30:00Z",
+  "source": "composer",
+  "component": "shipment_events_load",
+  "name": "DAG task failed 3 consecutive times",
+  "message": "shipment_events_load failed (attempt 3/3)",
+  "severity": "critical"
+ },
+ {
+  "id": "MON-78",
+  "ts": "2026-12-15T06:00:00Z",
+  "source": "sla_monitor",
+  "component": "delivery_sla_report",
+  "name": "Report not refreshed",
+  "message": "delivery_sla_report missed 06:00 refresh",
+  "severity": "high"
+ }
+]

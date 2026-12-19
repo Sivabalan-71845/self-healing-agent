@@ -1,0 +1,8 @@
+2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500
+2026-12-16T06:00:01Z DEBUG using api_key=sk_demo_51HxT9zQe8RkLmN2pV4wX7yZa and Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0cmFja2luZyJ9.c2lnbmF0dXJlMTIzNDU2
+2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS

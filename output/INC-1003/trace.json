@@ -1,0 +1,448 @@
+{
+  "incident_id": "INC-1003",
+  "steps": [
+    {
+      "n": 1,
+      "t_s": 0.0,
+      "kind": "stage",
+      "message": "OBSERVE: collecting baseline read-only evidence"
+    },
+    {
+      "n": 2,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "baseline observation",
+      "chars": 404,
+      "ms": 10,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 3,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_alerts -> EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "evidence_id": "EV-002",
+      "reason": "baseline observation",
+      "chars": 287,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 4,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "evidence_id": "EV-003",
+      "reason": "baseline observation",
+      "chars": 619,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 5,
+      "t_s": 0.03,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "baseline observation",
+      "chars": 725,
+      "ms": 6,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 6,
+      "t_s": 0.03,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "fact_tracking_events",
+        "direction": "both",
+        "depth": 4
+      },
+      "evidence_id": "EV-005",
+      "reason": "dependency trace of alerting component",
+      "chars": 248,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 7,
+      "t_s": 0.03,
+      "kind": "stage",
+      "message": "DETECT: real incident vs false alarm, class, severity"
+    },
+    {
+      "n": 8,
+      "t_s": 0.05,
+      "kind": "detect_result",
+      "message": "incident=True class=api_dependency_issue severity=SEV2 first=carrier_tracking_api"
+    },
+    {
+      "n": 9,
+      "t_s": 0.05,
+      "kind": "playbooks",
+      "message": "selected playbooks: ['api_dependency_issue', 'data_pipeline_failure', 'generic']",
+      "playbooks": [
+        "api_dependency_issue",
+        "data_pipeline_failure",
+        "generic"
+      ]
+    },
+    {
+      "n": 10,
+      "t_s": 0.06,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-006",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "429|rate|limit|throttl|retry|too many|5\\d\\d|timeout|page"
+      },
+      "evidence_id": "EV-006",
+      "reason": "playbook: [api_dependency_issue] API errors",
+      "chars": 1987,
+      "ms": 16,
+      "masked": [
+        "JWT",
+        "JWT",
+        "API_KEY",
+        "API_KEY",
+        "SECRET_VALUE",
+        "SECRET_VALUE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 11,
+      "t_s": 0.07,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "playbook: [api_dependency_issue] request and row volume",
+      "chars": 725,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 12,
+      "t_s": 0.1,
+      "kind": "tool_call",
+      "message": "search_all -> EV-007",
+      "tool": "search_all",
+      "args": {
+        "pattern": "rate|limit|concurren|batch|page_size|retries|backoff"
+      },
+      "evidence_id": "EV-007",
+      "reason": "playbook: [api_dependency_issue] client config",
+      "chars": 720,
+      "ms": 33,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 13,
+      "t_s": 0.36,
+      "kind": "tool_call",
+      "message": "git_log -> EV-008",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "evidence_id": "EV-008",
+      "reason": "playbook: [api_dependency_issue] client config/code changes",
+      "chars": 479,
+      "ms": 259,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 14,
+      "t_s": 0.36,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-009",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "evidence_id": "EV-009",
+      "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
+      "chars": 619,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 15,
+      "t_s": 0.36,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-010",
+      "tool": "get_lineage",
+      "args": {
+        "node": "carrier_tracking_api",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "evidence_id": "EV-010",
+      "reason": "playbook: [data_pipeline_failure] find upstream producers",
+      "chars": 152,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 16,
+      "t_s": 0.38,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-011",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "evidence_id": "EV-011",
+      "reason": "playbook: [data_pipeline_failure] job errors",
+      "chars": 1546,
+      "ms": 12,
+      "masked": [
+        "JWT",
+        "API_KEY",
+        "SECRET_VALUE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 17,
+      "t_s": 0.38,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "playbook: [generic] know what evidence exists",
+      "chars": 404,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 18,
+      "t_s": 0.4,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-012",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "evidence_id": "EV-012",
+      "reason": "playbook: [generic] any errors",
+      "chars": 1546,
+      "ms": 16,
+      "masked": [
+        "JWT",
+        "API_KEY",
+        "SECRET_VALUE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 19,
+      "t_s": 0.41,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-013",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "evidence_id": "EV-013",
+      "reason": "playbook: [generic] timeline",
+      "chars": 619,
+      "ms": 7,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 20,
+      "t_s": 0.41,
+      "kind": "tool_call",
+      "message": "search_past_incidents -> EV-014",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)"
+      },
+      "evidence_id": "EV-014",
+      "reason": "playbook: [generic] similar history",
+      "chars": 28,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 21,
+      "t_s": 0.41,
+      "kind": "stage",
+      "message": "INVESTIGATE round 1"
+    },
+    {
+      "n": 22,
+      "t_s": 0.41,
+      "kind": "hypothesis_opened",
+      "message": "H1: The carrier tracking API rate-limited the tracking ingest job due to increased worker concurrency introduced in a recent change.",
+      "hypothesis": "H1",
+      "round": 1,
+      "status": "confirmed"
+    },
+    {
+      "n": 23,
+      "t_s": 0.41,
+      "kind": "hypothesis_confirmed",
+      "message": "H1 confirmed: Recent configuration commit increased workers to 16, spiking request volume beyond the 600 requests/min API limit and causing 429 errors and skipped pages.",
+      "hypothesis": "H1",
+      "round": 1,
+      "evidence": [
+        "EV-004",
+        "EV-006",
+        "EV-008"
+      ]
+    },
+    {
+      "n": 24,
+      "t_s": 0.41,
+      "kind": "hypothesis_opened",
+      "message": "H2: An API contract or schema change caused parsing errors and data drop.",
+      "hypothesis": "H2",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 25,
+      "t_s": 0.41,
+      "kind": "hypothesis_rejected",
+      "message": "H2 rejected: Logs confirm failures are due to rate limiting (HTTP 429), not schema or parsing failures.",
+      "hypothesis": "H2",
+      "round": 1,
+      "evidence": [
+        "EV-006"
+      ]
+    },
+    {
+      "n": 26,
+      "t_s": 0.41,
+      "kind": "hypothesis_opened",
+      "message": "H3: Upstream job failure caused downstream data starvation.",
+      "hypothesis": "H3",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 27,
+      "t_s": 0.41,
+      "kind": "hypothesis_rejected",
+      "message": "H3 rejected: The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting.",
+      "hypothesis": "H3",
+      "round": 1,
+      "evidence": [
+        "EV-003"
+      ]
+    },
+    {
+      "n": 28,
+      "t_s": 0.41,
+      "kind": "hypothesis_opened",
+      "message": "H4: Scheduler or trigger issues prevented the job from running on time.",
+      "hypothesis": "H4",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 29,
+      "t_s": 0.41,
+      "kind": "hypothesis_rejected",
+      "message": "H4 rejected: Job triggered successfully at the scheduled time.",
+      "hypothesis": "H4",
+      "round": 1,
+      "evidence": [
+        "EV-003"
+      ]
+    },
+    {
+      "n": 30,
+      "t_s": 0.41,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: The root cause is fully confirmed by run history, metrics, logs, and git history showing that a recent change increasing worker count caused HTTP 429 rate limiting and row drops."
+    },
+    {
+      "n": 31,
+      "t_s": 0.41,
+      "kind": "stage",
+      "message": "DIAGNOSE: root cause analysis"
+    },
+    {
+      "n": 32,
+      "t_s": 0.43,
+      "kind": "stage",
+      "message": "VALIDATE: checking every citation in code"
+    },
+    {
+      "n": 33,
+      "t_s": 0.44,
+      "kind": "validator",
+      "message": "28/28 citations verified, 0 claims removed, confidence=high"
+    },
+    {
+      "n": 34,
+      "t_s": 0.44,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-015",
+      "tool": "get_lineage",
+      "args": {
+        "node": "tracking_ingest",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-015",
+      "reason": "blast radius of root_cause_component",
+      "chars": 195,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 35,
+      "t_s": 0.44,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-016",
+      "tool": "get_lineage",
+      "args": {
+        "node": "carrier_tracking_api",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-016",
+      "reason": "blast radius of first_affected_component",
+      "chars": 270,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    }
+  ],
+  "loops": []
+}

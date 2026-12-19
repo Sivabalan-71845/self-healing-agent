@@ -1,0 +1,34 @@
+{
+ "nodes": [
+  {
+   "id": "wms_export",
+   "type": "source"
+  },
+  {
+   "id": "inventory_loader",
+   "type": "job"
+  },
+  {
+   "id": "warehouse_inventory_snapshot",
+   "type": "table"
+  },
+  {
+   "id": "replenishment_dashboard",
+   "type": "dashboard"
+  }
+ ],
+ "edges": [
+  {
+   "from": "wms_export",
+   "to": "inventory_loader"
+  },
+  {
+   "from": "inventory_loader",
+   "to": "warehouse_inventory_snapshot"
+  },
+  {
+   "from": "warehouse_inventory_snapshot",
+   "to": "replenishment_dashboard"
+  }
+ ]
+}

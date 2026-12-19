@@ -1,0 +1,14 @@
+[
+ {
+  "metric": "shipment_events_rows_loaded",
+  "component": "logistics_mart.shipment_events",
+  "ts": "2026-12-14T03:00:00Z",
+  "value": 54011
+ },
+ {
+  "metric": "shipment_events_rows_loaded",
+  "component": "logistics_mart.shipment_events",
+  "ts": "2026-12-15T03:00:00Z",
+  "value": 0
+ }
+]

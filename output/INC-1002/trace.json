@@ -1,0 +1,507 @@
+{
+  "incident_id": "INC-1002",
+  "steps": [
+    {
+      "n": 1,
+      "t_s": 0.0,
+      "kind": "stage",
+      "message": "OBSERVE: collecting baseline read-only evidence"
+    },
+    {
+      "n": 2,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "baseline observation",
+      "chars": 384,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 3,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_alerts -> EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "evidence_id": "EV-002",
+      "reason": "baseline observation",
+      "chars": 507,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 4,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "evidence_id": "EV-003",
+      "reason": "baseline observation",
+      "chars": 534,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 5,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "baseline observation",
+      "chars": 294,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 6,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "shipment_events_load",
+        "direction": "both",
+        "depth": 4
+      },
+      "evidence_id": "EV-005",
+      "reason": "dependency trace of alerting component",
+      "chars": 301,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 7,
+      "t_s": 0.02,
+      "kind": "stage",
+      "message": "DETECT: real incident vs false alarm, class, severity"
+    },
+    {
+      "n": 8,
+      "t_s": 0.02,
+      "kind": "detect_result",
+      "message": "incident=True class=auth_permission_connectivity severity=SEV2 first=shipment_events_load"
+    },
+    {
+      "n": 9,
+      "t_s": 0.02,
+      "kind": "playbooks",
+      "message": "selected playbooks: ['auth_permission_connectivity', 'data_pipeline_failure', 'gcp_service_issue', 'generic']",
+      "playbooks": [
+        "auth_permission_connectivity",
+        "data_pipeline_failure",
+        "gcp_service_issue",
+        "generic"
+      ]
+    },
+    {
+      "n": 10,
+      "t_s": 0.03,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-006",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "403|401|denied|forbidden|unauthori|permission|credential|expired|refused|timed out|dns|ssl|tls"
+      },
+      "evidence_id": "EV-006",
+      "reason": "playbook: [auth_permission_connectivity] auth/network errors",
+      "chars": 1089,
+      "ms": 11,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 11,
+      "t_s": 0.28,
+      "kind": "tool_call",
+      "message": "git_log -> EV-007",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "evidence_id": "EV-007",
+      "reason": "playbook: [auth_permission_connectivity] IAM/config changes",
+      "chars": 467,
+      "ms": 249,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 12,
+      "t_s": 0.31,
+      "kind": "tool_call",
+      "message": "search_all -> EV-008",
+      "tool": "search_all",
+      "args": {
+        "pattern": "role|member|serviceAccount|service_account|iam|binding|firewall"
+      },
+      "evidence_id": "EV-008",
+      "reason": "playbook: [auth_permission_connectivity] IAM / network config",
+      "chars": 607,
+      "ms": 32,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 13,
+      "t_s": 0.32,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-009",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "evidence_id": "EV-009",
+      "reason": "playbook: [auth_permission_connectivity] when failures started",
+      "chars": 534,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 14,
+      "t_s": 0.32,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-010",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "evidence_id": "EV-010",
+      "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
+      "chars": 534,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 15,
+      "t_s": 0.32,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-011",
+      "tool": "get_lineage",
+      "args": {
+        "node": "shipment_events_load",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "evidence_id": "EV-011",
+      "reason": "playbook: [data_pipeline_failure] find upstream producers",
+      "chars": 171,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 16,
+      "t_s": 0.34,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-012",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "evidence_id": "EV-012",
+      "reason": "playbook: [data_pipeline_failure] job errors",
+      "chars": 1603,
+      "ms": 13,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 17,
+      "t_s": 0.35,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-013",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "503|500|backend|quota|exceeded|unavailable|deadline|region|location"
+      },
+      "evidence_id": "EV-013",
+      "reason": "playbook: [gcp_service_issue] service errors",
+      "chars": 98,
+      "ms": 15,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 18,
+      "t_s": 0.36,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "playbook: [gcp_service_issue] error-rate/latency spikes",
+      "chars": 294,
+      "ms": 8,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 19,
+      "t_s": 0.4,
+      "kind": "tool_call",
+      "message": "search_all -> EV-014",
+      "tool": "search_all",
+      "args": {
+        "pattern": "region|location|quota|project"
+      },
+      "evidence_id": "EV-014",
+      "reason": "playbook: [gcp_service_issue] service config",
+      "chars": 60,
+      "ms": 39,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 20,
+      "t_s": 0.61,
+      "kind": "tool_call",
+      "message": "git_log -> EV-015",
+      "tool": "git_log",
+      "args": {
+        "max_count": 10
+      },
+      "evidence_id": "EV-015",
+      "reason": "playbook: [gcp_service_issue] config/infra changes",
+      "chars": 467,
+      "ms": 211,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 21,
+      "t_s": 0.61,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "playbook: [generic] know what evidence exists",
+      "chars": 384,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 22,
+      "t_s": 0.62,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-016",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "evidence_id": "EV-016",
+      "reason": "playbook: [generic] any errors",
+      "chars": 1603,
+      "ms": 9,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 23,
+      "t_s": 0.63,
+      "kind": "tool_call",
+      "message": "search_past_incidents -> EV-017",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "shipment_events_load failed (attempt 3/3)"
+      },
+      "evidence_id": "EV-017",
+      "reason": "playbook: [generic] similar history",
+      "chars": 26,
+      "ms": 0,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 24,
+      "t_s": 0.63,
+      "kind": "stage",
+      "message": "INVESTIGATE round 1"
+    },
+    {
+      "n": 25,
+      "t_s": 0.63,
+      "kind": "hypothesis_opened",
+      "message": "H1: IAM permission bigquery.dataEditor for sa-loader on logistics_mart dataset was accidentally revoked during Terraform sweep.",
+      "hypothesis": "H1",
+      "round": 1,
+      "status": "confirmed"
+    },
+    {
+      "n": 26,
+      "t_s": 0.63,
+      "kind": "hypothesis_confirmed",
+      "message": "H1 confirmed: Terraform destroyed the bigquery.dataEditor role binding for sa-loader on logistics_mart at 2026-12-14T18:02:40Z, causing 403 permission errors on the next scheduled run.",
+      "hypothesis": "H1",
+      "round": 1,
+      "evidence": [
+        "EV-006",
+        "EV-007",
+        "EV-008"
+      ]
+    },
+    {
+      "n": 27,
+      "t_s": 0.63,
+      "kind": "hypothesis_opened",
+      "message": "H2: Upstream data source missing or pipeline execution failure.",
+      "hypothesis": "H2",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 28,
+      "t_s": 0.63,
+      "kind": "hypothesis_rejected",
+      "message": "H2 rejected: Upstream drop file existed and 53,870 rows were read successfully before failing on BigQuery table upload.",
+      "hypothesis": "H2",
+      "round": 1,
+      "evidence": [
+        "EV-006"
+      ]
+    },
+    {
+      "n": 29,
+      "t_s": 0.63,
+      "kind": "hypothesis_opened",
+      "message": "H3: GCP Cloud platform degradation or BigQuery service availability issue.",
+      "hypothesis": "H3",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 30,
+      "t_s": 0.63,
+      "kind": "hypothesis_rejected",
+      "message": "H3 rejected: The error is an explicit HTTP 403 permission denied resulting from local IAM change, not cloud platform degradation.",
+      "hypothesis": "H3",
+      "round": 1,
+      "evidence": [
+        "EV-006"
+      ]
+    },
+    {
+      "n": 31,
+      "t_s": 0.63,
+      "kind": "LOOP",
+      "message": "investigate -> investigate (round 1): Fetching exact diff of commit 85b0ea17bf742ea4497c46e93925b1c4d8258059 to inspect removed lines in infra/iam.tf."
+    },
+    {
+      "n": 32,
+      "t_s": 0.82,
+      "kind": "tool_call",
+      "message": "git_show -> EV-018",
+      "tool": "git_show",
+      "args": {
+        "rev": "85b0ea17bf742ea4497c46e93925b1c4d8258059"
+      },
+      "evidence_id": "EV-018",
+      "reason": "H1: Inspect exact code diff in infra/iam.tf for commit 85b0ea17bf742ea4497c46e93925b1c4d8258059.",
+      "chars": 696,
+      "ms": 185,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 33,
+      "t_s": 0.82,
+      "kind": "stage",
+      "message": "INVESTIGATE round 2"
+    },
+    {
+      "n": 34,
+      "t_s": 0.82,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: Root cause is fully identified and confirmed via Git commit logs, Terraform logs, and BigQuery task error logs."
+    },
+    {
+      "n": 35,
+      "t_s": 0.82,
+      "kind": "stage",
+      "message": "DIAGNOSE: root cause analysis"
+    },
+    {
+      "n": 36,
+      "t_s": 0.82,
+      "kind": "stage",
+      "message": "VALIDATE: checking every citation in code"
+    },
+    {
+      "n": 37,
+      "t_s": 0.83,
+      "kind": "validator",
+      "message": "28/30 citations verified, 0 claims removed, confidence=high"
+    },
+    {
+      "n": 38,
+      "t_s": 0.83,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-019",
+      "tool": "get_lineage",
+      "args": {
+        "node": "infra/iam.tf",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-019",
+      "reason": "blast radius of root_cause_component",
+      "chars": 182,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 39,
+      "t_s": 0.84,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-020",
+      "tool": "get_lineage",
+      "args": {
+        "node": "shipment_events_load",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-020",
+      "reason": "blast radius of first_affected_component",
+      "chars": 236,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    }
+  ],
+  "loops": [
+    {
+      "from": "investigate",
+      "to": "investigate",
+      "round": 1,
+      "reason": "Fetching exact diff of commit 85b0ea17bf742ea4497c46e93925b1c4d8258059 to inspect removed lines in infra/iam.tf.",
+      "requested": [
+        {
+          "tool": "git_show",
+          "args": {
+            "rev": "85b0ea17bf742ea4497c46e93925b1c4d8258059"
+          },
+          "why": "Inspect exact code diff in infra/iam.tf for commit 85b0ea17bf742ea4497c46e93925b1c4d8258059.",
+          "hypothesis": "H1"
+        }
+      ]
+    }
+  ]
+}

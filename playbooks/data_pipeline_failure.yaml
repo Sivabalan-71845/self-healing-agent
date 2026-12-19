@@ -1,0 +1,23 @@
+id: data_pipeline_failure
+name: Data pipeline failures
+description: Job/DAG/task failed, hung, was skipped, retried or finished late; orchestration or scheduling problems.
+signals: [job failed, task timeout, DAG not triggered, stale table, retries exhausted, late run, zombie task]
+hypotheses:
+  - id: upstream_job_failed_or_late
+    statement: An upstream job failed or ran late so downstream data was not produced on time.
+    confirm_if: Upstream run shows failure/delay that precedes the symptom in time.
+    reject_if: All upstream runs succeeded on schedule.
+  - id: scheduler_or_trigger_issue
+    statement: The job was never triggered or was paused/skipped by the orchestrator.
+    confirm_if: Gap in run history with no error; scheduler/config change.
+    reject_if: Runs were triggered at the expected time.
+  - id: resource_exhaustion
+    statement: The job ran out of memory/disk/slots/quota and was killed or stalled.
+    confirm_if: OOM/killed/quota messages, duration spike.
+    reject_if: Resource metrics normal.
+evidence:
+  - {tool: get_run_history, args: {last_n: 30}, why: find failed/late/missing runs}
+  - {tool: get_lineage, args: {node: "<first_affected_component>", direction: upstream, depth: 4}, why: find upstream producers}
+  - {tool: search_logs, args: {pattern: "error|fail|timeout|killed|retry|exception"}, why: job errors}
+  - {tool: git_log, args: {max_count: 15}, why: recent changes to DAG/job code}
+missing_evidence_checklist: [orchestrator logs, upstream run history, resource metrics]

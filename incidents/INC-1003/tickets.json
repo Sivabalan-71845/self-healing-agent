@@ -1,0 +1,6 @@
+[
+ {
+  "id": "TCK-88",
+  "text": "Carrier support: our API is limited to 600 requests/min per key; above that you get 429."
+ }
+]

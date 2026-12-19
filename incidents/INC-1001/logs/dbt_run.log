@@ -1,0 +1,10 @@
+2026-12-13T20:00:03Z INFO  Running with dbt=1.8.4
+2026-12-13T20:00:05Z INFO  1 of 2 START sql view model analytics.stg_orders
+2026-12-13T20:01:11Z ERROR 1 of 2 ERROR creating sql view model analytics.stg_orders
+2026-12-13T20:01:11Z ERROR Database Error in model stg_orders (models/staging/stg_orders.sql)
+2026-12-13T20:01:11Z ERROR   Unrecognized name: customer_id at [7:5]
+2026-12-13T20:01:12Z INFO  2 of 2 SKIP relation analytics.fct_daily_revenue due to ephemeral model error
+2026-12-14T02:00:04Z INFO  1 of 2 START sql view model analytics.stg_orders
+2026-12-14T02:01:08Z ERROR Database Error in model stg_orders (models/staging/stg_orders.sql)
+2026-12-14T02:01:08Z ERROR   Unrecognized name: customer_id at [7:5]
+2026-12-14T02:01:09Z INFO  2 of 2 SKIP relation analytics.fct_daily_revenue

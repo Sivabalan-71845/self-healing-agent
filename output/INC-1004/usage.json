@@ -1,0 +1,81 @@
+{
+  "incident_id": "INC-1004",
+  "provider": "gemini",
+  "configured_model": "gemini-3.5-flash",
+  "fallback_models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "model_versions_used": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash"
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "llm_calls": 4,
+  "llm_calls_from_cache": 4,
+  "input_tokens": 17836,
+  "output_tokens": 3712,
+  "thinking_tokens": 3924,
+  "total_tokens": 25472,
+  "tool_calls": 16,
+  "investigation_rounds": 2,
+  "loops": 1,
+  "wall_clock_seconds": 0.4,
+  "llm_seconds_original": 216.5,
+  "per_call": [
+    {
+      "model_version": "gemini-3.6-flash",
+      "input_tokens": 2721,
+      "output_tokens": 493,
+      "thinking_tokens": 2278,
+      "total_tokens": 5492,
+      "model": "gemini-3.5-flash",
+      "step": "detect",
+      "cached": true,
+      "seconds": 75.57
+    },
+    {
+      "model_version": "gemini-3.6-flash",
+      "input_tokens": 4177,
+      "output_tokens": 881,
+      "thinking_tokens": 1646,
+      "total_tokens": 6704,
+      "model": "gemini-3.5-flash",
+      "step": "investigate_r1",
+      "cached": true,
+      "seconds": 132.48
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 5144,
+      "output_tokens": 742,
+      "thinking_tokens": 0,
+      "total_tokens": 5886,
+      "model": "gemini-3.5-flash-lite",
+      "step": "investigate_r2",
+      "cached": true,
+      "seconds": 3.21
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 5794,
+      "output_tokens": 1596,
+      "thinking_tokens": 0,
+      "total_tokens": 7390,
+      "model": "gemini-3.5-flash-lite",
+      "step": "diagnose_1",
+      "cached": true,
+      "seconds": 5.21
+    }
+  ],
+  "prompt_file_sha256": {
+    "detect.txt": "6aa7c79dcccfd4ea",
+    "diagnose.txt": "0f01d819ae06bc84",
+    "investigate.txt": "af030e599346c75f",
+    "system.txt": "11ba138cf20334ae"
+  },
+  "external_services": [
+    "gemini API (LLM inference only)"
+  ],
+  "python": "3.13.7"
+}

@@ -1,0 +1,30 @@
+# GENERIC FALLBACK - used when the incident does not fit any known class
+# (or as an extra lens). Pure first-principles investigation.
+id: generic
+name: Generic investigation (fallback for unknown classes)
+description: Unknown or mixed failure. Investigate from first principles - what changed, what failed first, what does it depend on.
+signals: []
+hypotheses:
+  - id: recent_change
+    statement: Something changed (code, config, data, dependency) shortly before the symptom.
+    confirm_if: A change precedes the first error and touches the affected path.
+    reject_if: Nothing changed in the window.
+  - id: upstream_dependency
+    statement: An upstream dependency failed and the alert is a downstream symptom.
+    confirm_if: Upstream errors/delays precede the symptom.
+    reject_if: Upstream healthy.
+  - id: local_component_fault
+    statement: The first affected component itself is faulty (bug, resource, bad input).
+    confirm_if: Errors originate in that component with no upstream issue.
+    reject_if: Component healthy.
+  - id: false_alarm
+    statement: The signal is noise (threshold too tight, monitoring glitch, expected variation).
+    confirm_if: No errors, data correct, metric within normal variation.
+    reject_if: Real errors or impact found.
+evidence:
+  - {tool: list_bundle, args: {}, why: know what evidence exists}
+  - {tool: search_logs, args: {pattern: "error|fail|exception|denied|timeout|warn"}, why: any errors}
+  - {tool: git_log, args: {max_count: 15}, why: recent changes}
+  - {tool: get_run_history, args: {last_n: 20}, why: timeline}
+  - {tool: search_past_incidents, args: {query: "<trigger alert text>"}, why: similar history}
+missing_evidence_checklist: [logs around first error, change history, dependency map]

@@ -1,0 +1,4 @@
+environment: prod
+service_account: sa-loader@shipping-analytics.iam.gserviceaccount.com
+alert_email: ops.oncall@example.com
+oncall_phone: +91 98450 12345

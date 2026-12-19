@@ -1,0 +1,12 @@
+[
+ {
+  "id": "FR-1201",
+  "trigger": true,
+  "ts": "2026-12-17T10:00:00Z",
+  "source": "freshness_monitor",
+  "component": "customer_churn_scores",
+  "name": "Table stale",
+  "message": "customer_churn_scores not updated for 26h (expected daily 06:00)",
+  "severity": "high"
+ }
+]

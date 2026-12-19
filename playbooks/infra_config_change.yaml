@@ -1,0 +1,23 @@
+id: infra_config_change
+name: Infrastructure or configuration changes
+description: A deploy, Terraform/Helm/config change, environment variable, version upgrade or resource setting change altered behaviour.
+signals: [after deploy, config change, terraform, helm, env var, version bump, feature flag, resource limit]
+hypotheses:
+  - id: recent_config_change
+    statement: A config/infra change just before the symptom altered runtime behaviour.
+    confirm_if: Change timestamp precedes symptom, and diff touches the failing component.
+    reject_if: No changes in the window.
+  - id: dependency_version_upgrade
+    statement: A library/runtime/image version upgrade changed behaviour.
+    confirm_if: Version bump in diff + new error type.
+    reject_if: Versions pinned and unchanged.
+  - id: environment_mismatch
+    statement: Environment-specific setting (env var, path, endpoint) is wrong or missing.
+    confirm_if: Missing/incorrect setting errors.
+    reject_if: Settings verified.
+evidence:
+  - {tool: git_log, args: {max_count: 20}, why: change timeline}
+  - {tool: list_bundle, args: {}, why: which config files exist}
+  - {tool: search_logs, args: {pattern: "config|setting|env|version|deploy|missing|invalid"}, why: config errors}
+  - {tool: get_run_history, args: {last_n: 20}, why: before/after comparison}
+missing_evidence_checklist: [deployment log, config diff, infra state]

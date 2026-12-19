@@ -1,0 +1,30 @@
+[
+ {
+  "id": "AL-5501",
+  "trigger": true,
+  "ts": "2026-12-14T09:00:00Z",
+  "source": "freshness_monitor",
+  "component": "fct_daily_revenue",
+  "name": "Table freshness SLA breached",
+  "message": "fct_daily_revenue last updated 2026-12-13T02:10Z, expected every 6h (SLA 08:00 UTC for finance dashboard)",
+  "severity": "high"
+ },
+ {
+  "id": "AL-5502",
+  "ts": "2026-12-14T09:05:00Z",
+  "source": "dashboard_monitor",
+  "component": "exec_revenue_dashboard",
+  "name": "Dashboard tiles show stale data",
+  "message": "exec_revenue_dashboard: 4 tiles older than 24h",
+  "severity": "medium"
+ },
+ {
+  "id": "AL-5503",
+  "ts": "2026-12-14T08:40:00Z",
+  "source": "infra_monitor",
+  "component": "airflow-worker-3",
+  "name": "CPU above 85%",
+  "message": "airflow-worker-3 CPU 87% for 5 min",
+  "severity": "low"
+ }
+]

@@ -1,0 +1,8 @@
+[
+ {
+  "id": "PI-0102",
+  "title": "Loader 403 after key rotation",
+  "root_cause": "service account key rotated, secret not updated",
+  "class": "auth_permission_connectivity"
+ }
+]

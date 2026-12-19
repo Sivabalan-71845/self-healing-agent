@@ -1,0 +1,6 @@
+sources:
+  - name: raw
+    tables:
+      - name: orders
+        columns: [order_id, customer_id, order_ts, amount, currency, status]
+        # no contract enforcement configured

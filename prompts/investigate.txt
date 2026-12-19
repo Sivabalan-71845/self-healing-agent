@@ -1,0 +1,30 @@
+TASK: INVESTIGATE (round $round of max $max_rounds).
+Maintain a SHORT list (3-6) of hypotheses about the root cause. For each, decide from the evidence: confirmed / rejected / open, with supporting and refuting evidence. Correlate clues across components (logs + changes + runs + lineage + data), not one error in isolation. Reconstruct the timeline.
+Then request the next READ-ONLY tool calls needed to confirm/reject the open hypotheses. Request only what is useful (max $max_calls calls). Do not repeat calls already in the evidence.
+
+DETECTION RESULT:
+$detection
+
+PLAYBOOK GUIDANCE (hypotheses to consider - adapt, add or drop based on evidence):
+$playbooks
+
+PREVIOUS HYPOTHESES STATE:
+$hypotheses
+
+READ-ONLY TOOLS YOU MAY REQUEST:
+$tools
+
+EVIDENCE:
+$evidence
+
+Return JSON:
+{
+ "hypotheses": [
+   {"id": "H1", "statement": "...", "class": "<class id>", "status": "open|confirmed|rejected",
+    "supporting": [{"id": "EV-###", "quote": "verbatim"}], "refuting": [{"id": "EV-###", "quote": "verbatim"}],
+    "notes": "short reasoning"}
+ ],
+ "next_tool_calls": [{"tool": "<tool name>", "args": {}, "why": "...", "hypothesis": "H1"}],
+ "sufficient": true|false,
+ "loop_reason": "why more evidence is (or is not) needed"
+}

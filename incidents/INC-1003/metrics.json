@@ -1,0 +1,38 @@
+[
+ {
+  "metric": "api_requests_per_min",
+  "component": "tracking_ingest",
+  "ts": "2026-12-14T06:05:00Z",
+  "value": 410
+ },
+ {
+  "metric": "api_requests_per_min",
+  "component": "tracking_ingest",
+  "ts": "2026-12-15T06:05:00Z",
+  "value": 420
+ },
+ {
+  "metric": "api_requests_per_min",
+  "component": "tracking_ingest",
+  "ts": "2026-12-16T06:05:00Z",
+  "value": 1580
+ },
+ {
+  "metric": "http_429_count",
+  "component": "tracking_ingest",
+  "ts": "2026-12-14T06:15:00Z",
+  "value": 0
+ },
+ {
+  "metric": "http_429_count",
+  "component": "tracking_ingest",
+  "ts": "2026-12-15T06:15:00Z",
+  "value": 0
+ },
+ {
+  "metric": "http_429_count",
+  "component": "tracking_ingest",
+  "ts": "2026-12-16T06:15:00Z",
+  "value": 183
+ }
+]

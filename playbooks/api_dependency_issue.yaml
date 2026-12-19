@@ -1,0 +1,23 @@
+id: api_dependency_issue
+name: API failures, rate limits, dependency issues
+description: An external/internal API returned errors, throttled (429), changed its response, or a dependent service was slow/down, causing partial or failed loads.
+signals: [429, rate limit, too many requests, throttl, retry, partial load, timeout, 5xx from api, pagination]
+hypotheses:
+  - id: rate_limited
+    statement: The API throttled requests (429/quota) so only part of the data was fetched.
+    confirm_if: 429/rate-limit messages plus lower row counts; request volume or limit change.
+    reject_if: No throttling responses.
+  - id: api_outage_or_errors
+    statement: The dependency returned 5xx/timeouts.
+    confirm_if: 5xx/timeouts concentrated in the window.
+    reject_if: API healthy.
+  - id: api_contract_change
+    statement: The API changed its response format/pagination/version.
+    confirm_if: parse errors, new fields, version notice.
+    reject_if: Response format unchanged.
+evidence:
+  - {tool: search_logs, args: {pattern: "429|rate|limit|throttl|retry|too many|5\\d\\d|timeout|page"}, why: API errors}
+  - {tool: get_metrics, args: {}, why: request and row volume}
+  - {tool: search_all, args: {pattern: "rate|limit|concurren|batch|page_size|retries|backoff"}, why: client config}
+  - {tool: git_log, args: {max_count: 15}, why: client config/code changes}
+missing_evidence_checklist: [API provider status, response samples, request counts]

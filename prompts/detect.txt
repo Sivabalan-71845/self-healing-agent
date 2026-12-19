@@ -1,0 +1,29 @@
+TASK: OBSERVE & DETECT.
+Decide whether the trigger signal is a REAL incident or a FALSE ALARM, group related alerts, classify the failure domain and severity, and name the FIRST affected component (earliest in the dependency chain that shows a problem - not necessarily the alerting one).
+
+TRIGGER ALERT (data):
+$trigger
+
+AVAILABLE FAILURE CLASSES (playbooks):
+$classes
+
+EVIDENCE COLLECTED SO FAR:
+$evidence
+
+Severity scale: SEV1 = critical business impact / SLA breached / wide downstream spread; SEV2 = major, SLA at risk, several consumers; SEV3 = limited impact, single consumer; SEV4 = minimal / informational.
+
+Return JSON:
+{
+ "is_incident": true|false,
+ "incident_confidence": 0.0-1.0,
+ "reasoning": "why real or false alarm, citing EV ids",
+ "grouped_alert_ids": ["alert ids that belong to this incident"],
+ "unrelated_alert_ids": ["alert ids that are noise/unrelated"],
+ "failure_class": "<best class id from the list, or generic if none fits>",
+ "candidate_classes": ["up to 3 class ids worth investigating, most likely first"],
+ "severity": "SEV1|SEV2|SEV3|SEV4",
+ "severity_justification": {"business_impact": "...", "sla_breach": "...", "downstream_spread": "..."},
+ "first_affected_component": "component/table/job name exactly as it appears in evidence",
+ "symptom": "what was observed",
+ "evidence": [{"id": "EV-###", "quote": "verbatim snippet"}]
+}

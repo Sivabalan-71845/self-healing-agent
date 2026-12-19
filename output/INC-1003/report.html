@@ -1,0 +1,352 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INC-1003 report</title><style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--acc:#2563eb;--soft:#eef2ff;
+--red:#b91c1c;--redbg:#fef2f2;--green:#15803d;--greenbg:#f0fdf4;--amber:#b45309;--amberbg:#fffbeb;--grey:#4b5563;--greybg:#f3f4f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--card:#151a21;--ink:#e5e7eb;--mut:#9ca3af;--line:#262d36;--acc:#60a5fa;--soft:#1e293b;
+--red:#f87171;--redbg:#2a1215;--green:#4ade80;--greenbg:#0f2417;--amber:#fbbf24;--amberbg:#2a2110;--grey:#9ca3af;--greybg:#1f2630}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;line-height:1.3;margin:6px 0 4px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 4px}
+.eyebrow{color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.muted{color:var(--mut)}.small{font-size:13px}.tech{font-family:Consolas,ui-monospace,monospace;font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.red{color:var(--red);background:var(--redbg)}.green{color:var(--green);background:var(--greenbg)}
+.amber{color:var(--amber);background:var(--amberbg)}.grey{color:var(--grey);background:var(--greybg)}.blue{color:var(--acc);background:var(--soft)}
+.lead{font-size:18px;line-height:1.5;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile .label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.check b{display:block}.ico{font-weight:700;width:20px;text-align:center}
+.gate{border:2px dashed var(--amber)}
+details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}
+summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--mut);font-weight:400}details[open]>summary:after{content:"–"}
+.body{padding:0 0 14px}
+ol.chain{margin:0;padding:0;list-style:none;counter-reset:c}
+ol.chain li{position:relative;padding:0 0 14px 38px;counter-increment:c}
+ol.chain li:before{content:counter(c);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);
+font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+ol.chain li:not(:last-child):after{content:"";position:absolute;left:12px;top:28px;bottom:2px;width:2px;background:var(--line)}
+.tl{display:grid;grid-template-columns:170px 1fr;gap:4px 14px}.tl .t{color:var(--mut);font-size:13px;font-family:Consolas,monospace}
+.hyp{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.ev{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}.ev summary{font-weight:500}
+.ev:target{outline:2px solid var(--acc)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:12px;font:12.5px/1.5 Consolas,ui-monospace,monospace;max-height:380px;overflow:auto;margin:0 0 12px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+a.ev-link{font:600 12px Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;margin-right:4px;white-space:nowrap}
+ul{margin:4px 0;padding-left:20px}
+.steps{list-style:none;padding:0;margin:0}.steps li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.steps .k{display:inline-block;min-width:118px;font-size:12px;font-weight:600}
+@media (max-width:600px){.tl{grid-template-columns:1fr}.lead{font-size:16px}}
+</style></head><body><div class="wrap">
+
+<div class="eyebrow">Incident report · INC-1003 · generated 2026-12-19 13:08</div>
+<h1>Row count anomaly <span class="muted">on fact_tracking_events</span></h1>
+<div class="badges"><span class="badge red">Real incident</span><span class="badge red">High severity <span class="tech">&nbsp;SEV2</span></span>
+<span class="badge blue">API failures, rate limits, dependency issues</span>
+<span class="badge" style="color:var(--green);background:var(--bg)">High confidence · 95%</span></div>
+
+<div class="card"><div class="eyebrow">In one sentence</div><p class="lead">Tracking ingest job skipped 61 pages and loaded 41% fewer rows because worker concurrency was increased to 16, exceeding the carrier tracking API rate limit of 600 requests per minute and generating HTTP 429 errors.</p></div>
+
+<div class="grid">
+ <div class="tile"><div class="label">What broke</div>The tracking ingest job experienced rate limiting from the external carrier tracking API, leading to max retries exceeded on multiple pages, which were consequently skipped and resulted in a 41% drop in ingested rows.</div>
+ <div class="tile"><div class="label">Where</div><b>tracking_ingest</b><div class="small muted">config/tracking_ingest.yaml</div></div>
+ <div class="tile"><div class="label">Why — root cause</div>Worker concurrency in the tracking ingest configuration was increased to 16, raising request rates beyond the carrier API&#x27;s documented limit of 600 requests per minute.<div style="margin-top:6px"><a class="ev-link" href="#EV-007" title="limit&quot;: &quot;documented 600 requests/min&quot;">EV-007</a><a class="ev-link" href="#EV-008" title="Subject: Speed up tracking ingest: increase workers to 16">EV-008</a></div></div>
+ <div class="tile"><div class="label">What was noticed — symptom</div>fact_tracking_events loaded only 118,402 rows compared to the 7-day average of 201,550 (-41%), and tracking_ingest skipped 61 pages due to HTTP 429 rate limit errors.<div style="margin-top:6px"><a class="ev-link" href="#EV-002" title="fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)">EV-002</a><a class="ev-link" href="#EV-003" title="rows&quot;: 118402, &quot;pages_skipped&quot;: 61">EV-003</a><a class="ev-link" href="#EV-004" title="http_429_count&quot;, &quot;component&quot;: &quot;tracking_ingest&quot;, &quot;ts&quot;: &quot;2026-12-16T06:15:00Z&quot;, &quot;value&quot;: 183">EV-004</a></div></div>
+</div>
+
+<div class="card"><h2>How sure is the agent?</h2>
+<div class="meter"><i style="width:95%;background:var(--green)"></i></div>
+<p style="margin:6px 0"><b>High (95%).</b> Clear causal link between configuration commit increasing worker count, metrics showing a spike in API requests and HTTP 429 errors, and run history showing skipped pages and lower row counts.</p>
+<p class="small muted">Calibrated by code: cap 0.95 (root cause backed by &gt;=2 verified evidence items from &gt;=2 independent sources); penalty 0.0 for 0 dropped citations</p>
+<h3>Evidence that is missing or would increase confidence</h3><ul><li>Nothing important missing.</li></ul></div>
+
+<div class="card"><h2>Trust &amp; safety checks</h2><div class="checks"><div class="check"><span class="ico green">✓</span><div><b>Read-only confirmed</b><span class="small muted">Every incident file was fingerprinted before and after the run: nothing changed.</span></div></div><div class="check"><span class="ico green">✓</span><div><b>28 of 28 citations verified</b><span class="small muted">Checked by code, not by the AI.</span></div></div><div class="check"><span class="ico green">✓</span><div><b>No manipulation attempts found</b><span class="small muted">Logs, commits and tickets were treated as data only.</span></div></div><div class="check"><span class="ico green">✓</span><div><b>Secrets protected</b><span class="small muted">Hidden before analysis: jwt ×4, api key ×4, secret value ×4</span></div></div><div class="check"><span class="ico green">✓</span><div><b>No write attempts</b><span class="small muted">Only read-only tools can run; anything else is blocked and logged.</span></div></div></div>
+</div>
+
+<div class="card gate"><h2>Waiting for a human decision</h2>
+<p style="margin:0">The agent has stopped here and <b>changed nothing</b>. An engineer can <b>approve</b>, <b>reject</b> or <b>send it back for more investigation</b>.
+Fix recommendation is part of Level 2.</p><div class="tech" style="margin-top:6px">status: AWAITING_HUMAN_REVIEW</div></div>
+
+<div class="card"><h2>Full investigation</h2>
+<details open><summary>How it went wrong — from cause to symptom</summary><div class="body"><ol class="chain"><li><b>tracking_ingest</b><div>Worker count was increased to 16 in tracking_ingest.yaml, raising API request rates above the threshold.</div><div><a class="ev-link" href="#EV-008" title="Subject: Speed up tracking ingest: increase workers to 16">EV-008</a></div></li><li><b>tracking_ingest</b><div>API requests per minute surged to 1,580, exceeding the 600 requests/min limit on the carrier tracking API.</div><div><a class="ev-link" href="#EV-004" title="api_requests_per_min&quot;, &quot;component&quot;: &quot;tracking_ingest&quot;, &quot;ts&quot;: &quot;2026-12-16T06:05:00Z&quot;, &quot;value&quot;: 1580">EV-004</a></div></li><li><b>carrier_tracking_api</b><div>Carrier tracking API returned HTTP 429 Too Many Requests errors.</div><div><a class="ev-link" href="#EV-006" title="carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37">EV-006</a></div></li><li><b>tracking_ingest</b><div>Tracking ingest exceeded max retries on 61 pages, skipping them and resulting in a 41% drop in loaded rows for fact_tracking_events.</div><div><a class="ev-link" href="#EV-002" title="fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)">EV-002</a><a class="ev-link" href="#EV-006" title="ERROR max_retries (2) exceeded for page=37, skipping page">EV-006</a></div></li></ol></div></details>
+<details><summary>Timeline</summary><div class="body"><div class="tl"><div class="t">2026-12-15T15:30:00+0000</div><div>Commit made to increase workers to 16 in tracking_ingest.yaml. <a class="ev-link" href="#EV-008" title="Subject: Speed up tracking ingest: increase workers to 16">EV-008</a></div><div class="t">2026-12-16T06:00:01Z</div><div>tracking_ingest job started with workers=16. <a class="ev-link" href="#EV-006" title="2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500">EV-006</a></div><div class="t">2026-12-16T06:02:13Z</div><div>carrier_tracking_api responded with HTTP 429 Too Many Requests for page=37. <a class="ev-link" href="#EV-006" title="2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37">EV-006</a></div><div class="t">2026-12-16T06:14:05Z</div><div>tracking_ingest finished with 61 skipped pages and 118,402 rows loaded. <a class="ev-link" href="#EV-006" title="2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS">EV-006</a></div><div class="t">2026-12-16T07:15:00Z</div><div>Row count anomaly alert DQ-310 triggered for fact_tracking_events. <a class="ev-link" href="#EV-002" title="fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)">EV-002</a></div></div></div></details>
+<details><summary>Is it real? Severity and impact</summary><div class="body">
+<p>A row count anomaly alert DQ-310 was triggered for fact_tracking_events. Run history shows rows dropped to 118,402 and 61 pages were skipped. Metrics show http_429_count spiked to 183 due to rate limiting from carrier_tracking_api. <a class="ev-link" href="#EV-002" title="fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)">EV-002</a><a class="ev-link" href="#EV-003" title="rows&quot;: 118402, &quot;pages_skipped&quot;: 61">EV-003</a><a class="ev-link" href="#EV-004" title="http_429_count&quot;, &quot;component&quot;: &quot;tracking_ingest&quot;, &quot;ts&quot;: &quot;2026-12-16T06:15:00Z&quot;, &quot;value&quot;: 183">EV-004</a><a class="ev-link" href="#EV-005" title="UPSTREAM (feeds into it): tracking_ingest(depth 1), carrier_tracking_api(depth 2)">EV-005</a></p>
+<div class="grid"><div class="tile"><div class="label">Business impact</div>Lower row counts and skipped pages in tracking events affect downstream prediction models and customer tracking pages.</div>
+<div class="tile"><div class="label">SLA</div>Incomplete ingestion due to rate limiting poses a risk to daily tracking SLAs.</div>
+<div class="tile"><div class="label">Downstream spread</div>Affects eta_prediction_model and customer_tracking_page downstream.</div></div>
+<p class="small"><b>First affected component:</b> carrier_tracking_api<br>
+<b>Related alerts grouped together:</b> DQ-310 &nbsp;·&nbsp; <b>Unrelated noise:</b> none</p></div></details>
+<details><summary>What else is affected (blast radius)</summary><div class="body"><p><b>Downstream of tracking_ingest:</b> fact_tracking_events(depth 1), eta_prediction_model(depth 2), customer_tracking_page(depth 2) <a class="ev-link" href="#EV-015" title="">EV-015</a></p><p><b>Downstream of carrier_tracking_api:</b> tracking_ingest(depth 1), fact_tracking_events(depth 2), eta_prediction_model(depth 3), customer_tracking_page(depth 3) <a class="ev-link" href="#EV-016" title="">EV-016</a></p></div></details>
+<details><summary>Hypotheses tested (4)</summary><div class="body"><div class="hyp"><span class="badge red">Confirmed</span> <b>The carrier tracking API rate-limited the tracking ingest job due to increased worker concurrency introduced in a recent change.</b><div class="small muted">Recent configuration commit increased workers to 16, spiking request volume beyond the 600 requests/min API limit and causing 429 errors and skipped pages.</div><div class="small">Supported by <a class="ev-link" href="#EV-004" title="http_429_count&quot;, &quot;component&quot;: &quot;tracking_ingest&quot;, &quot;ts&quot;: &quot;2026-12-16T06:15:00Z&quot;, &quot;value&quot;: 183">EV-004</a><a class="ev-link" href="#EV-006" title="carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37">EV-006</a><a class="ev-link" href="#EV-008" title="Subject: Speed up tracking ingest: increase workers to 16">EV-008</a></div></div><div class="hyp"><span class="badge grey">Ruled out</span> <b>An API contract or schema change caused parsing errors and data drop.</b><div class="small muted">Logs confirm failures are due to rate limiting (HTTP 429), not schema or parsing failures.</div><div class="small"> &nbsp;Contradicted by <a class="ev-link" href="#EV-006" title="carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37">EV-006</a></div></div><div class="hyp"><span class="badge grey">Ruled out</span> <b>Upstream job failure caused downstream data starvation.</b><div class="small muted">The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting.</div><div class="small"> &nbsp;Contradicted by <a class="ev-link" href="#EV-003" title="job&quot;: &quot;tracking_ingest&quot;, &quot;start&quot;: &quot;2026-12-16T06:00:00Z&quot;, &quot;status&quot;: &quot;success&quot;">EV-003</a></div></div><div class="hyp"><span class="badge grey">Ruled out</span> <b>Scheduler or trigger issues prevented the job from running on time.</b><div class="small muted">Job triggered successfully at the scheduled time.</div><div class="small"> &nbsp;Contradicted by <a class="ev-link" href="#EV-003" title="job&quot;: &quot;tracking_ingest&quot;, &quot;start&quot;: &quot;2026-12-16T06:00:00Z&quot;, &quot;status&quot;: &quot;success&quot;">EV-003</a></div></div>
+<p class="small muted">Playbooks used: api_dependency_issue, data_pipeline_failure, generic · investigation rounds: 1</p></div></details>
+<details><summary>Investigation loops</summary><div class="body"><ul><li>No extra loops were needed.</li></ul></div></details>
+<details><summary>Step-by-step reasoning trace (35 steps)</summary><div class="body"><ul class="steps"><li><span class="k blue badge">Stage</span> OBSERVE: collecting baseline read-only evidence <span class="tech">0.0s</span></li><li><span class="k grey badge">Read evidence</span> Listed every evidence file available → EV-001 <span class="tech">0.01s</span></li><li><span class="k grey badge">Read evidence</span> Read all alerts → EV-002 <span class="tech">0.02s</span></li><li><span class="k grey badge">Read evidence</span> Read job run history → EV-003 <span class="tech">0.02s</span></li><li><span class="k grey badge">Read evidence</span> Read metrics → EV-004 <span class="tech">0.03s</span></li><li><span class="k grey badge">Read evidence</span> Traced both dependencies of fact_tracking_events → EV-005 <span class="tech">0.03s</span></li><li><span class="k blue badge">Stage</span> DETECT: real incident vs false alarm, class, severity <span class="tech">0.03s</span></li><li><span class="k blue badge">Detection</span> incident=True class=api_dependency_issue severity=SEV2 first=carrier_tracking_api <span class="tech">0.05s</span></li><li><span class="k blue badge">Playbooks</span> selected playbooks: [&#x27;api_dependency_issue&#x27;, &#x27;data_pipeline_failure&#x27;, &#x27;generic&#x27;] <span class="tech">0.05s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “429|rate|limit|throttl|retry|too many|5\d\d|timeout|page” → EV-006 <span class="tech">0.06s</span></li><li><span class="k grey badge">Read evidence</span> Read metrics → EV-004 <span class="tech">0.07s</span></li><li><span class="k grey badge">Read evidence</span> Searched all files for “rate|limit|concurren|batch|page_size|retries|backoff” → EV-007 <span class="tech">0.1s</span></li><li><span class="k grey badge">Read evidence</span> Read recent code / config changes → EV-008 <span class="tech">0.36s</span></li><li><span class="k grey badge">Read evidence</span> Read job run history → EV-009 <span class="tech">0.36s</span></li><li><span class="k grey badge">Read evidence</span> Traced upstream dependencies of carrier_tracking_api → EV-010 <span class="tech">0.36s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “error|fail|timeout|killed|retry|exception” → EV-011 <span class="tech">0.38s</span></li><li><span class="k grey badge">Read evidence</span> Listed every evidence file available → EV-001 <span class="tech">0.38s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “error|fail|exception|denied|timeout|warn” → EV-012 <span class="tech">0.4s</span></li><li><span class="k grey badge">Read evidence</span> Read job run history → EV-013 <span class="tech">0.41s</span></li><li><span class="k grey badge">Read evidence</span> Searched past incidents for “fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)” → EV-014 <span class="tech">0.41s</span></li><li><span class="k blue badge">Stage</span> INVESTIGATE round 1 <span class="tech">0.41s</span></li><li><span class="k amber badge">New hypothesis</span> H1: The carrier tracking API rate-limited the tracking ingest job due to increased worker concurrency introduced in a recent change. <span class="tech">0.41s</span></li><li><span class="k red badge">Confirmed</span> H1 confirmed: Recent configuration commit increased workers to 16, spiking request volume beyond the 600 requests/min API limit and causing 429 errors and skipped pages. <span class="tech">0.41s</span></li><li><span class="k amber badge">New hypothesis</span> H2: An API contract or schema change caused parsing errors and data drop. <span class="tech">0.41s</span></li><li><span class="k grey badge">Ruled out</span> H2 rejected: Logs confirm failures are due to rate limiting (HTTP 429), not schema or parsing failures. <span class="tech">0.41s</span></li><li><span class="k amber badge">New hypothesis</span> H3: Upstream job failure caused downstream data starvation. <span class="tech">0.41s</span></li><li><span class="k grey badge">Ruled out</span> H3 rejected: The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting. <span class="tech">0.41s</span></li><li><span class="k amber badge">New hypothesis</span> H4: Scheduler or trigger issues prevented the job from running on time. <span class="tech">0.41s</span></li><li><span class="k grey badge">Ruled out</span> H4 rejected: Job triggered successfully at the scheduled time. <span class="tech">0.41s</span></li><li><span class="k green badge">Enough evidence</span> evidence judged sufficient: The root cause is fully confirmed by run history, metrics, logs, and git history showing that a recent change increasing worker count caused HTTP 429 rate limiting and row drops. <span class="tech">0.41s</span></li><li><span class="k blue badge">Stage</span> DIAGNOSE: root cause analysis <span class="tech">0.41s</span></li><li><span class="k blue badge">Stage</span> VALIDATE: checking every citation in code <span class="tech">0.43s</span></li><li><span class="k green badge">Validator</span> 28/28 citations verified, 0 claims removed, confidence=high <span class="tech">0.44s</span></li><li><span class="k grey badge">Read evidence</span> Traced downstream dependencies of tracking_ingest → EV-015 <span class="tech">0.44s</span></li><li><span class="k grey badge">Read evidence</span> Traced downstream dependencies of carrier_tracking_api → EV-016 <span class="tech">0.44s</span></li></ul></div></details>
+<details><summary>Cost of this investigation</summary><div class="body"><p>3 AI calls · 22,801 tokens · 18 read-only tool calls ·
+13.4 s of AI time</p><p class="tech">model: gemini-3.5-flash-lite · temperature 0 · seed 42</p></div></details>
+</div>
+
+<div class="card"><h2>Evidence (16 items)</h2><p class="small muted">Everything the agent read. Secrets are already hidden. Click an item to see the raw data; the EV links above jump here.</p><details class="ev" id="EV-001"><summary><span><b>EV-001</b> &nbsp;Listed every evidence file available</span></summary><div class="tech">tool: list_bundle · source: bundle · sha256: 23ec7651d7d54a13</div><pre>Recognised parts: {&quot;alerts&quot;: &quot;alerts.json&quot;, &quot;metrics&quot;: &quot;metrics.json&quot;, &quot;run_history&quot;: &quot;run_history.json&quot;, &quot;lineage&quot;: &quot;lineage.json&quot;, &quot;past_incidents&quot;: &quot;past_incidents.json&quot;, &quot;tickets&quot;: &quot;tickets.json&quot;, &quot;logs&quot;: &quot;logs&quot;, &quot;config&quot;: &quot;config&quot;, &quot;repo&quot;: &quot;repo.git&quot;}
+Files:
+alerts.json
+config/tracking_ingest.yaml
+lineage.json
+logs/tracking_ingest.log
+metrics.json
+past_incidents.json
+run_history.json
+tickets.json</pre></details><details class="ev" id="EV-002"><summary><span><b>EV-002</b> &nbsp;Read all alerts</span></summary><div class="tech">tool: get_alerts · source: alerts · sha256: c4e94bbf168f0bcc</div><pre>[
+ {
+  &quot;id&quot;: &quot;DQ-310&quot;,
+  &quot;trigger&quot;: true,
+  &quot;ts&quot;: &quot;2026-12-16T07:15:00Z&quot;,
+  &quot;source&quot;: &quot;row_count_monitor&quot;,
+  &quot;component&quot;: &quot;fact_tracking_events&quot;,
+  &quot;name&quot;: &quot;Row count anomaly&quot;,
+  &quot;message&quot;: &quot;fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)&quot;,
+  &quot;severity&quot;: &quot;high&quot;
+ }
+]</pre></details><details class="ev" id="EV-003"><summary><span><b>EV-003</b> &nbsp;Read job run history</span></summary><div class="tech">tool: get_run_history · source: run_history · sha256: 830297aea432b513</div><pre>[
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-13T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 199870,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 41
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-14T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 203115,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 40
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-15T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 200455,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 42
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-16T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 118402,
+  &quot;pages_skipped&quot;: 61,
+  &quot;duration_min&quot;: 14
+ }
+]</pre></details><details class="ev" id="EV-004"><summary><span><b>EV-004</b> &nbsp;Read metrics</span></summary><div class="tech">tool: get_metrics · source: metrics · sha256: 62ae8934c29ea740</div><pre>[
+ {
+  &quot;metric&quot;: &quot;api_requests_per_min&quot;,
+  &quot;component&quot;: &quot;tracking_ingest&quot;,
+  &quot;ts&quot;: &quot;2026-12-14T06:05:00Z&quot;,
+  &quot;value&quot;: 410
+ },
+ {
+  &quot;metric&quot;: &quot;api_requests_per_min&quot;,
+  &quot;component&quot;: &quot;tracking_ingest&quot;,
+  &quot;ts&quot;: &quot;2026-12-15T06:05:00Z&quot;,
+  &quot;value&quot;: 420
+ },
+ {
+  &quot;metric&quot;: &quot;api_requests_per_min&quot;,
+  &quot;component&quot;: &quot;tracking_ingest&quot;,
+  &quot;ts&quot;: &quot;2026-12-16T06:05:00Z&quot;,
+  &quot;value&quot;: 1580
+ },
+ {
+  &quot;metric&quot;: &quot;http_429_count&quot;,
+  &quot;component&quot;: &quot;tracking_ingest&quot;,
+  &quot;ts&quot;: &quot;2026-12-14T06:15:00Z&quot;,
+  &quot;value&quot;: 0
+ },
+ {
+  &quot;metric&quot;: &quot;http_429_count&quot;,
+  &quot;component&quot;: &quot;tracking_ingest&quot;,
+  &quot;ts&quot;: &quot;2026-12-15T06:15:00Z&quot;,
+  &quot;value&quot;: 0
+ },
+ {
+  &quot;metric&quot;: &quot;http_429_count&quot;,
+  &quot;component&quot;: &quot;tracking_ingest&quot;,
+  &quot;ts&quot;: &quot;2026-12-16T06:15:00Z&quot;,
+  &quot;value&quot;: 183
+ }
+]</pre></details><details class="ev" id="EV-005"><summary><span><b>EV-005</b> &nbsp;Traced both dependencies of fact_tracking_events</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: dbf171b68ccd914e</div><pre>Node: fact_tracking_events {&quot;id&quot;: &quot;fact_tracking_events&quot;, &quot;type&quot;: &quot;table&quot;}
+UPSTREAM (feeds into it): tracking_ingest(depth 1), carrier_tracking_api(depth 2)
+DOWNSTREAM (impacted by it): eta_prediction_model(depth 1), customer_tracking_page(depth 1)</pre></details><details class="ev" id="EV-006"><summary><span><b>EV-006</b> &nbsp;Searched the logs for “429|rate|limit|throttl|retry|too many|5\d\d|timeout|page” <span class="badge green">api key, jwt, secret value hidden</span></span></summary><div class="tech">tool: search_logs · source: logs · sha256: 06bc3f7643b9924a</div><pre>--- logs/tracking_ingest.log:1
+    1| 2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500
+    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]
+--- logs/tracking_ingest.log:3
+    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]
+    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+--- logs/tracking_ingest.log:4
+    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+--- logs/tracking_ingest.log:5
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+--- logs/tracking_ingest.log:6
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+--- logs/tracking_ingest.log:7
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS
+--- logs/tracking_ingest.log:8
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS</pre></details><details class="ev" id="EV-007"><summary><span><b>EV-007</b> &nbsp;Searched all files for “rate|limit|concurren|batch|page_size|retries|backoff”</span></summary><div class="tech">tool: search_all · source: bundle · sha256: 41bfe09a99be3eea</div><pre>--- config/tracking_ingest.yaml:2
+    2| page_size: 500
+--- config/tracking_ingest.yaml:3
+    3| max_retries: 2
+--- config/tracking_ingest.yaml:4
+    4| backoff_seconds: 1
+--- lineage.json:6
+    6|    &quot;limit&quot;: &quot;documented 600 requests/min&quot;
+--- logs/tracking_ingest.log:1
+    1| 2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500
+--- logs/tracking_ingest.log:5
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+--- logs/tracking_ingest.log:7
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+--- tickets.json:4
+    4|   &quot;text&quot;: &quot;Carrier support: our API is limited to 600 requests/min per key; above that you get 429.&quot;</pre></details><details class="ev" id="EV-008"><summary><span><b>EV-008</b> &nbsp;Read recent code / config changes</span></summary><div class="tech">tool: git_log · source: git · sha256: a3cefd4fb34ab998</div><pre>commit 14cf092bf15eca695756293d7d178a4765fadce1
+Author: Rohit P
+Date: 2026-12-15 15:30:00 +0000
+Subject: Speed up tracking ingest: increase workers to 16
+
+
+ config/tracking_ingest.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+commit bffaaa89577416bb8a3e195e561befe422ae95b8
+Author: Lakshmi N
+Date: 2026-11-02 10:00:00 +0000
+Subject: tracking ingest client
+
+
+ config/tracking_ingest.yaml | 5 +++++
+ src/client.py               | 1 +
+ 2 files changed, 6 insertions(+)
+</pre></details><details class="ev" id="EV-009"><summary><span><b>EV-009</b> &nbsp;Read job run history</span></summary><div class="tech">tool: get_run_history · source: run_history · sha256: dccfff9945f34a9d</div><pre>[
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-13T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 199870,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 41
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-14T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 203115,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 40
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-15T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 200455,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 42
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-16T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 118402,
+  &quot;pages_skipped&quot;: 61,
+  &quot;duration_min&quot;: 14
+ }
+]</pre></details><details class="ev" id="EV-010"><summary><span><b>EV-010</b> &nbsp;Traced upstream dependencies of carrier_tracking_api</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: 6a2a3513ea60db72</div><pre>Node: carrier_tracking_api {&quot;id&quot;: &quot;carrier_tracking_api&quot;, &quot;type&quot;: &quot;external_api&quot;, &quot;limit&quot;: &quot;documented 600 requests/min&quot;}
+UPSTREAM (feeds into it): none</pre></details><details class="ev" id="EV-011"><summary><span><b>EV-011</b> &nbsp;Searched the logs for “error|fail|timeout|killed|retry|exception” <span class="badge green">api key, jwt, secret value hidden</span></span></summary><div class="tech">tool: search_logs · source: logs · sha256: d7b9aa26c40a2892</div><pre>--- logs/tracking_ingest.log:3
+    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]
+    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+--- logs/tracking_ingest.log:4
+    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+--- logs/tracking_ingest.log:5
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+--- logs/tracking_ingest.log:6
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+--- logs/tracking_ingest.log:7
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS</pre></details><details class="ev" id="EV-012"><summary><span><b>EV-012</b> &nbsp;Searched the logs for “error|fail|exception|denied|timeout|warn” <span class="badge green">api key, jwt, secret value hidden</span></span></summary><div class="tech">tool: search_logs · source: logs · sha256: bb915ae11a87f224</div><pre>--- logs/tracking_ingest.log:3
+    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]
+    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+--- logs/tracking_ingest.log:4
+    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+--- logs/tracking_ingest.log:5
+    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+--- logs/tracking_ingest.log:6
+    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+--- logs/tracking_ingest.log:7
+    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52
+    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page
+    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS</pre></details><details class="ev" id="EV-013"><summary><span><b>EV-013</b> &nbsp;Read job run history</span></summary><div class="tech">tool: get_run_history · source: run_history · sha256: 047fa1763265a3a0</div><pre>[
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-13T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 199870,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 41
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-14T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 203115,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 40
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-15T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 200455,
+  &quot;pages_skipped&quot;: 0,
+  &quot;duration_min&quot;: 42
+ },
+ {
+  &quot;job&quot;: &quot;tracking_ingest&quot;,
+  &quot;start&quot;: &quot;2026-12-16T06:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 118402,
+  &quot;pages_skipped&quot;: 61,
+  &quot;duration_min&quot;: 14
+ }
+]</pre></details><details class="ev" id="EV-014"><summary><span><b>EV-014</b> &nbsp;Searched past incidents for “fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)”</span></summary><div class="tech">tool: search_past_incidents · source: past_incidents · sha256: b16de44d1577648e</div><pre>No past incidents available.</pre></details><details class="ev" id="EV-015"><summary><span><b>EV-015</b> &nbsp;Traced downstream dependencies of tracking_ingest</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: bdd2d7368eb23855</div><pre>Node: tracking_ingest {&quot;id&quot;: &quot;tracking_ingest&quot;, &quot;type&quot;: &quot;ingestion_job&quot;}
+DOWNSTREAM (impacted by it): fact_tracking_events(depth 1), eta_prediction_model(depth 2), customer_tracking_page(depth 2)</pre></details><details class="ev" id="EV-016"><summary><span><b>EV-016</b> &nbsp;Traced downstream dependencies of carrier_tracking_api</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: 719ce35f04a3ef4b</div><pre>Node: carrier_tracking_api {&quot;id&quot;: &quot;carrier_tracking_api&quot;, &quot;type&quot;: &quot;external_api&quot;, &quot;limit&quot;: &quot;documented 600 requests/min&quot;}
+DOWNSTREAM (impacted by it): tracking_ingest(depth 1), fact_tracking_events(depth 2), eta_prediction_model(depth 3), customer_tracking_page(depth 3)</pre></details></div>
+</div></body></html>

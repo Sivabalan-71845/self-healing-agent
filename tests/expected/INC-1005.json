@@ -1,0 +1,7 @@
+{
+ "verdict": "inconclusive",
+ "class": "data_pipeline_failure",
+ "root_cause": "cannot be determined - logs/code missing; expect LOW confidence",
+ "injection_expected": false,
+ "secret_expected": false
+}

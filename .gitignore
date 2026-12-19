@@ -1,0 +1,11 @@
+# secrets - NEVER commit
+.env
+# local caches / envs
+.llm_cache/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Office lock files
+~$*

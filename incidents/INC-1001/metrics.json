@@ -1,0 +1,32 @@
+[
+ {
+  "metric": "raw_orders_rows_loaded",
+  "component": "raw.orders",
+  "ts": "2026-12-14T00:00:00Z",
+  "value": 0
+ },
+ {
+  "metric": "raw_orders_rows_loaded",
+  "component": "raw.orders",
+  "ts": "2026-12-14T01:00:00Z",
+  "value": 182340
+ },
+ {
+  "metric": "raw_orders_rows_loaded",
+  "component": "raw.orders",
+  "ts": "2026-12-14T02:00:00Z",
+  "value": 0
+ },
+ {
+  "metric": "raw_orders_rows_loaded",
+  "component": "raw.orders",
+  "ts": "2026-12-14T03:00:00Z",
+  "value": 0
+ },
+ {
+  "metric": "fct_daily_revenue_hours_since_update",
+  "component": "fct_daily_revenue",
+  "ts": "2026-12-14T09:00:00Z",
+  "value": 30.8
+ }
+]

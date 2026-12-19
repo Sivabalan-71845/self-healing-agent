@@ -1,0 +1,23 @@
+id: gcp_service_issue
+name: GCP service degradation or misconfiguration
+description: A cloud service (BigQuery, GCS, Pub/Sub, Dataflow, Composer, Cloud Run, Dataproc) is degraded, quota-limited, regionally unavailable or misconfigured.
+signals: [503, backend error, quota exceeded, region, slot, deadline exceeded, resource exhausted, service unavailable]
+hypotheses:
+  - id: provider_degradation
+    statement: The cloud service itself was degraded/unavailable during the window.
+    confirm_if: Many unrelated jobs hit 5xx/backendError at the same time; status note.
+    reject_if: Only one job affected with a client-side error.
+  - id: quota_or_capacity
+    statement: Project quota/slots/capacity were exhausted.
+    confirm_if: quotaExceeded / resourcesExceeded / slot contention metrics.
+    reject_if: Usage well below quota.
+  - id: service_misconfiguration
+    statement: A service setting (region, dataset location, bucket, topic, subscription, autoscaling) is wrong.
+    confirm_if: Config change + location/not-found errors.
+    reject_if: Config unchanged.
+evidence:
+  - {tool: search_logs, args: {pattern: "503|500|backend|quota|exceeded|unavailable|deadline|region|location"}, why: service errors}
+  - {tool: get_metrics, args: {}, why: error-rate/latency spikes}
+  - {tool: search_all, args: {pattern: "region|location|quota|project"}, why: service config}
+  - {tool: git_log, args: {max_count: 10}, why: config/infra changes}
+missing_evidence_checklist: [cloud status page / service health, quota metrics, audit logs]

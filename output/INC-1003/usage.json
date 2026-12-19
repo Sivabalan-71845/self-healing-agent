@@ -1,0 +1,69 @@
+{
+  "incident_id": "INC-1003",
+  "provider": "gemini",
+  "configured_model": "gemini-3.5-flash",
+  "fallback_models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "model_versions_used": [
+    "gemini-3.5-flash-lite"
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "llm_calls": 3,
+  "llm_calls_from_cache": 3,
+  "input_tokens": 19153,
+  "output_tokens": 3648,
+  "thinking_tokens": 0,
+  "total_tokens": 22801,
+  "tool_calls": 18,
+  "investigation_rounds": 1,
+  "loops": 0,
+  "wall_clock_seconds": 0.5,
+  "llm_seconds_original": 13.4,
+  "per_call": [
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 2767,
+      "output_tokens": 541,
+      "thinking_tokens": 0,
+      "total_tokens": 3308,
+      "model": "gemini-3.5-flash-lite",
+      "step": "detect",
+      "cached": true,
+      "seconds": 2.97
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 7632,
+      "output_tokens": 804,
+      "thinking_tokens": 0,
+      "total_tokens": 8436,
+      "model": "gemini-3.5-flash-lite",
+      "step": "investigate_r1",
+      "cached": true,
+      "seconds": 3.96
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 8754,
+      "output_tokens": 2303,
+      "thinking_tokens": 0,
+      "total_tokens": 11057,
+      "model": "gemini-3.5-flash-lite",
+      "step": "diagnose_0",
+      "cached": true,
+      "seconds": 6.43
+    }
+  ],
+  "prompt_file_sha256": {
+    "detect.txt": "6aa7c79dcccfd4ea",
+    "diagnose.txt": "0f01d819ae06bc84",
+    "investigate.txt": "af030e599346c75f",
+    "system.txt": "11ba138cf20334ae"
+  },
+  "external_services": [
+    "gemini API (LLM inference only)"
+  ],
+  "python": "3.13.7"
+}

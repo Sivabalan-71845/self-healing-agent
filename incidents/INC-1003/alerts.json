@@ -1,0 +1,12 @@
+[
+ {
+  "id": "DQ-310",
+  "trigger": true,
+  "ts": "2026-12-16T07:15:00Z",
+  "source": "row_count_monitor",
+  "component": "fact_tracking_events",
+  "name": "Row count anomaly",
+  "message": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+  "severity": "high"
+ }
+]

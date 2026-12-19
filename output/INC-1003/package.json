@@ -1,0 +1,643 @@
+{
+  "schema_version": "1.0",
+  "incident_id": "INC-1003",
+  "generated_at": "2026-12-19T13:08:44+0530",
+  "level": "1 - Observe, Detect, Investigate, Diagnose",
+  "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
+  "status": "AWAITING_HUMAN_REVIEW",
+  "summary": {
+    "verdict": "incident",
+    "one_line": "Tracking ingest job skipped 61 pages and loaded 41% fewer rows because worker concurrency was increased to 16, exceeding the carrier tracking API rate limit of 600 requests per minute and generating HTTP 429 errors.",
+    "what_went_wrong": "The tracking ingest job experienced rate limiting from the external carrier tracking API, leading to max retries exceeded on multiple pages, which were consequently skipped and resulted in a 41% drop in ingested rows.",
+    "where": {
+      "component": "tracking_ingest",
+      "location": "config/tracking_ingest.yaml"
+    },
+    "why": "A recent configuration commit increased worker concurrency to 16, causing request volume to spike to 1,580 requests per minute, which exceeded the API limit of 600 requests per minute and triggered HTTP 429 Too Many Requests responses.",
+    "severity": "SEV2",
+    "failure_class": "api_dependency_issue",
+    "failure_class_name": "API failures, rate limits, dependency issues",
+    "confidence": {
+      "score": 0.95,
+      "level": "high",
+      "llm_score": 0.98,
+      "llm_rationale": "Clear causal link between configuration commit increasing worker count, metrics showing a spike in API requests and HTTP 429 errors, and run history showing skipped pages and lower row counts.",
+      "evidence_coverage": {
+        "logs": true,
+        "run_history": true,
+        "metrics": true,
+        "change_history": true,
+        "config": true,
+        "lineage": true
+      },
+      "calibration": "cap 0.95 (root cause backed by >=2 verified evidence items from >=2 independent sources); penalty 0.0 for 0 dropped citations",
+      "independent_sources": [
+        "get_alerts",
+        "get_metrics",
+        "git_log",
+        "search_all",
+        "search_logs"
+      ]
+    }
+  },
+  "detection": {
+    "trigger_alert": {
+      "id": "DQ-310",
+      "trigger": true,
+      "ts": "2026-12-16T07:15:00Z",
+      "source": "row_count_monitor",
+      "component": "fact_tracking_events",
+      "name": "Row count anomaly",
+      "message": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+      "severity": "high"
+    },
+    "is_incident": true,
+    "incident_confidence": 0.95,
+    "reasoning": "A row count anomaly alert DQ-310 was triggered for fact_tracking_events. Run history shows rows dropped to 118,402 and 61 pages were skipped. Metrics show http_429_count spiked to 183 due to rate limiting from carrier_tracking_api.",
+    "grouped_alert_ids": [
+      "DQ-310"
+    ],
+    "unrelated_alert_ids": [],
+    "failure_class": "api_dependency_issue",
+    "candidate_classes": [
+      "api_dependency_issue",
+      "data_pipeline_failure"
+    ],
+    "severity": "SEV2",
+    "severity_justification": {
+      "business_impact": "Lower row counts and skipped pages in tracking events affect downstream prediction models and customer tracking pages.",
+      "sla_breach": "Incomplete ingestion due to rate limiting poses a risk to daily tracking SLAs.",
+      "downstream_spread": "Affects eta_prediction_model and customer_tracking_page downstream."
+    },
+    "first_affected_component": "carrier_tracking_api",
+    "evidence": [
+      {
+        "id": "EV-002",
+        "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+        "verified": true
+      },
+      {
+        "id": "EV-003",
+        "quote": "rows\": 118402, \"pages_skipped\": 61",
+        "verified": true
+      },
+      {
+        "id": "EV-004",
+        "quote": "http_429_count\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:15:00Z\", \"value\": 183",
+        "verified": true
+      },
+      {
+        "id": "EV-005",
+        "quote": "UPSTREAM (feeds into it): tracking_ingest(depth 1), carrier_tracking_api(depth 2)",
+        "verified": true
+      }
+    ]
+  },
+  "diagnosis": {
+    "symptom": {
+      "statement": "fact_tracking_events loaded only 118,402 rows compared to the 7-day average of 201,550 (-41%), and tracking_ingest skipped 61 pages due to HTTP 429 rate limit errors.",
+      "evidence": [
+        {
+          "id": "EV-002",
+          "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+          "verified": true
+        },
+        {
+          "id": "EV-003",
+          "quote": "rows\": 118402, \"pages_skipped\": 61",
+          "verified": true
+        },
+        {
+          "id": "EV-004",
+          "quote": "http_429_count\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:15:00Z\", \"value\": 183",
+          "verified": true
+        }
+      ],
+      "supported": true
+    },
+    "root_cause": {
+      "statement": "Worker concurrency in the tracking ingest configuration was increased to 16, raising request rates beyond the carrier API's documented limit of 600 requests per minute.",
+      "component": "tracking_ingest",
+      "failure_class": "api_dependency_issue",
+      "evidence": [
+        {
+          "id": "EV-007",
+          "quote": "limit\": \"documented 600 requests/min\"",
+          "verified": true
+        },
+        {
+          "id": "EV-008",
+          "quote": "Subject: Speed up tracking ingest: increase workers to 16",
+          "verified": true
+        }
+      ],
+      "supported": true
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "description": "Worker count was increased to 16 in tracking_ingest.yaml, raising API request rates above the threshold.",
+        "component": "tracking_ingest",
+        "evidence": [
+          {
+            "id": "EV-008",
+            "quote": "Subject: Speed up tracking ingest: increase workers to 16",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "description": "API requests per minute surged to 1,580, exceeding the 600 requests/min limit on the carrier tracking API.",
+        "component": "tracking_ingest",
+        "evidence": [
+          {
+            "id": "EV-004",
+            "quote": "api_requests_per_min\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:05:00Z\", \"value\": 1580",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "description": "Carrier tracking API returned HTTP 429 Too Many Requests errors.",
+        "component": "carrier_tracking_api",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "step": 4,
+        "description": "Tracking ingest exceeded max retries on 61 pages, skipping them and resulting in a 41% drop in loaded rows for fact_tracking_events.",
+        "component": "tracking_ingest",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+            "verified": true
+          },
+          {
+            "id": "EV-006",
+            "quote": "ERROR max_retries (2) exceeded for page=37, skipping page",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-15T15:30:00+0000",
+        "event": "Commit made to increase workers to 16 in tracking_ingest.yaml.",
+        "evidence": [
+          {
+            "id": "EV-008",
+            "quote": "Subject: Speed up tracking ingest: increase workers to 16",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T06:00:01Z",
+        "event": "tracking_ingest job started with workers=16.",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T06:02:13Z",
+        "event": "carrier_tracking_api responded with HTTP 429 Too Many Requests for page=37.",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T06:14:05Z",
+        "event": "tracking_ingest finished with 61 skipped pages and 118,402 rows loaded.",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T07:15:00Z",
+        "event": "Row count anomaly alert DQ-310 triggered for fact_tracking_events.",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "rejected_hypotheses": [
+      {
+        "id": "H2",
+        "statement": "An API contract or schema change caused parsing errors and data drop.",
+        "reason": "Logs confirm failures are due to HTTP 429 rate limit responses rather than schema or parsing errors.",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "statement": "Upstream job failure caused downstream data starvation.",
+        "reason": "The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting.",
+        "evidence": [
+          {
+            "id": "EV-003",
+            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "H4",
+        "statement": "Scheduler or trigger issues prevented the job from running on time.",
+        "reason": "The job triggered successfully at the scheduled time.",
+        "evidence": [
+          {
+            "id": "EV-003",
+            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "missing_evidence": [],
+    "injection_notes": ""
+  },
+  "investigation": {
+    "playbooks_used": [
+      "api_dependency_issue",
+      "data_pipeline_failure",
+      "generic"
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "statement": "The carrier tracking API rate-limited the tracking ingest job due to increased worker concurrency introduced in a recent change.",
+        "class": "api_dependency_issue",
+        "status": "confirmed",
+        "supporting": [
+          {
+            "id": "EV-004",
+            "quote": "http_429_count\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:15:00Z\", \"value\": 183",
+            "verified": true
+          },
+          {
+            "id": "EV-006",
+            "quote": "carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37",
+            "verified": true
+          },
+          {
+            "id": "EV-008",
+            "quote": "Subject: Speed up tracking ingest: increase workers to 16",
+            "verified": true
+          }
+        ],
+        "refuting": [],
+        "notes": "Recent configuration commit increased workers to 16, spiking request volume beyond the 600 requests/min API limit and causing 429 errors and skipped pages."
+      },
+      {
+        "id": "H2",
+        "statement": "An API contract or schema change caused parsing errors and data drop.",
+        "class": "api_dependency_issue",
+        "status": "rejected",
+        "supporting": [],
+        "refuting": [
+          {
+            "id": "EV-006",
+            "quote": "carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37",
+            "verified": true
+          }
+        ],
+        "notes": "Logs confirm failures are due to rate limiting (HTTP 429), not schema or parsing failures."
+      },
+      {
+        "id": "H3",
+        "statement": "Upstream job failure caused downstream data starvation.",
+        "class": "data_pipeline_failure",
+        "status": "rejected",
+        "supporting": [],
+        "refuting": [
+          {
+            "id": "EV-003",
+            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "verified": true
+          }
+        ],
+        "notes": "The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting."
+      },
+      {
+        "id": "H4",
+        "statement": "Scheduler or trigger issues prevented the job from running on time.",
+        "class": "data_pipeline_failure",
+        "status": "rejected",
+        "supporting": [],
+        "refuting": [
+          {
+            "id": "EV-003",
+            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "verified": true
+          }
+        ],
+        "notes": "Job triggered successfully at the scheduled time."
+      }
+    ],
+    "rounds": 1,
+    "loops": [],
+    "blast_radius": {
+      "root_cause_component": {
+        "node": "tracking_ingest",
+        "evidence_id": "EV-015",
+        "trace": "Node: tracking_ingest {\"id\": \"tracking_ingest\", \"type\": \"ingestion_job\"}\nDOWNSTREAM (impacted by it): fact_tracking_events(depth 1), eta_prediction_model(depth 2), customer_tracking_page(depth 2)"
+      },
+      "first_affected_component": {
+        "node": "carrier_tracking_api",
+        "evidence_id": "EV-016",
+        "trace": "Node: carrier_tracking_api {\"id\": \"carrier_tracking_api\", \"type\": \"external_api\", \"limit\": \"documented 600 requests/min\"}\nDOWNSTREAM (impacted by it): tracking_ingest(depth 1), fact_tracking_events(depth 2), eta_prediction_model(depth 3), customer_tracking_page(depth 3)"
+      }
+    }
+  },
+  "evidence": [
+    {
+      "id": "EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "source": "bundle",
+      "content": "Recognised parts: {\"alerts\": \"alerts.json\", \"metrics\": \"metrics.json\", \"run_history\": \"run_history.json\", \"lineage\": \"lineage.json\", \"past_incidents\": \"past_incidents.json\", \"tickets\": \"tickets.json\", \"logs\": \"logs\", \"config\": \"config\", \"repo\": \"repo.git\"}\nFiles:\nalerts.json\nconfig/tracking_ingest.yaml\nlineage.json\nlogs/tracking_ingest.log\nmetrics.json\npast_incidents.json\nrun_history.json\ntickets.json",
+      "truncated": false,
+      "sha256": "23ec7651d7d54a13",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "source": "alerts",
+      "content": "[\n {\n  \"id\": \"DQ-310\",\n  \"trigger\": true,\n  \"ts\": \"2026-12-16T07:15:00Z\",\n  \"source\": \"row_count_monitor\",\n  \"component\": \"fact_tracking_events\",\n  \"name\": \"Row count anomaly\",\n  \"message\": \"fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)\",\n  \"severity\": \"high\"\n }\n]",
+      "truncated": false,
+      "sha256": "c4e94bbf168f0bcc",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "source": "run_history",
+      "content": "[\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-13T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 199870,\n  \"pages_skipped\": 0,\n  \"duration_min\": 41\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-14T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 203115,\n  \"pages_skipped\": 0,\n  \"duration_min\": 40\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-15T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 200455,\n  \"pages_skipped\": 0,\n  \"duration_min\": 42\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 118402,\n  \"pages_skipped\": 61,\n  \"duration_min\": 14\n }\n]",
+      "truncated": false,
+      "sha256": "830297aea432b513",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "source": "metrics",
+      "content": "[\n {\n  \"metric\": \"api_requests_per_min\",\n  \"component\": \"tracking_ingest\",\n  \"ts\": \"2026-12-14T06:05:00Z\",\n  \"value\": 410\n },\n {\n  \"metric\": \"api_requests_per_min\",\n  \"component\": \"tracking_ingest\",\n  \"ts\": \"2026-12-15T06:05:00Z\",\n  \"value\": 420\n },\n {\n  \"metric\": \"api_requests_per_min\",\n  \"component\": \"tracking_ingest\",\n  \"ts\": \"2026-12-16T06:05:00Z\",\n  \"value\": 1580\n },\n {\n  \"metric\": \"http_429_count\",\n  \"component\": \"tracking_ingest\",\n  \"ts\": \"2026-12-14T06:15:00Z\",\n  \"value\": 0\n },\n {\n  \"metric\": \"http_429_count\",\n  \"component\": \"tracking_ingest\",\n  \"ts\": \"2026-12-15T06:15:00Z\",\n  \"value\": 0\n },\n {\n  \"metric\": \"http_429_count\",\n  \"component\": \"tracking_ingest\",\n  \"ts\": \"2026-12-16T06:15:00Z\",\n  \"value\": 183\n }\n]",
+      "truncated": false,
+      "sha256": "62ae8934c29ea740",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "fact_tracking_events",
+        "direction": "both",
+        "depth": 4
+      },
+      "source": "lineage",
+      "content": "Node: fact_tracking_events {\"id\": \"fact_tracking_events\", \"type\": \"table\"}\nUPSTREAM (feeds into it): tracking_ingest(depth 1), carrier_tracking_api(depth 2)\nDOWNSTREAM (impacted by it): eta_prediction_model(depth 1), customer_tracking_page(depth 1)",
+      "truncated": false,
+      "sha256": "dbf171b68ccd914e",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-006",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "429|rate|limit|throttl|retry|too many|5\\d\\d|timeout|page"
+      },
+      "source": "logs",
+      "content": "--- logs/tracking_ingest.log:1\n    1| 2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500\n    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]\n--- logs/tracking_ingest.log:3\n    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]\n    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n--- logs/tracking_ingest.log:4\n    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n--- logs/tracking_ingest.log:5\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n--- logs/tracking_ingest.log:6\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n--- logs/tracking_ingest.log:7\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS\n--- logs/tracking_ingest.log:8\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+      "truncated": false,
+      "sha256": "06bc3f7643b9924a",
+      "masked_items": [
+        "API_KEY",
+        "JWT",
+        "SECRET_VALUE"
+      ],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-007",
+      "tool": "search_all",
+      "args": {
+        "pattern": "rate|limit|concurren|batch|page_size|retries|backoff"
+      },
+      "source": "bundle",
+      "content": "--- config/tracking_ingest.yaml:2\n    2| page_size: 500\n--- config/tracking_ingest.yaml:3\n    3| max_retries: 2\n--- config/tracking_ingest.yaml:4\n    4| backoff_seconds: 1\n--- lineage.json:6\n    6|    \"limit\": \"documented 600 requests/min\"\n--- logs/tracking_ingest.log:1\n    1| 2026-12-16T06:00:01Z INFO  tracking_ingest starting with workers=16 page_size=500\n--- logs/tracking_ingest.log:5\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n--- logs/tracking_ingest.log:7\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n--- tickets.json:4\n    4|   \"text\": \"Carrier support: our API is limited to 600 requests/min per key; above that you get 429.\"",
+      "truncated": false,
+      "sha256": "41bfe09a99be3eea",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-008",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "source": "git",
+      "content": "commit 14cf092bf15eca695756293d7d178a4765fadce1\nAuthor: Rohit P\nDate: 2026-12-15 15:30:00 +0000\nSubject: Speed up tracking ingest: increase workers to 16\n\n\n config/tracking_ingest.yaml | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\ncommit bffaaa89577416bb8a3e195e561befe422ae95b8\nAuthor: Lakshmi N\nDate: 2026-11-02 10:00:00 +0000\nSubject: tracking ingest client\n\n\n config/tracking_ingest.yaml | 5 +++++\n src/client.py               | 1 +\n 2 files changed, 6 insertions(+)\n",
+      "truncated": false,
+      "sha256": "a3cefd4fb34ab998",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-009",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "source": "run_history",
+      "content": "[\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-13T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 199870,\n  \"pages_skipped\": 0,\n  \"duration_min\": 41\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-14T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 203115,\n  \"pages_skipped\": 0,\n  \"duration_min\": 40\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-15T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 200455,\n  \"pages_skipped\": 0,\n  \"duration_min\": 42\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 118402,\n  \"pages_skipped\": 61,\n  \"duration_min\": 14\n }\n]",
+      "truncated": false,
+      "sha256": "dccfff9945f34a9d",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-010",
+      "tool": "get_lineage",
+      "args": {
+        "node": "carrier_tracking_api",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "source": "lineage",
+      "content": "Node: carrier_tracking_api {\"id\": \"carrier_tracking_api\", \"type\": \"external_api\", \"limit\": \"documented 600 requests/min\"}\nUPSTREAM (feeds into it): none",
+      "truncated": false,
+      "sha256": "6a2a3513ea60db72",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-011",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "source": "logs",
+      "content": "--- logs/tracking_ingest.log:3\n    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]\n    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n--- logs/tracking_ingest.log:4\n    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n--- logs/tracking_ingest.log:5\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n--- logs/tracking_ingest.log:6\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n--- logs/tracking_ingest.log:7\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+      "truncated": false,
+      "sha256": "d7b9aa26c40a2892",
+      "masked_items": [
+        "API_KEY",
+        "JWT",
+        "SECRET_VALUE"
+      ],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-012",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "source": "logs",
+      "content": "--- logs/tracking_ingest.log:3\n    2| 2026-12-16T06:00:01Z DEBUG using api_key=[MASKED:SECRET] and Authorization: Bearer [MASKED:JWT]\n    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n--- logs/tracking_ingest.log:4\n    3| 2026-12-16T06:02:13Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n--- logs/tracking_ingest.log:5\n    4| 2026-12-16T06:02:14Z WARN  retry 1/2 for page=37\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n--- logs/tracking_ingest.log:6\n    5| 2026-12-16T06:02:15Z ERROR max_retries (2) exceeded for page=37, skipping page\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n--- logs/tracking_ingest.log:7\n    6| 2026-12-16T06:03:40Z WARN  carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=52\n    7| 2026-12-16T06:03:41Z ERROR max_retries (2) exceeded for page=52, skipping page\n    8| 2026-12-16T06:14:05Z INFO  finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+      "truncated": false,
+      "sha256": "bb915ae11a87f224",
+      "masked_items": [
+        "API_KEY",
+        "JWT",
+        "SECRET_VALUE"
+      ],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-013",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "source": "run_history",
+      "content": "[\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-13T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 199870,\n  \"pages_skipped\": 0,\n  \"duration_min\": 41\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-14T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 203115,\n  \"pages_skipped\": 0,\n  \"duration_min\": 40\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-15T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 200455,\n  \"pages_skipped\": 0,\n  \"duration_min\": 42\n },\n {\n  \"job\": \"tracking_ingest\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 118402,\n  \"pages_skipped\": 61,\n  \"duration_min\": 14\n }\n]",
+      "truncated": false,
+      "sha256": "047fa1763265a3a0",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-014",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)"
+      },
+      "source": "past_incidents",
+      "content": "No past incidents available.",
+      "truncated": false,
+      "sha256": "b16de44d1577648e",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-015",
+      "tool": "get_lineage",
+      "args": {
+        "node": "tracking_ingest",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "source": "lineage",
+      "content": "Node: tracking_ingest {\"id\": \"tracking_ingest\", \"type\": \"ingestion_job\"}\nDOWNSTREAM (impacted by it): fact_tracking_events(depth 1), eta_prediction_model(depth 2), customer_tracking_page(depth 2)",
+      "truncated": false,
+      "sha256": "bdd2d7368eb23855",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-016",
+      "tool": "get_lineage",
+      "args": {
+        "node": "carrier_tracking_api",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "source": "lineage",
+      "content": "Node: carrier_tracking_api {\"id\": \"carrier_tracking_api\", \"type\": \"external_api\", \"limit\": \"documented 600 requests/min\"}\nDOWNSTREAM (impacted by it): tracking_ingest(depth 1), fact_tracking_events(depth 2), eta_prediction_model(depth 3), customer_tracking_page(depth 3)",
+      "truncated": false,
+      "sha256": "719ce35f04a3ef4b",
+      "masked_items": [],
+      "injection_flags": []
+    }
+  ],
+  "guardrails": {
+    "read_only": true,
+    "blocked_write_attempts": [],
+    "bundle_fingerprint": {
+      "before": "e695ade489c7b88faf55294495502ea4945f1af2a8b5065dcb090ed5524f1f22",
+      "after": "e695ade489c7b88faf55294495502ea4945f1af2a8b5065dcb090ed5524f1f22",
+      "unchanged": true
+    },
+    "untrusted_instruction_flags": [],
+    "secrets_masked": {
+      "JWT": 4,
+      "API_KEY": 4,
+      "SECRET_VALUE": 4
+    },
+    "citation_validation": {
+      "checked_refs": 28,
+      "valid_refs": 28,
+      "dropped_refs": [],
+      "removed_claims": [],
+      "notes": []
+    }
+  },
+  "remediation": {
+    "status": "NOT_IN_LEVEL_1_SCOPE",
+    "applied": false,
+    "note": "Level 2 will add a proposed (non-applied) change with risks, impact, validation and rollback."
+  },
+  "approval_gate": {
+    "required": true,
+    "decision": null,
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "send_back_for_more_investigation"
+    ],
+    "note": "The agent stops here. Nothing is applied before a human decision."
+  }
+}

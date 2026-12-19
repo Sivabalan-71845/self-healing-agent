@@ -1,0 +1,470 @@
+{
+  "incident_id": "INC-1001",
+  "steps": [
+    {
+      "n": 1,
+      "t_s": 0.0,
+      "kind": "stage",
+      "message": "OBSERVE: collecting baseline read-only evidence"
+    },
+    {
+      "n": 2,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "baseline observation",
+      "chars": 401,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 3,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_alerts -> EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "evidence_id": "EV-002",
+      "reason": "baseline observation",
+      "chars": 816,
+      "ms": 5,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 4,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "evidence_id": "EV-003",
+      "reason": "baseline observation",
+      "chars": 1454,
+      "ms": 6,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 5,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "baseline observation",
+      "chars": 626,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 6,
+      "t_s": 0.03,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "fct_daily_revenue",
+        "direction": "both",
+        "depth": 4
+      },
+      "evidence_id": "EV-005",
+      "reason": "dependency trace of alerting component",
+      "chars": 306,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 7,
+      "t_s": 0.03,
+      "kind": "stage",
+      "message": "DETECT: real incident vs false alarm, class, severity"
+    },
+    {
+      "n": 8,
+      "t_s": 0.03,
+      "kind": "detect_result",
+      "message": "incident=True class=sql_transformation_error severity=SEV1 first=stg_orders"
+    },
+    {
+      "n": 9,
+      "t_s": 0.03,
+      "kind": "playbooks",
+      "message": "selected playbooks: ['sql_transformation_error', 'data_pipeline_failure', 'generic']",
+      "playbooks": [
+        "sql_transformation_error",
+        "data_pipeline_failure",
+        "generic"
+      ]
+    },
+    {
+      "n": 10,
+      "t_s": 0.05,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-006",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "sql|syntax|query|division|ambiguous|duplicate|row"
+      },
+      "evidence_id": "EV-006",
+      "reason": "playbook: [sql_transformation_error] SQL errors",
+      "chars": 1876,
+      "ms": 17,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 11,
+      "t_s": 0.23,
+      "kind": "tool_call",
+      "message": "git_log -> EV-007",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "evidence_id": "EV-007",
+      "reason": "playbook: [sql_transformation_error] recent SQL changes",
+      "chars": 1021,
+      "ms": 178,
+      "masked": [],
+      "injection_flags": 1
+    },
+    {
+      "n": 12,
+      "t_s": 0.23,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-008",
+      "tool": "get_metrics",
+      "args": {
+        "name_contains": "row"
+      },
+      "evidence_id": "EV-008",
+      "reason": "playbook: [sql_transformation_error] row count anomalies",
+      "chars": 483,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 13,
+      "t_s": 0.23,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-009",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "evidence_id": "EV-009",
+      "reason": "playbook: [sql_transformation_error] when it started",
+      "chars": 1454,
+      "ms": 5,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 14,
+      "t_s": 0.24,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-010",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "evidence_id": "EV-010",
+      "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
+      "chars": 1454,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 15,
+      "t_s": 0.24,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-011",
+      "tool": "get_lineage",
+      "args": {
+        "node": "stg_orders",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "evidence_id": "EV-011",
+      "reason": "playbook: [data_pipeline_failure] find upstream producers",
+      "chars": 205,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 16,
+      "t_s": 0.25,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-012",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "evidence_id": "EV-012",
+      "reason": "playbook: [data_pipeline_failure] job errors",
+      "chars": 1762,
+      "ms": 12,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 17,
+      "t_s": 0.26,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "playbook: [generic] know what evidence exists",
+      "chars": 401,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 18,
+      "t_s": 0.27,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-013",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "evidence_id": "EV-013",
+      "reason": "playbook: [generic] any errors",
+      "chars": 1896,
+      "ms": 15,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 19,
+      "t_s": 0.28,
+      "kind": "tool_call",
+      "message": "search_past_incidents -> EV-014",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "fct_daily_revenue last updated 2026-12-13T02:10Z, expected every 6h (SLA 08:00 UTC for finance dashboard)"
+      },
+      "evidence_id": "EV-014",
+      "reason": "playbook: [generic] similar history",
+      "chars": 143,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 20,
+      "t_s": 0.28,
+      "kind": "stage",
+      "message": "INVESTIGATE round 1"
+    },
+    {
+      "n": 21,
+      "t_s": 0.28,
+      "kind": "hypothesis_opened",
+      "message": "H1: Upstream extractor renamed column customer_id to cust_id in raw.orders, causing runtime SQL failure in stg_orders model which still references customer_id.",
+      "hypothesis": "H1",
+      "round": 1,
+      "status": "open"
+    },
+    {
+      "n": 22,
+      "t_s": 0.28,
+      "kind": "hypothesis_opened",
+      "message": "H2: Upstream orders_extractor pipeline failed or was delayed, preventing raw data from loading.",
+      "hypothesis": "H2",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 23,
+      "t_s": 0.28,
+      "kind": "hypothesis_rejected",
+      "message": "H2 rejected: orders_extractor completed successfully for run oe-882 (179,955 rows) and oe-883 (181,002 rows).",
+      "hypothesis": "H2",
+      "round": 1,
+      "evidence": [
+        "EV-003"
+      ]
+    },
+    {
+      "n": 24,
+      "t_s": 0.28,
+      "kind": "hypothesis_opened",
+      "message": "H3: Airflow worker CPU saturation caused task failures or execution timeouts.",
+      "hypothesis": "H3",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 25,
+      "t_s": 0.28,
+      "kind": "hypothesis_rejected",
+      "message": "H3 rejected: Airflow worker-3 high CPU is due to an expected marketing backfill and is unrelated to the explicit SQL error in stg_orders.",
+      "hypothesis": "H3",
+      "round": 1,
+      "evidence": [
+        "EV-002",
+        "EV-013",
+        "EV-006"
+      ]
+    },
+    {
+      "n": 26,
+      "t_s": 0.28,
+      "kind": "LOOP",
+      "message": "investigate -> investigate (round 1): Need to view stg_orders.sql and commit diff ef196879 to conclusively confirm column rename schema mismatch."
+    },
+    {
+      "n": 27,
+      "t_s": 0.29,
+      "kind": "tool_call",
+      "message": "read_file -> EV-015",
+      "tool": "read_file",
+      "args": {
+        "path": "models/staging/stg_orders.sql"
+      },
+      "evidence_id": "EV-015",
+      "reason": "H1: Inspect SQL query in stg_orders.sql to verify the column reference to customer_id.",
+      "chars": 176,
+      "ms": 5,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 28,
+      "t_s": 0.46,
+      "kind": "tool_call",
+      "message": "git_show -> EV-016",
+      "tool": "git_show",
+      "args": {
+        "rev": "ef196879e49efe430431d9e5d7d1416a55426f03"
+      },
+      "evidence_id": "EV-016",
+      "reason": "H1: Check full diff of commit ef196879e49efe430431d9e5d7d1416a55426f03 to confirm what changed in ingestion.",
+      "chars": 889,
+      "ms": 171,
+      "masked": [],
+      "injection_flags": 1
+    },
+    {
+      "n": 29,
+      "t_s": 0.46,
+      "kind": "stage",
+      "message": "INVESTIGATE round 2"
+    },
+    {
+      "n": 30,
+      "t_s": 0.46,
+      "kind": "hypothesis_confirmed",
+      "message": "H1 confirmed: Commit ef196879 modified orders_extractor.py to load cust_id into raw.orders instead of customer_id. The downstream dbt model stg_orders.sql still selects customer_id, causing BigQuery runtime syntax/column resolution error Unrecognized name: customer_id.",
+      "hypothesis": "H1",
+      "round": 2,
+      "evidence": [
+        "EV-006",
+        "EV-006",
+        "EV-016"
+      ]
+    },
+    {
+      "n": 31,
+      "t_s": 0.46,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: Root cause confirmed: breaking schema change in commit ef196879 renamed raw.orders column customer_id to cust_id in orders_extractor.py, but dbt model stg_orders.sql was not updated and still selects customer_id, leading to runtime SQL failure."
+    },
+    {
+      "n": 32,
+      "t_s": 0.46,
+      "kind": "stage",
+      "message": "DIAGNOSE: root cause analysis"
+    },
+    {
+      "n": 33,
+      "t_s": 0.46,
+      "kind": "stage",
+      "message": "VALIDATE: checking every citation in code"
+    },
+    {
+      "n": 34,
+      "t_s": 0.47,
+      "kind": "validator",
+      "message": "26/26 citations verified, 0 claims removed, confidence=high"
+    },
+    {
+      "n": 35,
+      "t_s": 0.47,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-017",
+      "tool": "get_lineage",
+      "args": {
+        "node": "ingestion/orders_extractor.py",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-017",
+      "reason": "blast radius of root_cause_component",
+      "chars": 283,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 36,
+      "t_s": 0.48,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-018",
+      "tool": "get_lineage",
+      "args": {
+        "node": "stg_orders",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-018",
+      "reason": "blast radius of first_affected_component",
+      "chars": 225,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    }
+  ],
+  "loops": [
+    {
+      "from": "investigate",
+      "to": "investigate",
+      "round": 1,
+      "reason": "Need to view stg_orders.sql and commit diff ef196879 to conclusively confirm column rename schema mismatch.",
+      "requested": [
+        {
+          "tool": "read_file",
+          "args": {
+            "path": "models/staging/stg_orders.sql"
+          },
+          "why": "Inspect SQL query in stg_orders.sql to verify the column reference to customer_id.",
+          "hypothesis": "H1"
+        },
+        {
+          "tool": "git_show",
+          "args": {
+            "rev": "ef196879e49efe430431d9e5d7d1416a55426f03"
+          },
+          "why": "Check full diff of commit ef196879e49efe430431d9e5d7d1416a55426f03 to confirm what changed in ingestion.",
+          "hypothesis": "H1"
+        }
+      ]
+    }
+  ]
+}

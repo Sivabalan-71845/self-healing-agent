@@ -11,17 +11,17 @@
   ],
   "temperature": 0,
   "seed": 42,
-  "llm_calls": 4,
-  "llm_calls_from_cache": 4,
-  "input_tokens": 17836,
-  "output_tokens": 3712,
-  "thinking_tokens": 3924,
-  "total_tokens": 25472,
+  "llm_calls": 5,
+  "llm_calls_from_cache": 5,
+  "input_tokens": 22622,
+  "output_tokens": 3907,
+  "thinking_tokens": 2278,
+  "total_tokens": 28807,
   "tool_calls": 16,
   "investigation_rounds": 2,
   "loops": 1,
-  "wall_clock_seconds": 0.4,
-  "llm_seconds_original": 216.5,
+  "wall_clock_seconds": 10.0,
+  "llm_seconds_original": 94.9,
   "per_call": [
     {
       "model_version": "gemini-3.6-flash",
@@ -35,43 +35,55 @@
       "seconds": 75.57
     },
     {
-      "model_version": "gemini-3.6-flash",
-      "input_tokens": 4177,
-      "output_tokens": 881,
-      "thinking_tokens": 1646,
-      "total_tokens": 6704,
-      "model": "gemini-3.5-flash",
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 4209,
+      "output_tokens": 783,
+      "thinking_tokens": 0,
+      "total_tokens": 4992,
+      "model": "gemini-3.5-flash-lite",
       "step": "investigate_r1",
       "cached": true,
-      "seconds": 132.48
+      "seconds": 4.69
     },
     {
       "model_version": "gemini-3.5-flash-lite",
-      "input_tokens": 5144,
-      "output_tokens": 742,
+      "input_tokens": 5003,
+      "output_tokens": 728,
       "thinking_tokens": 0,
-      "total_tokens": 5886,
+      "total_tokens": 5731,
       "model": "gemini-3.5-flash-lite",
       "step": "investigate_r2",
       "cached": true,
-      "seconds": 3.21
+      "seconds": 4.41
     },
     {
       "model_version": "gemini-3.5-flash-lite",
-      "input_tokens": 5794,
-      "output_tokens": 1596,
+      "input_tokens": 5654,
+      "output_tokens": 1344,
       "thinking_tokens": 0,
-      "total_tokens": 7390,
+      "total_tokens": 6998,
       "model": "gemini-3.5-flash-lite",
       "step": "diagnose_1",
       "cached": true,
-      "seconds": 5.21
+      "seconds": 7.25
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 5035,
+      "output_tokens": 559,
+      "thinking_tokens": 0,
+      "total_tokens": 5594,
+      "model": "gemini-3.5-flash-lite",
+      "step": "recommend",
+      "cached": true,
+      "seconds": 2.97
     }
   ],
   "prompt_file_sha256": {
     "detect.txt": "6aa7c79dcccfd4ea",
-    "diagnose.txt": "0f01d819ae06bc84",
-    "investigate.txt": "af030e599346c75f",
+    "diagnose.txt": "1f6aada57b90e2d0",
+    "investigate.txt": "cacb1055d1108685",
+    "recommend.txt": "f6763b38d7795c1b",
     "system.txt": "11ba138cf20334ae"
   },
   "external_services": [

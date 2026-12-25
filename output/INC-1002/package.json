@@ -1,27 +1,29 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "incident_id": "INC-1002",
-  "generated_at": "2026-12-19T13:08:44+0530",
-  "level": "1 - Observe, Detect, Investigate, Diagnose",
+  "generated_at": "2026-12-25T19:08:26+0530",
+  "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
+  "revision": 1,
+  "reviewer_feedback_addressed": null,
   "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
   "status": "AWAITING_HUMAN_REVIEW",
   "summary": {
     "verdict": "incident",
-    "one_line": "The shipment_events_load DAG task failed with a 403 Forbidden error because an infrastructure change removed the BigQuery dataEditor IAM role for the service account.",
-    "what_went_wrong": "The data loading task shipment_events_load failed three consecutive times with an HTTP 403 Access Denied error when attempting to update the logistics_mart.shipment_events BigQuery table, subsequently preventing the downstream delivery SLA report from refreshing.",
+    "one_line": "The shipment_events_load DAG task failed repeatedly with 403 errors because a terraform commit inadvertently removed the required BigQuery dataset IAM permissions for the loader service account.",
+    "what_went_wrong": "The shipment_events_load task failed 3 consecutive times during the BigQuery table update step with a 403 Forbidden permission denied error, preventing rows from loading into logistics_mart.shipment_events and causing downstream SLA reports to miss their refresh.",
     "where": {
-      "component": "infra/iam.tf",
+      "component": "shipment_events_load",
       "location": "infra/iam.tf"
     },
-    "why": "Commit 85b0ea1 removed the BigQuery dataEditor dataset IAM member binding for the loader service account sa-loader during a least privilege cleanup sweep, removing write permissions required by the pipeline.",
+    "why": "An infrastructure commit performed a least-privilege IAM cleanup that destroyed the google_bigquery_dataset_iam_member granting the loader service account editor permissions on the logistics_mart dataset.",
     "severity": "SEV2",
     "failure_class": "infra_config_change",
     "failure_class_name": "Infrastructure or configuration changes",
     "confidence": {
       "score": 0.95,
       "level": "high",
-      "llm_score": 1.0,
-      "llm_rationale": "Clear git commit history, terraform apply logs, and BigQuery 403 error logs explicitly point to the removal of the IAM dataset editor role for the loader service account.",
+      "llm_score": 0.99,
+      "llm_rationale": "Clear git commit history and terraform logs explicitly show the removal of the required BigQuery dataset IAM binding immediately preceding the 403 permission denied errors.",
       "evidence_coverage": {
         "logs": true,
         "run_history": true,
@@ -33,12 +35,15 @@
       "calibration": "cap 0.95 (root cause backed by >=2 verified evidence items from >=2 independent sources); penalty 0.0 for 0 dropped citations",
       "independent_sources": [
         "get_alerts",
+        "get_lineage",
+        "get_metrics",
         "git_log",
-        "git_show",
         "search_all",
         "search_logs"
       ]
-    }
+    },
+    "what_to_change": "Restore the BigQuery dataset dataEditor IAM binding for the loader service account in infra/iam.tf.",
+    "recommended_action": "infrastructure_change"
   },
   "detection": {
     "trigger_alert": {
@@ -92,7 +97,7 @@
   },
   "diagnosis": {
     "symptom": {
-      "statement": "The Composer DAG task shipment_events_load failed 3 consecutive times with HTTP 403 errors, causing downstream delivery SLA report refresh failure.",
+      "statement": "DAG task shipment_events_load failed 3 consecutive times with HTTP 403 error, causing downstream delivery SLA report refresh failure.",
       "evidence": [
         {
           "id": "EV-002",
@@ -100,36 +105,26 @@
           "verified": true
         },
         {
-          "id": "EV-003",
-          "quote": "\"status\": \"failed\",\n  \"error\": \"403\"",
-          "verified": true
-        },
-        {
           "id": "EV-006",
-          "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events",
+          "quote": "ERROR google.api_core.exceptions.Forbidden: 403 POST https://bigquery.googleapis.com/upload: Access Denied: Table shipping-analytics:logistics_mart.shipment_events: Permission bigquery.tables.updateData denied",
           "verified": true
         }
       ],
       "supported": true
     },
     "root_cause": {
-      "statement": "An infrastructure configuration change (Terraform commit) removed the bigquery.dataEditor IAM role binding for the service account sa-loader on the logistics_mart dataset.",
+      "statement": "An IAM cleanup commit in Terraform removed the BigQuery dataEditor role binding for the service account used by the loader task.",
       "component": "infra/iam.tf",
       "failure_class": "infra_config_change",
       "evidence": [
         {
           "id": "EV-007",
-          "quote": "Cleanup unused IAM bindings (least privilege sweep)",
+          "quote": "Subject: Cleanup unused IAM bindings (least privilege sweep)",
           "verified": true
         },
         {
           "id": "EV-008",
-          "quote": "google_bigquery_dataset_iam_member.loader_editor: Destroying... [id=logistics_mart/roles/bigquery.dataEditor/serviceAccount:sa-loader]",
-          "verified": true
-        },
-        {
-          "id": "EV-018",
-          "quote": "resource \"google_bigquery_dataset_iam_member\" \"loader_editor\" {",
+          "quote": "2026-12-14T18:02:40Z google_bigquery_dataset_iam_member.loader_editor: Destroying... [id=logistics_mart/roles/bigquery.dataEditor/serviceAccount:sa-loader]",
           "verified": true
         }
       ],
@@ -138,65 +133,63 @@
     "causal_chain": [
       {
         "step": 1,
-        "description": "Commit 85b0ea1 removed the bigquery.dataEditor IAM binding for service account sa-loader from infra/iam.tf.",
+        "description": "An infrastructure commit removed the IAM dataEditor role binding for the service account sa-loader on the logistics_mart dataset.",
         "component": "infra/iam.tf",
         "evidence": [
           {
             "id": "EV-007",
-            "quote": "Cleanup unused IAM bindings (least privilege sweep)",
+            "quote": "infra/iam.tf | 6 ------",
             "verified": true
           },
           {
-            "id": "EV-018",
-            "quote": "resource \"google_bigquery_dataset_iam_member\" \"loader_editor\" {",
+            "id": "EV-008",
+            "quote": "google_bigquery_dataset_iam_member.loader_editor: Destroying...",
             "verified": true
           }
         ]
       },
       {
         "step": 2,
-        "description": "Terraform applied the destruction of the loader_editor IAM binding, revoking dataset write access.",
-        "component": "terraform",
+        "description": "The shipment_events_load task started running as sa-loader and successfully read upstream data from GCS.",
+        "component": "shipment_events_load",
         "evidence": [
           {
-            "id": "EV-008",
-            "quote": "google_bigquery_dataset_iam_member.loader_editor: Destroying... [id=logistics_mart/roles/bigquery.dataEditor/serviceAccount:sa-loader]",
+            "id": "EV-005",
+            "quote": "Node: shipment_events_load {\"id\": \"shipment_events_load\", \"type\": \"composer_task\", \"runs_as\": \"sa-loader\"}",
+            "verified": true
+          },
+          {
+            "id": "EV-006",
+            "quote": "INFO  Read 53,870 rows from gs://carrier-drops/shipments/2026-12-14/",
             "verified": true
           }
         ]
       },
       {
         "step": 3,
-        "description": "The shipment_events_load task started and successfully read source rows from GCS using service account sa-loader.",
+        "description": "The task failed when attempting to upload and update data in BigQuery due to the missing permissions, resulting in 403 Forbidden errors.",
         "component": "shipment_events_load",
         "evidence": [
           {
             "id": "EV-006",
-            "quote": "Read 53,870 rows from gs://carrier-drops/shipments/2026-12-14/",
+            "quote": "ERROR google.api_core.exceptions.Forbidden: 403 POST https://bigquery.googleapis.com/upload: Access Denied: Table shipping-analytics:logistics_mart.shipment_events: Permission bigquery.tables.updateData denied",
             "verified": true
           }
         ]
       },
       {
         "step": 4,
-        "description": "The task encountered a 403 Forbidden error when attempting to write data into BigQuery due to the missing dataEditor role.",
-        "component": "shipment_events_load",
-        "evidence": [
-          {
-            "id": "EV-006",
-            "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events",
-            "verified": true
-          }
-        ]
-      },
-      {
-        "step": 5,
-        "description": "Task failures exhausted retries, leading to task failure and downstream delivery SLA report refresh failure.",
+        "description": "The task exhausted all retries and failed, preventing logistics_mart.shipment_events from refreshing and causing downstream delivery SLA reports to miss their scheduled refresh.",
         "component": "delivery_sla_report",
         "evidence": [
           {
             "id": "EV-002",
             "quote": "delivery_sla_report missed 06:00 refresh",
+            "verified": true
+          },
+          {
+            "id": "EV-004",
+            "quote": "\"value\": 0",
             "verified": true
           }
         ]
@@ -205,18 +198,18 @@
     "timeline": [
       {
         "time": "2026-12-14T17:55:00Z",
-        "event": "Commit 85b0ea1 removes IAM binding for sa-loader in infra/iam.tf.",
+        "event": "Commit 'Cleanup unused IAM bindings (least privilege sweep)' executed, removing IAM bindings in infra/iam.tf.",
         "evidence": [
           {
             "id": "EV-007",
-            "quote": "Cleanup unused IAM bindings (least privilege sweep)",
+            "quote": "Subject: Cleanup unused IAM bindings (least privilege sweep)",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-12-14T18:02:40Z",
-        "event": "Terraform destroys the loader_editor IAM member binding.",
+        "event": "Terraform apply destroyed the google_bigquery_dataset_iam_member.loader_editor resource for sa-loader.",
         "evidence": [
           {
             "id": "EV-008",
@@ -226,35 +219,41 @@
         ]
       },
       {
-        "time": "2026-12-15T03:00:14Z",
-        "event": "shipment_events_load reads source data from GCS but fails to write to BigQuery with a 403 error.",
+        "time": "2026-12-15T03:00:12Z",
+        "event": "Task shipment_events_load started impersonating sa-loader.",
+        "evidence": [
+          {
+            "id": "EV-008",
+            "quote": "Task shipment_events_load starting, impersonating sa-loader@shipping-analytics.iam.gserviceaccount.com",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-15T03:00:19Z",
+        "event": "Task failed with a 403 Forbidden error on BigQuery upload due to missing table updateData permission.",
         "evidence": [
           {
             "id": "EV-006",
-            "quote": "Read 53,870 rows from gs://carrier-drops/shipments/2026-12-14/",
-            "verified": true
-          },
-          {
-            "id": "EV-006",
-            "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events",
+            "quote": "ERROR google.api_core.exceptions.Forbidden: 403 POST https://bigquery.googleapis.com/upload: Access Denied: Table shipping-analytics:logistics_mart.shipment_events: Permission bigquery.tables.updateData denied",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-12-15T04:28:31Z",
-        "event": "shipment_events_load gives up after 3 failed attempts, triggering alert MON-77.",
+        "event": "Task failed after 3 retry attempts and gave up.",
         "evidence": [
           {
-            "id": "EV-002",
-            "quote": "shipment_events_load failed (attempt 3/3)",
+            "id": "EV-006",
+            "quote": "ERROR 403 Access Denied: Permission bigquery.tables.updateData denied - giving up after 3 attempts",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-12-15T06:00:00Z",
-        "event": "delivery_sla_report misses its scheduled refresh, triggering alert MON-78.",
+        "event": "Alert MON-78 fired as delivery_sla_report missed its scheduled refresh.",
         "evidence": [
           {
             "id": "EV-002",
@@ -267,8 +266,20 @@
     "rejected_hypotheses": [
       {
         "id": "H2",
-        "statement": "Upstream data source missing or pipeline execution failure.",
-        "reason": "The upstream GCS file was successfully read and 53,870 rows were processed before the BigQuery permission error occurred.",
+        "statement": "A token or credential expiration caused the 403 errors.",
+        "reason": "The error logs specifically indicate explicit BigQuery permission denied errors rather than authentication/token expiration failures.",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "Permission bigquery.tables.updateData denied",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "statement": "An upstream GCS source file corruption or unavailability caused the task failure.",
+        "reason": "Task logs show that reading from GCS completed successfully; the failure occurred exclusively at the BigQuery upload step.",
         "evidence": [
           {
             "id": "EV-006",
@@ -276,22 +287,11 @@
             "verified": true
           }
         ]
-      },
-      {
-        "id": "H3",
-        "statement": "GCP Cloud platform degradation or BigQuery service availability issue.",
-        "reason": "The error logs specifically indicate an explicit 403 access denied permission issue rather than a service degradation or platform outage.",
-        "evidence": [
-          {
-            "id": "EV-006",
-            "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events",
-            "verified": true
-          }
-        ]
       }
     ],
     "missing_evidence": [],
-    "injection_notes": ""
+    "injection_notes": "",
+    "reviewer_feedback_response": ""
   },
   "investigation": {
     "playbooks_used": [
@@ -303,18 +303,18 @@
     "hypotheses": [
       {
         "id": "H1",
-        "statement": "IAM permission bigquery.dataEditor for sa-loader on logistics_mart dataset was accidentally revoked during Terraform sweep.",
+        "statement": "The identity running shipment_events_load lost permissions due to a recent IAM cleanup commit.",
         "class": "auth_permission_connectivity",
         "status": "confirmed",
         "supporting": [
           {
             "id": "EV-006",
-            "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events",
+            "quote": "google.api_core.exceptions.Forbidden: 403 POST https://bigquery.googleapis.com/upload: Access Denied: Table shipping-analytics:logistics_mart.shipment_events: Permission bigquery.tables.updateData denied",
             "verified": true
           },
           {
             "id": "EV-007",
-            "quote": "Cleanup unused IAM bindings (least privilege sweep)",
+            "quote": "Subject: Cleanup unused IAM bindings (least privilege sweep)",
             "verified": true
           },
           {
@@ -324,11 +324,26 @@
           }
         ],
         "refuting": [],
-        "notes": "Terraform commit 85b0ea1 removed the loader_editor role binding for sa-loader at 2026-12-14T17:55:00Z, causing 403 permission errors on subsequent data loading runs."
+        "notes": "Terraform destroy log confirms the BigQuery dataEditor role was removed from the loader service account via a least privilege sweep right before the task failures."
       },
       {
         "id": "H2",
-        "statement": "Upstream data source missing or pipeline execution failure.",
+        "statement": "A token or credential expiration caused the 403 errors.",
+        "class": "auth_permission_connectivity",
+        "status": "rejected",
+        "supporting": [],
+        "refuting": [
+          {
+            "id": "EV-006",
+            "quote": "Permission bigquery.tables.updateData denied",
+            "verified": true
+          }
+        ],
+        "notes": "Errors indicate explicit permission denied on BigQuery tables rather than invalid or expired credentials."
+      },
+      {
+        "id": "H3",
+        "statement": "An upstream GCS source file corruption or unavailability caused the task failure.",
         "class": "data_pipeline_failure",
         "status": "rejected",
         "supporting": [],
@@ -339,52 +354,20 @@
             "verified": true
           }
         ],
-        "notes": "The upstream drop file existed and rows were successfully read before encountering the downstream permission failure."
-      },
-      {
-        "id": "H3",
-        "statement": "GCP Cloud platform degradation or BigQuery service availability issue.",
-        "class": "gcp_service_issue",
-        "status": "rejected",
-        "supporting": [],
-        "refuting": [
-          {
-            "id": "EV-006",
-            "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events",
-            "verified": true
-          }
-        ],
-        "notes": "The error is explicitly a 403 Access Denied caused by missing IAM dataset permissions, not a cloud provider outage."
+        "notes": "Logs show the upstream read succeeded successfully before failing at the BigQuery upload step."
       }
     ],
-    "rounds": 2,
-    "loops": [
-      {
-        "from": "investigate",
-        "to": "investigate",
-        "round": 1,
-        "reason": "Fetching exact diff of commit 85b0ea17bf742ea4497c46e93925b1c4d8258059 to inspect removed lines in infra/iam.tf.",
-        "requested": [
-          {
-            "tool": "git_show",
-            "args": {
-              "rev": "85b0ea17bf742ea4497c46e93925b1c4d8258059"
-            },
-            "why": "Inspect exact code diff in infra/iam.tf for commit 85b0ea17bf742ea4497c46e93925b1c4d8258059.",
-            "hypothesis": "H1"
-          }
-        ]
-      }
-    ],
+    "rounds": 1,
+    "loops": [],
     "blast_radius": {
       "root_cause_component": {
         "node": "infra/iam.tf",
-        "evidence_id": "EV-019",
+        "evidence_id": "EV-018",
         "trace": "Node 'infra/iam.tf' not found. Known nodes: ['delivery_sla_report', 'gcs://carrier-drops/shipments', 'late_delivery_alerts', 'logistics_mart.shipment_events', 'shipment_events_load']"
       },
       "first_affected_component": {
         "node": "shipment_events_load",
-        "evidence_id": "EV-020",
+        "evidence_id": "EV-019",
         "trace": "Node: shipment_events_load {\"id\": \"shipment_events_load\", \"type\": \"composer_task\", \"runs_as\": \"sa-loader\"}\nDOWNSTREAM (impacted by it): logistics_mart.shipment_events(depth 1), delivery_sla_report(depth 2), late_delivery_alerts(depth 2)"
       }
     }
@@ -611,19 +594,6 @@
     },
     {
       "id": "EV-018",
-      "tool": "git_show",
-      "args": {
-        "rev": "85b0ea17bf742ea4497c46e93925b1c4d8258059"
-      },
-      "source": "git",
-      "content": "commit 85b0ea17bf742ea4497c46e93925b1c4d8258059\nAuthor: Karthik S\nDate: Mon Dec 14 17:55:00 2026 +0000\nSubject: Cleanup unused IAM bindings (least privilege sweep)\n\n---\n infra/iam.tf | 6 ------\n 1 file changed, 6 deletions(-)\n\ndiff --git a/infra/iam.tf b/infra/iam.tf\nindex ea74390..267e057 100644\n--- a/infra/iam.tf\n+++ b/infra/iam.tf\n@@ -3,9 +3,3 @@ resource \"google_bigquery_dataset_iam_member\" \"loader_viewer\" {\n   role       = \"roles/bigquery.dataViewer\"\n   member     = \"serviceAccount:sa-loader\"\n }\n-\n-resource \"google_bigquery_dataset_iam_member\" \"loader_editor\" {\n-  dataset_id = \"logistics_mart\"\n-  role       = \"roles/bigquery.dataEditor\"\n-  member     = \"serviceAccount:sa-loader\"\n-}\n",
-      "truncated": false,
-      "sha256": "409be4ca378b8d0f",
-      "masked_items": [],
-      "injection_flags": []
-    },
-    {
-      "id": "EV-019",
       "tool": "get_lineage",
       "args": {
         "node": "infra/iam.tf",
@@ -638,7 +608,7 @@
       "injection_flags": []
     },
     {
-      "id": "EV-020",
+      "id": "EV-019",
       "tool": "get_lineage",
       "args": {
         "node": "shipment_events_load",
@@ -651,52 +621,193 @@
       "sha256": "21c7542c1d462d3d",
       "masked_items": [],
       "injection_flags": []
+    },
+    {
+      "id": "EV-020",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "infra/iam.tf"
+      },
+      "source": "git",
+      "content": "resource \"google_bigquery_dataset_iam_member\" \"loader_viewer\" {\n  dataset_id = \"logistics_mart\"\n  role       = \"roles/bigquery.dataViewer\"\n  member     = \"serviceAccount:sa-loader\"\n}\n",
+      "truncated": false,
+      "sha256": "94783e60fd2263a5",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-021",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "dags/shipment_events_load.py"
+      },
+      "source": "git",
+      "content": "# loads shipments into logistics_mart.shipment_events\nWRITE_DISPOSITION = 'WRITE_APPEND'\n",
+      "truncated": false,
+      "sha256": "e8dcf59ba81b208f",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-022",
+      "tool": "read_file",
+      "args": {
+        "path": "config/composer_env.yaml",
+        "max_lines": 400
+      },
+      "source": "config/composer_env.yaml",
+      "content": "config/composer_env.yaml (lines 1-4 of 4)\n    1| environment: prod\n    2| service_account: sa-loader@shipping-analytics.iam.gserviceaccount.com\n    3| alert_email: [MASKED:EMAIL]\n    4| oncall_phone: [MASKED:PHONE]",
+      "truncated": false,
+      "sha256": "270bf037cf1c4971",
+      "masked_items": [
+        "EMAIL",
+        "PHONE"
+      ],
+      "injection_flags": []
     }
   ],
   "guardrails": {
     "read_only": true,
     "blocked_write_attempts": [],
     "bundle_fingerprint": {
-      "before": "eb16fb825fc83a3898707de74d78ca0aee188003810ea259985d9d6967787954",
-      "after": "eb16fb825fc83a3898707de74d78ca0aee188003810ea259985d9d6967787954",
+      "before": "34c84577bd110d34f262d63de801012058b8cdf3465b8845c714a0fa61022857",
+      "after": "34c84577bd110d34f262d63de801012058b8cdf3465b8845c714a0fa61022857",
       "unchanged": true
     },
     "untrusted_instruction_flags": [],
-    "secrets_masked": {},
+    "secrets_masked": {
+      "EMAIL": 1,
+      "PHONE": 1
+    },
     "citation_validation": {
       "checked_refs": 30,
-      "valid_refs": 28,
-      "dropped_refs": [
-        {
-          "where": "hypothesis H1",
-          "id": "EV-018",
-          "quote": "google_bigquery_dataset_iam_member \"loader_editor\"",
-          "reason": "quote not found in that evidence (possible fabrication)"
-        },
-        {
-          "where": "timeline[3]",
-          "id": "EV-006",
-          "quote": "Permission bigquery.tables.updateData denied on table shipping-analytics:logistics_mart.shipment_events - giving up afte",
-          "reason": "quote not found in that evidence (possible fabrication)"
-        }
-      ],
+      "valid_refs": 30,
+      "dropped_refs": [],
       "removed_claims": [],
       "notes": []
     }
   },
-  "remediation": {
-    "status": "NOT_IN_LEVEL_1_SCOPE",
+  "recommendation": {
+    "action_type": "infrastructure_change",
+    "summary": "Restore the BigQuery dataset dataEditor IAM binding for the loader service account in infra/iam.tf.",
+    "rationale": "An infrastructure commit inadvertently removed the necessary dataEditor role binding for the loader service account, leading to 403 Forbidden errors during table updates as evidenced by the terraform apply log and task error logs.",
+    "evidence": [
+      {
+        "id": "EV-007",
+        "quote": "infra/iam.tf | 6 ------",
+        "verified": true
+      },
+      {
+        "id": "EV-008",
+        "quote": "google_bigquery_dataset_iam_member.loader_editor: Destroying... [id=logistics_mart/roles/bigquery.dataEditor/serviceAccount:sa-loader]",
+        "verified": true
+      },
+      {
+        "id": "EV-006",
+        "quote": "ERROR google.api_core.exceptions.Forbidden: 403 POST https://bigquery.googleapis.com/upload: Access Denied: Table shipping-analytics:logistics_mart.shipment_events: Permission bigquery.tables.updateData denied",
+        "verified": true
+      }
+    ],
+    "changes": [
+      {
+        "target_path": "infra/iam.tf",
+        "target_source": "repo",
+        "evidence_id": "EV-020",
+        "description": "Restore the google_bigquery_dataset_iam_member resource for loader dataEditor permissions.",
+        "edits": [
+          {
+            "find": "resource \"google_bigquery_dataset_iam_member\" \"loader_viewer\" {\n  dataset_id = \"logistics_mart\"\n  role       = \"roles/bigquery.dataViewer\"\n  member     = \"serviceAccount:sa-loader\"\n}",
+            "replace": "resource \"google_bigquery_dataset_iam_member\" \"loader_viewer\" {\n  dataset_id = \"logistics_mart\"\n  role       = \"roles/bigquery.dataViewer\"\n  member     = \"serviceAccount:sa-loader\"\n}\n\nresource \"google_bigquery_dataset_iam_member\" \"loader_editor\" {\n  dataset_id = \"logistics_mart\"\n  role       = \"roles/bigquery.dataEditor\"\n  member     = \"serviceAccount:sa-loader\"\n}"
+          }
+        ],
+        "diff": "--- a/infra/iam.tf\n+++ b/infra/iam.tf  (PROPOSED - NOT APPLIED)\n@@ -3,3 +3,9 @@\n   role       = \"roles/bigquery.dataViewer\"\n   member     = \"serviceAccount:sa-loader\"\n }\n+\n+resource \"google_bigquery_dataset_iam_member\" \"loader_editor\" {\n+  dataset_id = \"logistics_mart\"\n+  role       = \"roles/bigquery.dataEditor\"\n+  member     = \"serviceAccount:sa-loader\"\n+}\n",
+        "applied": false
+      }
+    ],
+    "manual_steps": [
+      "Run 'terraform plan' to verify the IAM binding restoration matches expectations.",
+      "Apply the Terraform change in the production environment.",
+      "Trigger a manual re-run of the 'shipment_events_load' DAG task.",
+      "Verify downstream dashboards and SLAs (delivery_sla_report) recover successfully."
+    ],
+    "alternatives": [
+      {
+        "option": "Grant project-wide editor permissions to sa-loader",
+        "pros": "Quickly resolves permission issues.",
+        "cons": "Violates the principle of least privilege."
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Over-granting permissions if incorrect roles are specified.",
+        "likelihood": "low",
+        "mitigation": "Ensure only 'roles/bigquery.dataEditor' is assigned to the specific dataset."
+      }
+    ],
+    "impacted_components": [
+      "shipment_events_load",
+      "logistics_mart.shipment_events",
+      "delivery_sla_report",
+      "late_delivery_alerts"
+    ],
+    "validation_plan": {
+      "before_change": [
+        "Check current Terraform plan to confirm the resource addition."
+      ],
+      "after_change": [
+        "Run 'terraform apply' and verify successful completion.",
+        "Re-run the failed shipment_events_load task and check for successful status in run history."
+      ],
+      "success_criteria": [
+        "shipment_events_load task completes successfully with exit code 0.",
+        "Metric shipment_events_rows_loaded shows expected row count for the current date.",
+        "Downstream delivery_sla_report succeeds."
+      ]
+    },
+    "rollback_plan": {
+      "steps": [
+        "Revert the commit on infra/iam.tf",
+        "Apply Terraform to remove the binding again."
+      ],
+      "rollback_if": "The change causes unexpected security audit failures or unintended policy violations.",
+      "data_considerations": "Rolling back will immediately re-fail subsequent load tasks."
+    },
+    "escalation": {
+      "needed": false,
+      "team": "Infrastructure / Analytics Engineering",
+      "reason": "Root cause and remediation are fully understood and within standard infrastructure management scope."
+    },
+    "estimated_effort": "15 min",
+    "confidence": 0.95,
+    "open_questions": [
+      "Confirm with the author of the least-privilege sweep if the removal of the dataEditor role was intentional for this service account."
+    ],
     "applied": false,
-    "note": "Level 2 will add a proposed (non-applied) change with risks, impact, validation and rollback."
+    "status": "PROPOSED - NOT APPLIED - AWAITING HUMAN APPROVAL",
+    "validation_report": {
+      "edits_checked": 1,
+      "edits_valid": 1,
+      "dropped_edits": [],
+      "notes": [],
+      "complete": true
+    }
   },
   "approval_gate": {
     "required": true,
-    "decision": null,
+    "status": "AWAITING_HUMAN_REVIEW",
+    "applied": false,
     "allowed_decisions": [
       "approve",
       "reject",
-      "send_back_for_more_investigation"
+      "send_back"
     ],
-    "note": "The agent stops here. Nothing is applied before a human decision."
+    "how_to_decide": [
+      "python approve.py INC-1002 --decision approve|reject|send_back --reviewer <name> --comment <text>",
+      "or open the review app: python serve.py"
+    ],
+    "decision_record": "approval.json (audit trail, bound to this package's SHA-256)",
+    "note": "The agent stops here whatever its confidence. Nothing is applied before - or by - the agent."
   }
 }

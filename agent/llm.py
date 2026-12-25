@@ -41,25 +41,35 @@ class LLM:
         key = hashlib.sha256((self.provider + "|".join(self.models) + system + user).encode()).hexdigest()
         cached = self._cache_get(key)
         if cached:
+            for f in cached.get("failed", []):       # replay failed attempts too, so usage stays honest
+                self.calls.append({**f, "cached": True})
             self.calls.append({**cached["usage"], "step": step, "cached": True})
             return cached["data"]
 
-        last_err = None
+        last_err, failed = None, []
         for model in self.models:
+            msg = user
             for attempt in range(self.cfg["max_retries"]):
                 t0 = time.time()
+                usage = None
                 try:
-                    text, usage = self._call(model, system, user)
+                    text, usage = self._call(model, system, msg)
                     data = parse_json(text)
                     usage.update(model=model, step=step, cached=False, seconds=round(time.time() - t0, 2))
                     self.calls.append(usage)
-                    self._cache_put(key, {"data": data, "usage": usage})
+                    self._cache_put(key, {"data": data, "usage": usage, "failed": failed})
                     return data
                 except _Retryable as e:
                     last_err = e
                     time.sleep(min(30, 3 * (2 ** attempt)))
-                except ValueError as e:  # bad JSON -> retry same model once more
+                except ValueError as e:  # bad JSON: temp 0 + fixed seed would repeat it, so re-ask with a correction note
                     last_err = e
+                    if usage:            # failed attempts still cost tokens - record them honestly
+                        usage.update(model=model, step=step + "_invalid_json", cached=False, seconds=round(time.time() - t0, 2))
+                        self.calls.append(usage)
+                        failed.append(dict(usage))
+                    msg = (user + "\n\nIMPORTANT: your previous answer was not valid JSON (" + str(e)[:120] +
+                           "). Return ONLY one valid JSON object. Escape double quotes and backslashes inside strings.")
                 except LLMError as e:    # e.g. model not available -> try next model
                     last_err = e
                     break

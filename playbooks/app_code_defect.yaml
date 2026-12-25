@@ -21,3 +21,19 @@ evidence:
   - {tool: git_ls_files, args: {rev: HEAD}, why: map stack trace to files}
   - {tool: get_run_history, args: {last_n: 20}, why: when failures started}
 missing_evidence_checklist: [full stack trace, diff of suspect commit, input that triggered it]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - code_change
+  - escalate
+  typical_targets:
+  - the file and function named in the stack trace, changed in the suspect commit
+  validation:
+  - unit test reproducing the failing input
+  - run the job on the failing input sample
+  - compare output with the last good run
+  rollback:
+  - revert the commit
+  - redeploy previous version
+  risks:
+  - fix may mask bad input instead of handling it explicitly

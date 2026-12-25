@@ -1,0 +1,24 @@
+{
+  "incident_id": "INC-1001",
+  "revision": 1,
+  "status": "SENT_BACK",
+  "package_sha256": "bde97f8e1f62e227dcc1f0d8417e8d52988ec186ca108ebb1ba303464e820805",
+  "applied": false,
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "send_back"
+  ],
+  "decisions": [
+    {
+      "revision": 1,
+      "decision": "send_back",
+      "status": "SENT_BACK",
+      "reviewer": "Demo Reviewer",
+      "comment": "Should the producer rename be reverted instead? Check which other consumers read raw.orders.",
+      "time": "2026-12-25T18:44:57+0530",
+      "package_sha256": "bde97f8e1f62e227dcc1f0d8417e8d52988ec186ca108ebb1ba303464e820805"
+    }
+  ],
+  "note": "Sent back for more investigation. The agent will re-investigate using the reviewer's note."
+}

@@ -1,0 +1,14 @@
+# PROPOSED CHANGE - NOT APPLIED. Requires human approval; apply only through your normal change process.
+# incident INC-1002 revision 1
+--- a/infra/iam.tf
++++ b/infra/iam.tf  (PROPOSED - NOT APPLIED)
+@@ -3,3 +3,9 @@
+   role       = "roles/bigquery.dataViewer"
+   member     = "serviceAccount:sa-loader"
+ }
++
++resource "google_bigquery_dataset_iam_member" "loader_editor" {
++  dataset_id = "logistics_mart"
++  role       = "roles/bigquery.dataEditor"
++  member     = "serviceAccount:sa-loader"
++}

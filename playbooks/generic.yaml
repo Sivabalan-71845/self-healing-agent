@@ -28,3 +28,23 @@ evidence:
   - {tool: get_run_history, args: {last_n: 20}, why: timeline}
   - {tool: search_past_incidents, args: {query: "<trigger alert text>"}, why: similar history}
 missing_evidence_checklist: [logs around first error, change history, dependency map]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - code_change
+  - config_change
+  - data_correction
+  - wait
+  - escalate
+  - no_change
+  typical_targets:
+  - whatever the root-cause evidence points to; if unclear, escalate to the owning team
+  validation:
+  - reproduce the failure
+  - verify the fix in a safe environment
+  - monitor the original alert
+  rollback:
+  - revert the change
+  - restore previous state from backup/snapshot
+  risks:
+  - fixing the symptom instead of the cause

@@ -21,3 +21,21 @@ evidence:
   - {tool: search_logs, args: {pattern: "null|duplicate|invalid|check|expect|quality|empty|rows"}, why: DQ failures}
   - {tool: get_run_history, args: {last_n: 20}, why: row counts over time}
 missing_evidence_checklist: [source data sample, DQ check results, source system notice]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - no_change
+  - config_change
+  - data_correction
+  - escalate
+  typical_targets:
+  - alert threshold / monitor config (for expected variation)
+  - data-quality check config
+  - source owner (escalate bad source data)
+  validation:
+  - replay the monitor on historical data to check false-positive rate
+  - confirm values match the source of truth
+  rollback:
+  - restore the previous threshold
+  risks:
+  - loosening a monitor can hide a real future incident

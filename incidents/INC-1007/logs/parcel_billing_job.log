@@ -1,0 +1,12 @@
+[2026-12-18 01:00:03] INFO  parcel_billing_job start, code version 4f2a (deployed 2026-12-17 16:05)
+[2026-12-18 01:00:20] INFO  Processing batch 1/12 (region=IN) ok
+[2026-12-18 01:00:31] INFO  Processing batch 6/12 (region=EU) ok
+[2026-12-18 01:00:41] INFO  Processing batch 7/12 (region=US)
+[2026-12-18 01:00:41] WARN  parcel P-88213 for customer jane.doe@example.com (+1 415-555-0134) weight 12.5 unit lb
+Traceback (most recent call last):
+  File "/app/billing/run.py", line 9, in main
+    kg = to_kg(p["weight"], p["unit"])
+  File "/app/billing/weights.py", line 7, in to_kg
+    raise ValueError(f"unsupported unit {unit!r}")
+ValueError: unsupported unit 'lb'
+[2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped

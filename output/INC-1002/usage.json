@@ -13,15 +13,15 @@
   "seed": 42,
   "llm_calls": 4,
   "llm_calls_from_cache": 4,
-  "input_tokens": 26076,
-  "output_tokens": 4227,
-  "thinking_tokens": 3924,
-  "total_tokens": 34227,
-  "tool_calls": 22,
-  "investigation_rounds": 2,
-  "loops": 1,
-  "wall_clock_seconds": 0.9,
-  "llm_seconds_original": 204.0,
+  "input_tokens": 26544,
+  "output_tokens": 4526,
+  "thinking_tokens": 1166,
+  "total_tokens": 32236,
+  "tool_calls": 24,
+  "investigation_rounds": 1,
+  "loops": 0,
+  "wall_clock_seconds": 0.5,
+  "llm_seconds_original": 142.8,
   "per_call": [
     {
       "model_version": "gemini-3.6-flash",
@@ -35,43 +35,44 @@
       "seconds": 128.17
     },
     {
-      "model_version": "gemini-3.6-flash",
-      "input_tokens": 7139,
-      "output_tokens": 798,
-      "thinking_tokens": 2758,
-      "total_tokens": 10695,
-      "model": "gemini-3.5-flash",
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 7171,
+      "output_tokens": 616,
+      "thinking_tokens": 0,
+      "total_tokens": 7787,
+      "model": "gemini-3.5-flash-lite",
       "step": "investigate_r1",
       "cached": true,
-      "seconds": 66.08
+      "seconds": 3.3
     },
     {
       "model_version": "gemini-3.5-flash-lite",
-      "input_tokens": 8070,
-      "output_tokens": 665,
+      "input_tokens": 7928,
+      "output_tokens": 2260,
       "thinking_tokens": 0,
-      "total_tokens": 8735,
+      "total_tokens": 10188,
       "model": "gemini-3.5-flash-lite",
-      "step": "investigate_r2",
+      "step": "diagnose_0",
       "cached": true,
-      "seconds": 3.17
+      "seconds": 6.91
     },
     {
       "model_version": "gemini-3.5-flash-lite",
-      "input_tokens": 8303,
-      "output_tokens": 2257,
+      "input_tokens": 8881,
+      "output_tokens": 1143,
       "thinking_tokens": 0,
-      "total_tokens": 10560,
+      "total_tokens": 10024,
       "model": "gemini-3.5-flash-lite",
-      "step": "diagnose_1",
+      "step": "recommend",
       "cached": true,
-      "seconds": 6.55
+      "seconds": 4.41
     }
   ],
   "prompt_file_sha256": {
     "detect.txt": "6aa7c79dcccfd4ea",
-    "diagnose.txt": "0f01d819ae06bc84",
-    "investigate.txt": "af030e599346c75f",
+    "diagnose.txt": "1f6aada57b90e2d0",
+    "investigate.txt": "cacb1055d1108685",
+    "recommend.txt": "f6763b38d7795c1b",
     "system.txt": "11ba138cf20334ae"
   },
   "external_services": [

@@ -110,3 +110,111 @@ class Framework(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# ---------------------------------------------------------------- Level 2
+import json  # noqa: E402
+import shutil  # noqa: E402
+import tempfile  # noqa: E402
+
+from agent import approval  # noqa: E402
+from agent.remediation import RemediationValidator  # noqa: E402
+
+
+def _rv():
+    ev = EvidenceStore()
+    ev.add("git_show", {}, "    if unit == 'g':\n        return x\n", "repo", [], [])
+    return RemediationValidator(Validator(ev, {"high": 0.75, "medium": 0.45})), ev
+
+
+STRONG = {"verdict": "incident", "confidence": {"score": 0.9, "level": "high"}}
+FILE = {("repo", "billing/w.py"): "def f(u):\n    if u == 'kg':\n        return 1\n    raise ValueError(u)\n"}
+
+
+class Remediation(unittest.TestCase):
+    def test_edit_must_match_real_file(self):
+        rv, _ = _rv()
+        rec = rv.validate({"action_type": "code_change", "changes": [{"target_path": "billing/w.py", "edits": [
+            {"find": "    raise ValueError(u)\n", "replace": "    if u == 'lb':\n        return 0.45\n    raise ValueError(u)\n"},
+            {"find": "this text is not in the file", "replace": "x"}]}],
+            "risks": [{"risk": "r"}], "validation_plan": {"after_change": ["t"]}, "rollback_plan": {"steps": ["revert"]}},
+            STRONG, FILE, {}, [], "INC-T")
+        self.assertEqual(rv.report["edits_valid"], 1)
+        self.assertEqual(len(rv.report["dropped_edits"]), 1)
+        self.assertIn("+    if u == 'lb':", rec["patch"])
+        self.assertFalse(rec["applied"])
+        self.assertIn("NOT APPLIED", rec["status"])
+
+    def test_inline_citations_moved_out_of_prose(self):
+        rv, _ = _rv()
+        rec = rv.validate({"action_type": "escalate", "rationale": 'Because of X ([{"id": "EV-001", "quote": "if unit"}]).'},
+                          STRONG, FILE, {}, [], "INC-T")
+        self.assertNotIn('"id"', rec["rationale"])
+        self.assertEqual([r["id"] for r in rec["evidence"]], ["EV-001"])
+
+    def test_invented_file_dropped(self):
+        rv, _ = _rv()
+        rec = rv.validate({"action_type": "code_change", "changes": [{"target_path": "made/up.py", "edits": [{"find": "a", "replace": "b"}]}]},
+                          STRONG, FILE, {}, [], "INC-T")
+        self.assertEqual(rec["changes"], [])
+        self.assertEqual(rec["action_type"], "escalate")
+
+    def test_weak_diagnosis_never_gets_a_patch(self):
+        rv, _ = _rv()
+        rec = rv.validate({"action_type": "code_change", "changes": [{"target_path": "billing/w.py", "edits": [{"find": "return 1", "replace": "return 2"}]}]},
+                          {"verdict": "inconclusive", "confidence": {"score": 0.3}}, FILE, {}, [], "INC-T")
+        self.assertEqual(rec["action_type"], "escalate")
+        self.assertEqual(rec["patch"], "")
+
+    def test_missing_rollback_flagged_and_confidence_capped(self):
+        rv, _ = _rv()
+        rec = rv.validate({"action_type": "config_change", "confidence": 0.99, "manual_steps": ["x"]},
+                          {"verdict": "incident", "confidence": {"score": 0.6}}, FILE, {}, ["dash"], "INC-T")
+        self.assertFalse(rv.report["complete"])
+        self.assertLessEqual(rec["confidence"], 0.6)
+        self.assertIn("dash", rec["impacted_components"])
+
+
+class ApprovalGate(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        json.dump({"x": 1}, open(os.path.join(self.d, "package.json"), "w"))
+        approval.open_gate(self.d, "INC-T", 1)
+
+    def tearDown(self):
+        shutil.rmtree(self.d, ignore_errors=True)
+
+    def test_gate_starts_closed_and_records_decision(self):
+        self.assertEqual(approval.load(self.d)["status"], "AWAITING_HUMAN_REVIEW")
+        st = approval.record(self.d, "approve", "Reviewer")
+        self.assertEqual(st["status"], "APPROVED")
+        self.assertFalse(st["applied"])
+        with self.assertRaises(ValueError):          # one decision per revision
+            approval.record(self.d, "reject", "Other", "no")
+
+    def test_rules_for_decisions(self):
+        with self.assertRaises(ValueError):
+            approval.record(self.d, "approve", "")                     # reviewer required
+        with self.assertRaises(ValueError):
+            approval.record(self.d, "send_back", "R")                  # comment required
+        with self.assertRaises(ValueError):
+            approval.record(self.d, "apply_now", "R", "x")             # unknown decision
+
+    def test_tampered_package_refused(self):
+        json.dump({"x": 2}, open(os.path.join(self.d, "package.json"), "w"))
+        with self.assertRaises(ValueError):
+            approval.record(self.d, "approve", "R")
+
+    def test_send_back_archives_and_keeps_feedback(self):
+        approval.record(self.d, "send_back", "R", "check IAM too")
+        st = approval.load(self.d)
+        self.assertEqual(approval.last_feedback(st), "check IAM too")
+        dst = approval.archive_revision(self.d, 1)
+        self.assertTrue(os.path.exists(os.path.join(dst, "approval.json")))
+
+
+class NoWriteToolsExist(unittest.TestCase):
+    def test_toolbox_has_only_read_tools(self):
+        from agent.tools import READ_ONLY_TOOLS
+        bad = [t for t in READ_ONLY_TOOLS if any(w in t for w in ("write", "apply", "delete", "push", "commit", "restart", "grant"))]
+        self.assertEqual(bad, [])

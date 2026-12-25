@@ -1,0 +1,24 @@
+[
+ {
+  "job": "parcel_billing_job",
+  "run_id": "pb-16",
+  "start": "2026-12-16T01:00:00Z",
+  "status": "success",
+  "rows": 31877
+ },
+ {
+  "job": "parcel_billing_job",
+  "run_id": "pb-17",
+  "start": "2026-12-17T01:00:00Z",
+  "status": "success",
+  "rows": 32104
+ },
+ {
+  "job": "parcel_billing_job",
+  "run_id": "pb-18",
+  "start": "2026-12-18T01:00:00Z",
+  "status": "failed",
+  "rows": 22016,
+  "error": "ValueError"
+ }
+]

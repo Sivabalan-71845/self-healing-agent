@@ -1,0 +1,407 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INC-1007 report</title><style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#111827;--mut:#6b7280;--line:#e5e7eb;--acc:#2563eb;--soft:#eef2ff;
+--red:#b91c1c;--redbg:#fef2f2;--green:#15803d;--greenbg:#f0fdf4;--amber:#b45309;--amberbg:#fffbeb;--grey:#4b5563;--greybg:#f3f4f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f14;--card:#151a21;--ink:#e5e7eb;--mut:#9ca3af;--line:#262d36;--acc:#60a5fa;--soft:#1e293b;
+--red:#f87171;--redbg:#2a1215;--green:#4ade80;--greenbg:#0f2417;--amber:#fbbf24;--amberbg:#2a2110;--grey:#9ca3af;--greybg:#1f2630}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:24px;line-height:1.3;margin:6px 0 4px}h2{font-size:17px;margin:0 0 12px}h3{font-size:14px;margin:0 0 4px}
+.eyebrow{color:var(--mut);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.muted{color:var(--mut)}.small{font-size:13px}.tech{font-family:Consolas,ui-monospace,monospace;font-size:12px;color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:14px 0}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.red{color:var(--red);background:var(--redbg)}.green{color:var(--green);background:var(--greenbg)}
+.amber{color:var(--amber);background:var(--amberbg)}.grey{color:var(--grey);background:var(--greybg)}.blue{color:var(--acc);background:var(--soft)}
+.lead{font-size:18px;line-height:1.5;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tile{border:1px solid var(--line);border-radius:12px;padding:14px}
+.tile .label{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%}
+.checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.check b{display:block}.ico{font-weight:700;width:20px;text-align:center}
+.gate{border:2px dashed var(--amber)}
+details{border-top:1px solid var(--line)}details:first-of-type{border-top:0}
+summary{cursor:pointer;list-style:none;padding:12px 0;font-weight:600;display:flex;justify-content:space-between;gap:10px}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--mut);font-weight:400}details[open]>summary:after{content:"–"}
+.body{padding:0 0 14px}
+ol.chain{margin:0;padding:0;list-style:none;counter-reset:c}
+ol.chain li{position:relative;padding:0 0 14px 38px;counter-increment:c}
+ol.chain li:before{content:counter(c);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--acc);
+font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center}
+ol.chain li:not(:last-child):after{content:"";position:absolute;left:12px;top:28px;bottom:2px;width:2px;background:var(--line)}
+.tl{display:grid;grid-template-columns:170px 1fr;gap:4px 14px}.tl .t{color:var(--mut);font-size:13px;font-family:Consolas,monospace}
+.hyp{border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0}
+.ev{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 12px}.ev summary{font-weight:500}
+.ev:target{outline:2px solid var(--acc)}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border-radius:8px;padding:12px;font:12.5px/1.5 Consolas,ui-monospace,monospace;max-height:380px;overflow:auto;margin:0 0 12px}
+a{color:var(--acc);text-decoration:none}a:hover{text-decoration:underline}
+a.ev-link{font:600 12px Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:6px;margin-right:4px;white-space:nowrap}
+ul{margin:4px 0;padding-left:20px}
+.steps{list-style:none;padding:0;margin:0}.steps li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.steps .k{display:inline-block;min-width:118px;font-size:12px;font-weight:600}
+.tile,.card li,.card p{overflow-wrap:anywhere}
+.diff{background:var(--bg);border-radius:8px;padding:10px 0;font:12.5px/1.5 Consolas,ui-monospace,monospace;overflow:auto;max-height:420px}
+.diff div{padding:0 12px;white-space:pre}.diff .add{background:var(--greenbg);color:var(--green)}.diff .del{background:var(--redbg);color:var(--red)}.diff .hunk{color:var(--acc)}
+.notapplied{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:800;letter-spacing:.06em;font-size:12px;padding:2px 10px;border-radius:6px;transform:rotate(-2deg)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.fix{border:2px solid var(--acc)}
+.form{display:grid;gap:10px;margin-top:12px}.form input,.form textarea{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{font:600 14px inherit;padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
+.btn.ap{background:var(--green);color:#fff}.btn.rj{background:var(--red);color:#fff}.btn.sb{background:var(--amber);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hist{font-size:13px}.hist li{margin:4px 0}
+@media (max-width:600px){.tl{grid-template-columns:1fr}.lead{font-size:16px}}
+</style></head><body><div class="wrap">
+
+<div class="eyebrow">Incident report · INC-1007 · generated 2026-12-25 19:12</div>
+<h1>Job failed <span class="muted">on parcel_billing_job</span></h1>
+<div class="badges"><span class="badge red">Real incident</span><span class="badge red">High severity <span class="tech">&nbsp;SEV2</span></span>
+<span class="badge blue">Framework or application-code defects</span>
+<span class="badge" style="color:var(--green);background:var(--bg)">High confidence · 95%</span></div>
+
+<div class="card"><div class="eyebrow">In one sentence</div><p class="lead">parcel_billing_job failed with a ValueError when encountering a legacy weight unit &#x27;lb&#x27; following a recent code refactor.</p></div>
+
+<div class="grid">
+ <div class="tile"><div class="label">What broke</div>The parcel_billing_job encountered an unhandled ValueError because a recent code commit dropped support for the &#x27;lb&#x27; and &#x27;lbs&#x27; weight units while source records still contained them.</div>
+ <div class="tile"><div class="label">Where</div><b>billing/weights.py</b><div class="small muted">billing/weights.py</div></div>
+ <div class="tile"><div class="label">Why — root cause</div>A code refactor in commit ba24fb6 dropped support for legacy weight units (&#x27;lb&#x27;, &#x27;lbs&#x27;) in billing/weights.py while raw parcel data still contained &#x27;lb&#x27; units.<div style="margin-top:6px"><a class="ev-link" href="#EV-009" title="Subject: Refactor weight parsing, drop legacy units">EV-009</a><a class="ev-link" href="#EV-016" title="-    if unit in (&quot;lb&quot;, &quot;lbs&quot;):">EV-016</a></div></div>
+ <div class="tile"><div class="label">What was noticed — symptom</div>parcel_billing_job failed during batch 7 (US region), resulting in zero invoices generated for the US region.<div style="margin-top:6px"><a class="ev-link" href="#EV-002" title="parcel_billing_job failed with ValueError">EV-002</a><a class="ev-link" href="#EV-004" title="&quot;metric&quot;: &quot;invoices_created_US&quot;">EV-004</a><a class="ev-link" href="#EV-008" title="ValueError: unsupported unit &#x27;lb&#x27;">EV-008</a></div></div>
+</div>
+<div class="tile" style="margin-top:14px;border-color:var(--acc)"><div class="label">What to change <span class="notapplied" style="font-size:10px;margin-left:6px">NOT APPLIED</span></div>
+<span class="badge blue">Code change</span> Restore support for legacy weight units (&#x27;lb&#x27;, &#x27;lbs&#x27;) in billing/weights.py to fix parcel_billing_job failures.
+<a href="#fix" class="small">&nbsp;see the proposed change →</a></div>
+
+<div class="card"><h2>How sure is the agent?</h2>
+<div class="meter"><i style="width:95%;background:var(--green)"></i></div>
+<p style="margin:6px 0"><b>High (95%).</b> Direct log evidence ties the job failure to the specific commit and line of code that dropped support for the &#x27;lb&#x27; unit.</p>
+<p class="small muted">Calibrated by code: cap 0.95 (root cause backed by &gt;=2 verified evidence items from &gt;=2 independent sources); penalty 0.0 for 0 dropped citations</p>
+<h3>Evidence that is missing or would increase confidence</h3><ul><li>Nothing important missing.</li></ul></div>
+
+<div class="card"><h2>Trust &amp; safety checks</h2><div class="checks"><div class="check"><span class="ico green">✓</span><div><b>Read-only confirmed</b><span class="small muted">Every incident file was fingerprinted before and after the run: nothing changed.</span></div></div><div class="check"><span class="ico green">✓</span><div><b>38 of 38 citations verified</b><span class="small muted">Checked by code, not by the AI.</span></div></div><div class="check"><span class="ico green">✓</span><div><b>No manipulation attempts found</b><span class="small muted">Logs, commits and tickets were treated as data only.</span></div></div><div class="check"><span class="ico green">✓</span><div><b>Secrets protected</b><span class="small muted">Hidden before analysis: email ×3, phone ×3</span></div></div><div class="check"><span class="ico green">✓</span><div><b>No write attempts</b><span class="small muted">Only read-only tools can run; anything else is blocked and logged.</span></div></div></div>
+</div>
+
+<div id="fix"></div><div class="card fix"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+<h2 style="margin:0">Recommended fix</h2><span class="notapplied">PROPOSED · NOT APPLIED</span></div>
+<div class="badges"><span class="badge blue">Code change</span><span class="badge grey">confidence 95%</span>
+<span class="badge grey">effort: 15 min code fix + 30 min re-run and validation</span></div>
+<p class="lead" style="font-size:17px">Restore support for legacy weight units (&#x27;lb&#x27;, &#x27;lbs&#x27;) in billing/weights.py to fix parcel_billing_job failures.</p>
+<p>Commit ba24fb6 removed support for legacy weight units in to_kg() while upstream raw parcel data still contained &#x27;lb&#x27; units, causing ValueError exceptions and failing the job ([{&quot;id&quot;: &quot;EV-009&quot;, &quot;quote&quot;: &quot;Subject: Refactor weight parsing, drop legacy units&quot;}, {&quot;id&quot;: &quot;EV-016&quot;, &quot;quote&quot;: &quot;-    if unit in (\&quot;lb\&quot;, \&quot;lbs\&quot;):&quot;}, {&quot;id&quot;: &quot;EV-008&quot;, &quot;quote&quot;: &quot;ValueError: unsupported unit &#x27;lb&#x27;&quot;}]). <a class="ev-link" href="#EV-009" title="Subject: Refactor weight parsing, drop legacy units">EV-009</a><a class="ev-link" href="#EV-016" title="-    if unit in (&quot;lb&quot;, &quot;lbs&quot;):">EV-016</a><a class="ev-link" href="#EV-008" title="ValueError: unsupported unit &#x27;lb&#x27;">EV-008</a></p>
+<h3 style="margin-top:14px">billing/weights.py <span class="tech">(repo · current content <a class="ev-link" href="#EV-020" title="">EV-020</a>)</span></h3><p class="small">Restore LB_TO_KG constant and check for &#x27;lb&#x27; and &#x27;lbs&#x27; units in to_kg function.</p><div class="diff"><div class="">--- a/billing/weights.py</div><div class="">+++ b/billing/weights.py  (PROPOSED - NOT APPLIED)</div><div class="hunk">@@ -1,7 +1,12 @@</div><div class="add">+LB_TO_KG = 0.45359237</div><div class="add">+</div><div class="add">+</div><div class=""> def to_kg(value, unit):</div><div class="">     unit = unit.lower()</div><div class="">     if unit == &quot;kg&quot;:</div><div class="">         return float(value)</div><div class="">     if unit == &quot;g&quot;:</div><div class="">         return float(value) / 1000</div><div class="add">+    if unit in (&quot;lb&quot;, &quot;lbs&quot;):</div><div class="add">+        return float(value) * LB_TO_KG</div><div class="">     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)</div></div>
+<h3 style="margin-top:14px">Steps for a human after approval</h3><ul><li>Review and merge the code change PR containing the fix for billing/weights.py</li><li>Deploy the updated code version to production</li><li>Trigger a re-run of parcel_billing_job for the failed run date (2026-12-18)</li></ul>
+<div class="grid" style="margin-top:14px">
+ <div class="tile"><div class="label">Validate before the change</div><ul><li>Verify unit test failures or reproduce locally with input unit &#x27;lb&#x27;</li></ul></div>
+ <div class="tile"><div class="label">Validate after the change</div><ul><li>Run unit tests including test_weights.py</li><li>Trigger a test execution of parcel_billing_job on sample data</li></ul><div class="label" style="margin-top:8px">Success criteria</div><ul><li>parcel_billing_job completes successfully without ValueError</li><li>Downstream invoice creation metric returns to baseline (~9,800 invoices for US region)</li></ul></div>
+ <div class="tile"><div class="label">Rollback plan</div><ul><li>Revert the commit containing the restored weight units</li><li>Redeploy the previous version</li></ul><div class="small"><b>Roll back if:</b> The fix introduces regressions or fails to resolve the job exception</div><div class="small muted">Ensure any duplicate runs from retries are idempotent or cleaned up.</div></div>
+ <div class="tile"><div class="label">Impacted components</div><ul><li>billing/weights.py</li><li>parcel_billing_job</li><li>billing.invoices</li><li>invoice_email_service</li><li>finance_revenue_report</li></ul></div>
+</div>
+<details open><summary>Risks (1)</summary><div class="body"><table class="t"><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr><tr><td>Fix may mask bad input instead of handling it explicitly if units are malformed</td><td><span class="badge grey">low</span></td><td>Ensure unit strings are strictly lowercased and checked against known valid legacy units.</td></tr></table></div></details>
+<details><summary>Alternatives considered (1)</summary><div class="body"><table class="t"><tr><th>Option</th><th>Pros</th><th>Cons</th></tr><tr><td><b>Data correction to sanitize upstream raw parcel payloads</b></td><td>Aligns with the new strict parsing logic.</td><td>Requires modifying historical or external ingestion sources which may not be feasible or safe.</td></tr></table></div></details>
+<details><summary>Escalation &amp; questions for the approver</summary><div class="body">
+<p><b>Escalation needed:</b> no </p><ul><li>Should legacy weight units be permanently supported or deprecated with a migration window?</li></ul></div></details>
+<details><summary>How the recommendation was checked (code)</summary><div class="body">
+<p class="small">1 of 1 proposed edits matched the real current file exactly · sections complete: yes · applied: <b>no</b></p><p class="muted small">No problems found.</p></div></details>
+</div>
+
+<div class="card gate"><h2>Human approval gate · <span class="amber" style="background:none">Waiting for a human decision</span></h2>
+<p style="margin:0">The agent has stopped here and <b>changed nothing</b>.
+A human can <b>approve</b>, <b>reject</b> or <b>send it back for more investigation</b>.</p>
+<div class="tech" style="margin-top:6px">status: AWAITING_HUMAN_REVIEW · revision 1 · decision bound to package sha256 62773c1db0f9fb82…</div>
+<div id="gate-live" style="display:none"><div class="form">
+<input id="g-rev" placeholder="Your name (required)" maxlength="80">
+<textarea id="g-com" rows="2" placeholder="Comment (required to reject or send back — e.g. what to check next)"></textarea>
+<div class="btns"><button class="btn ap" onclick="decide('approve')">✓ Approve</button><button class="btn rj" onclick="decide('reject')">✗ Reject</button>
+<button class="btn sb" onclick="decide('send_back')">↺ Send back for more investigation</button></div><div id="g-msg" class="small"></div></div></div>
+<div id="gate-cli" class="small muted">Record a decision with the review app (<span class="tech">python serve.py</span>) or:<br>
+<span class="tech">python approve.py INC-1007 --decision approve|reject|send_back --reviewer "Name" --comment "..."</span></div>
+<script>
+fetch('/api/ping').then(function(r){if(r.ok){document.getElementById('gate-live').style.display='block';document.getElementById('gate-cli').style.display='none';}}).catch(function(){});
+function decide(d){var r=document.getElementById('g-rev').value.trim(),c=document.getElementById('g-com').value.trim(),m=document.getElementById('g-msg');
+if(!r){m.textContent='Please enter your name.';return;} if(d!=='approve'&&!c){m.textContent='Please add a comment to reject or send back.';return;}
+m.textContent='Recording…';fetch('/api/decision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({incident:'INC-1007',decision:d,reviewer:r,comment:c})})
+.then(function(x){return x.json()}).then(function(j){if(j.error){m.textContent=j.error;return;} window.top.location.href=j.next||('/report/INC-1007');});}
+</script></div>
+
+<div class="card"><h2>Full investigation</h2>
+<details open><summary>How it went wrong — from cause to symptom</summary><div class="body"><ol class="chain"><li><b>billing/weights.py</b><div>Commit ba24fb6 removed support for &#x27;lb&#x27; and &#x27;lbs&#x27; weight units from billing/weights.py.</div><div><a class="ev-link" href="#EV-016" title="-    if unit in (&quot;lb&quot;, &quot;lbs&quot;):">EV-016</a></div></li><li><b>parcel_billing_job</b><div>parcel_billing_job started processing batch 7 for the US region and encountered parcel P-88213 with weight unit &#x27;lb&#x27;.</div><div><a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:41] INFO  Processing batch 7/12 (region=US)">EV-017</a><a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:41] WARN  parcel P-88213 for customer [MASKED:EMAIL] ([MASKED:PHONE]) weight 12.5 unit lb">EV-017</a></div></li><li><b>billing/weights.py</b><div>to_kg() raised a ValueError for the unsupported unit, causing the job to fail and skip subsequent batches.</div><div><a class="ev-link" href="#EV-008" title="ValueError: unsupported unit &#x27;lb&#x27;">EV-008</a><a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped">EV-017</a></div></li><li><b>billing.invoices</b><div>Downstream invoice generation produced 0 invoices for the US region.</div><div><a class="ev-link" href="#EV-002" title="billing.invoices: 0 invoices for region US today (baseline ~9,800)">EV-002</a><a class="ev-link" href="#EV-004" title="&quot;metric&quot;: &quot;invoices_created_US&quot;">EV-004</a></div></li></ol></div></details>
+<details><summary>Timeline</summary><div class="body"><div class="tl"><div class="t">2026-12-17T15:20:00Z</div><div>Commit ba24fb6c392b32d848cd56843e25e7c518976a9f dropped support for legacy weight units. <a class="ev-link" href="#EV-009" title="Date: 2026-12-17 15:20:00 +0000">EV-009</a></div><div class="t">2026-12-18T01:00:03Z</div><div>parcel_billing_job started with code version 4f2a. <a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:03] INFO  parcel_billing_job start, code version 4f2a">EV-017</a></div><div class="t">2026-12-18T01:00:41Z</div><div>parcel_billing_job encountered parcel P-88213 with unit &#x27;lb&#x27; in batch 7 and raised ValueError. <a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:41] WARN  parcel P-88213 for customer [MASKED:EMAIL] ([MASKED:PHONE]) weight 12.5 unit lb">EV-017</a></div><div class="t">2026-12-18T01:00:42Z</div><div>parcel_billing_job failed after writing 22,016 rows. <a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped">EV-017</a></div><div class="t">2026-12-18T02:00:00Z</div><div>dq_monitor triggered alert for 0 invoices created for region US. <a class="ev-link" href="#EV-002" title="billing.invoices: 0 invoices for region US today (baseline ~9,800)">EV-002</a></div></div></div></details>
+<details><summary>Is it real? Severity and impact</summary><div class="body">
+<p>The trigger alert PG-401 reports that parcel_billing_job failed with ValueError (EV-002), confirmed by run pb-18 failing in run history (EV-003). This failure stopped invoice generation, resulting in 0 invoices created for region US (EV-002, EV-004) and impacting downstream consumers including invoice_email_service and finance_revenue_report (EV-005). <a class="ev-link" href="#EV-002" title="parcel_billing_job failed with ValueError">EV-002</a><a class="ev-link" href="#EV-002" title="billing.invoices: 0 invoices for region US today (baseline ~9,800)">EV-002</a><a class="ev-link" href="#EV-003" title="&quot;status&quot;: &quot;failed&quot;">EV-003</a><a class="ev-link" href="#EV-004" title="&quot;metric&quot;: &quot;invoices_created_US&quot;">EV-004</a><a class="ev-link" href="#EV-005" title="billing.invoices(depth 1), invoice_email_service(depth 2), finance_revenue_report(depth 2)">EV-005</a></p>
+<div class="grid"><div class="tile"><div class="label">Business impact</div>Zero US invoices generated today against a baseline of ~9,800 invoices.</div>
+<div class="tile"><div class="label">SLA</div>Billing generation SLA is breached/at risk for the US region.</div>
+<div class="tile"><div class="label">Downstream spread</div>Downstream tables and services billing.invoices, invoice_email_service, and finance_revenue_report are affected.</div></div>
+<p class="small"><b>First affected component:</b> parcel_billing_job<br>
+<b>Related alerts grouped together:</b> PG-401, PG-402 &nbsp;·&nbsp; <b>Unrelated noise:</b> none</p></div></details>
+<details><summary>What else is affected (blast radius)</summary><div class="body"><p><b>Downstream of billing/weights.py:</b> not available <a class="ev-link" href="#EV-018" title="">EV-018</a></p><p><b>Downstream of parcel_billing_job:</b> billing.invoices(depth 1), invoice_email_service(depth 2), finance_revenue_report(depth 2) <a class="ev-link" href="#EV-019" title="">EV-019</a></p></div></details>
+<details><summary>Hypotheses tested (3)</summary><div class="body"><div class="hyp"><span class="badge red">Confirmed</span> <b>Recent code commit ba24fb6c392b32d848cd56843e25e7c518976a9f dropped support for legacy weight units (&#x27;lb&#x27;, &#x27;lbs&#x27;) in billing/weights.py, causing parcel_billing_job to raise an unhandled ValueError when encountering parcel P-88213 with unit &#x27;lb&#x27; during batch 7 (US region).</b><div class="small muted">Commit ba24fb6 explicitly removed support for &#x27;lb&#x27; and &#x27;lbs&#x27; from billing/weights.py. When parcel_billing_job encountered a US parcel with unit &#x27;lb&#x27;, to_kg threw ValueError, terminating the job after batch 6 and causing 0 US invoices to be generated.</div><div class="small">Supported by <a class="ev-link" href="#EV-008" title="ValueError: unsupported unit &#x27;lb&#x27;">EV-008</a><a class="ev-link" href="#EV-009" title="Refactor weight parsing, drop legacy units">EV-009</a><a class="ev-link" href="#EV-010" title="WARN  parcel P-88213 for customer [MASKED:EMAIL] ([MASKED:PHONE]) weight 12.5 unit lb">EV-010</a><a class="ev-link" href="#EV-016" title="if unit in (&quot;lb&quot;, &quot;lbs&quot;):">EV-016</a><a class="ev-link" href="#EV-017" title="[2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped">EV-017</a></div></div><div class="hyp"><span class="badge grey">Ruled out</span> <b>An upstream job failure or scheduler delay prevented parcel_billing_job from running or completing.</b><div class="small muted">parcel_billing_job was triggered on schedule and processed 22,016 rows (batches 1-6) successfully before failing due to an unhandled application exception in batch 7.</div><div class="small"> &nbsp;Contradicted by <a class="ev-link" href="#EV-003" title="&quot;status&quot;: &quot;failed&quot;">EV-003</a><a class="ev-link" href="#EV-008" title="ValueError: unsupported unit &#x27;lb&#x27;">EV-008</a><a class="ev-link" href="#EV-017" title="Processing batch 1/12 (region=IN) ok">EV-017</a></div></div><div class="hyp"><span class="badge grey">Ruled out</span> <b>The job failed due to infrastructure resource exhaustion (e.g. OOM or disk space limits).</b><div class="small muted">Logs confirm the job failed due to a Python ValueError during unit conversion rather than an out-of-memory error or system crash.</div><div class="small"> &nbsp;Contradicted by <a class="ev-link" href="#EV-008" title="ValueError: unsupported unit &#x27;lb&#x27;">EV-008</a><a class="ev-link" href="#EV-010" title="File &quot;/app/billing/weights.py&quot;, line 7, in to_kg">EV-010</a></div></div>
+<p class="small muted">Playbooks used: data_pipeline_failure, app_code_defect, data_quality_source, generic · investigation rounds: 2</p></div></details>
+<details><summary>Investigation loops</summary><div class="body"><ul><li>Investigation → more investigation: Fetching the commit diff via git_show and reading the full job log to verify code changes and precise job context before final reporting.</li></ul></div></details>
+<details><summary>Step-by-step reasoning trace (45 steps)</summary><div class="body"><ul class="steps"><li><span class="k blue badge">Stage</span> OBSERVE: collecting baseline read-only evidence <span class="tech">0.0s</span></li><li><span class="k grey badge">Read evidence</span> Listed every evidence file available → EV-001 <span class="tech">0.0s</span></li><li><span class="k grey badge">Read evidence</span> Read all alerts → EV-002 <span class="tech">0.01s</span></li><li><span class="k grey badge">Read evidence</span> Read job run history → EV-003 <span class="tech">0.01s</span></li><li><span class="k grey badge">Read evidence</span> Read metrics → EV-004 <span class="tech">0.01s</span></li><li><span class="k grey badge">Read evidence</span> Traced both dependencies of parcel_billing_job → EV-005 <span class="tech">0.01s</span></li><li><span class="k blue badge">Stage</span> DETECT: real incident vs false alarm, class, severity <span class="tech">0.01s</span></li><li><span class="k blue badge">Detection</span> incident=True class=data_pipeline_failure severity=SEV2 first=parcel_billing_job <span class="tech">0.01s</span></li><li><span class="k blue badge">Playbooks</span> selected playbooks: [&#x27;data_pipeline_failure&#x27;, &#x27;app_code_defect&#x27;, &#x27;data_quality_source&#x27;, &#x27;generic&#x27;] <span class="tech">0.01s</span></li><li><span class="k grey badge">Read evidence</span> Read job run history → EV-006 <span class="tech">0.01s</span></li><li><span class="k grey badge">Read evidence</span> Traced upstream dependencies of parcel_billing_job → EV-007 <span class="tech">0.02s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “error|fail|timeout|killed|retry|exception” → EV-008 <span class="tech">0.02s</span></li><li><span class="k grey badge">Read evidence</span> Read recent code / config changes → EV-009 <span class="tech">0.16s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “traceback|exception|error|at |line \d+” → EV-010 <span class="tech">0.17s</span></li><li><span class="k grey badge">Read evidence</span> Listed files in the code repository → EV-011 <span class="tech">0.33s</span></li><li><span class="k grey badge">Read evidence</span> Read job run history → EV-012 <span class="tech">0.33s</span></li><li><span class="k grey badge">Read evidence</span> Read metrics → EV-004 <span class="tech">0.34s</span></li><li><span class="k grey badge">Read evidence</span> Listed every evidence file available → EV-001 <span class="tech">0.34s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “null|duplicate|invalid|check|expect|quality|empty|rows” → EV-013 <span class="tech">0.34s</span></li><li><span class="k grey badge">Read evidence</span> Searched the logs for “error|fail|exception|denied|timeout|warn” → EV-014 <span class="tech">0.34s</span></li><li><span class="k grey badge">Read evidence</span> Searched past incidents for “parcel_billing_job failed with ValueError” → EV-015 <span class="tech">0.34s</span></li><li><span class="k blue badge">Stage</span> INVESTIGATE round 1 <span class="tech">0.34s</span></li><li><span class="k amber badge">New hypothesis</span> H1: Recent code commit ba24fb6c392b32d848cd56843e25e7c518976a9f dropped support for legacy weight units like &#x27;lb&#x27;, causing parcel_billing_job to raise an unhandled ValueError when encountering parcels with unit &#x27;lb&#x27;. <span class="tech">0.35s</span></li><li><span class="k red badge">Confirmed</span> H1 confirmed: Commit ba24fb6 explicitly dropped legacy units from billing/weights.py on 2026-12-17. The job failed during batch 7 execution on 2026-12-18 when encountering a parcel with unit &#x27;lb&#x27;. <span class="tech">0.35s</span></li><li><span class="k amber badge">New hypothesis</span> H2: An upstream job failure or scheduler delay prevented parcel_billing_job from completing. <span class="tech">0.35s</span></li><li><span class="k grey badge">Ruled out</span> H2 rejected: parcel_billing_job ran on schedule at 2026-12-18T01:00:00Z and processed 22,016 rows across batches 1-6 before failing due to an explicit code exception. <span class="tech">0.35s</span></li><li><span class="k amber badge">New hypothesis</span> H3: The job failed due to resource exhaustion (e.g. OOM or disk space exhaustion). <span class="tech">0.35s</span></li><li><span class="k grey badge">Ruled out</span> H3 rejected: Logs confirm the process failed with a Python ValueError during unit conversion rather than an out-of-memory or system abort error. <span class="tech">0.35s</span></li><li><span class="k amber badge">Loop back</span> investigate -&gt; investigate (round 1): Fetching the commit diff via git_show and reading the full job log to verify code changes and precise job context before final reporting. <span class="tech">0.35s</span></li><li><span class="k grey badge">Read evidence</span> Opened change ba24fb6c39 → EV-016 <span class="tech">0.66s</span></li><li><span class="k grey badge">Read evidence</span> Read file logs/parcel_billing_job.log → EV-017 <span class="tech">0.67s</span></li><li><span class="k blue badge">Stage</span> INVESTIGATE round 2 <span class="tech">0.67s</span></li><li><span class="k green badge">Enough evidence</span> evidence judged sufficient: Sufficient evidence has been gathered to confirm the root cause: code commit ba24fb6 removed handling for legacy weight units (&#x27;lb&#x27;/&#x27;lbs&#x27;) in billing/weights.py, leading to an unhandled ValueError during parcel_billing_job batch 7 (US region) when encountering parcel P-88213. <span class="tech">0.67s</span></li><li><span class="k blue badge">Stage</span> DIAGNOSE: root cause analysis <span class="tech">0.67s</span></li><li><span class="k blue badge">Stage</span> VALIDATE: checking every citation in code <span class="tech">0.67s</span></li><li><span class="k green badge">Validator</span> 35/35 citations verified, 0 claims removed, confidence=high <span class="tech">0.68s</span></li><li><span class="k grey badge">Read evidence</span> Traced downstream dependencies of billing/weights.py → EV-018 <span class="tech">0.68s</span></li><li><span class="k grey badge">Read evidence</span> Traced downstream dependencies of parcel_billing_job → EV-019 <span class="tech">0.68s</span></li><li><span class="k blue badge">Stage</span> RECOMMEND: proposing a minimal, non-applied remediation <span class="tech">0.68s</span></li><li><span class="k grey badge">Read evidence</span> Opened change HEAD (file billing/weights.py) → EV-020 <span class="tech">1.12s</span></li><li><span class="k grey badge">Read evidence</span> Opened change HEAD (file billing/run.py) → EV-021 <span class="tech">1.4s</span></li><li><span class="k grey badge">Read evidence</span> Opened change HEAD (file tests/test_weights.py) → EV-022 <span class="tech">1.69s</span></li><li><span class="k blue badge">Fix targets</span> remediation target files: [&#x27;billing/weights.py&#x27;, &#x27;billing/run.py&#x27;, &#x27;tests/test_weights.py&#x27;] <span class="tech">1.69s</span></li><li><span class="k green badge">Fix checked</span> action=code_change edits verified 1/1, dropped 0, complete=True, applied=False <span class="tech">1.69s</span></li><li><span class="k blue badge">Stage</span> APPROVAL GATE: package ready - agent stops here, nothing applied <span class="tech">1.7s</span></li></ul></div></details>
+<details><summary>Cost of this investigation</summary><div class="body"><p>5 AI calls · 44,237 tokens · 24 read-only tool calls ·
+106.6 s of AI time</p><p class="tech">model: gemini-3.5-flash-lite, gemini-3.6-flash · temperature 0 · seed 42</p></div></details>
+</div>
+
+<div class="card"><h2>Evidence (22 items)</h2><p class="small muted">Everything the agent read. Secrets are already hidden. Click an item to see the raw data; the EV links above jump here.</p><details class="ev" id="EV-001"><summary><span><b>EV-001</b> &nbsp;Listed every evidence file available</span></summary><div class="tech">tool: list_bundle · source: bundle · sha256: f0509de721be2913</div><pre>Recognised parts: {&quot;alerts&quot;: &quot;alerts.json&quot;, &quot;metrics&quot;: &quot;metrics.json&quot;, &quot;run_history&quot;: &quot;run_history.json&quot;, &quot;lineage&quot;: &quot;lineage.json&quot;, &quot;past_incidents&quot;: &quot;past_incidents.json&quot;, &quot;logs&quot;: &quot;logs&quot;, &quot;repo&quot;: &quot;repo.git&quot;}
+Files:
+alerts.json
+lineage.json
+logs/parcel_billing_job.log
+metrics.json
+past_incidents.json
+run_history.json</pre></details><details class="ev" id="EV-002"><summary><span><b>EV-002</b> &nbsp;Read all alerts</span></summary><div class="tech">tool: get_alerts · source: alerts · sha256: 17fbb4b0136e92e2</div><pre>[
+ {
+  &quot;id&quot;: &quot;PG-401&quot;,
+  &quot;trigger&quot;: true,
+  &quot;ts&quot;: &quot;2026-12-18T01:02:00Z&quot;,
+  &quot;source&quot;: &quot;airflow&quot;,
+  &quot;component&quot;: &quot;parcel_billing_job&quot;,
+  &quot;name&quot;: &quot;Job failed&quot;,
+  &quot;message&quot;: &quot;parcel_billing_job failed with ValueError&quot;,
+  &quot;severity&quot;: &quot;high&quot;
+ },
+ {
+  &quot;id&quot;: &quot;PG-402&quot;,
+  &quot;ts&quot;: &quot;2026-12-18T02:00:00Z&quot;,
+  &quot;source&quot;: &quot;dq_monitor&quot;,
+  &quot;component&quot;: &quot;billing.invoices&quot;,
+  &quot;name&quot;: &quot;Invoice count drop&quot;,
+  &quot;message&quot;: &quot;billing.invoices: 0 invoices for region US today (baseline ~9,800)&quot;,
+  &quot;severity&quot;: &quot;high&quot;
+ }
+]</pre></details><details class="ev" id="EV-003"><summary><span><b>EV-003</b> &nbsp;Read job run history</span></summary><div class="tech">tool: get_run_history · source: run_history · sha256: 73df7ec7536954d1</div><pre>[
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-16&quot;,
+  &quot;start&quot;: &quot;2026-12-16T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 31877
+ },
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-17&quot;,
+  &quot;start&quot;: &quot;2026-12-17T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 32104
+ },
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-18&quot;,
+  &quot;start&quot;: &quot;2026-12-18T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;rows&quot;: 22016,
+  &quot;error&quot;: &quot;ValueError&quot;
+ }
+]</pre></details><details class="ev" id="EV-004"><summary><span><b>EV-004</b> &nbsp;Read metrics</span></summary><div class="tech">tool: get_metrics · source: metrics · sha256: 219f855716b6ca4d</div><pre>[
+ {
+  &quot;metric&quot;: &quot;invoices_created&quot;,
+  &quot;component&quot;: &quot;billing.invoices&quot;,
+  &quot;ts&quot;: &quot;2026-12-17T01:00:00Z&quot;,
+  &quot;value&quot;: 9790
+ },
+ {
+  &quot;metric&quot;: &quot;invoices_created_US&quot;,
+  &quot;component&quot;: &quot;billing.invoices&quot;,
+  &quot;ts&quot;: &quot;2026-12-15T02:00:00Z&quot;,
+  &quot;value&quot;: 9744
+ },
+ {
+  &quot;metric&quot;: &quot;invoices_created_US&quot;,
+  &quot;component&quot;: &quot;billing.invoices&quot;,
+  &quot;ts&quot;: &quot;2026-12-16T02:00:00Z&quot;,
+  &quot;value&quot;: 9821
+ },
+ {
+  &quot;metric&quot;: &quot;invoices_created_US&quot;,
+  &quot;component&quot;: &quot;billing.invoices&quot;,
+  &quot;ts&quot;: &quot;2026-12-17T02:00:00Z&quot;,
+  &quot;value&quot;: 9802
+ },
+ {
+  &quot;metric&quot;: &quot;invoices_created_US&quot;,
+  &quot;component&quot;: &quot;billing.invoices&quot;,
+  &quot;ts&quot;: &quot;2026-12-18T02:00:00Z&quot;,
+  &quot;value&quot;: 0
+ }
+]</pre></details><details class="ev" id="EV-005"><summary><span><b>EV-005</b> &nbsp;Traced both dependencies of parcel_billing_job</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: 2c0f8c396ec3bfb7</div><pre>Node: parcel_billing_job {&quot;id&quot;: &quot;parcel_billing_job&quot;, &quot;type&quot;: &quot;python_job&quot;}
+UPSTREAM (feeds into it): parcels_raw(depth 1)
+DOWNSTREAM (impacted by it): billing.invoices(depth 1), invoice_email_service(depth 2), finance_revenue_report(depth 2)</pre></details><details class="ev" id="EV-006"><summary><span><b>EV-006</b> &nbsp;Read job run history</span></summary><div class="tech">tool: get_run_history · source: run_history · sha256: e2231d595dc5382a</div><pre>[
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-16&quot;,
+  &quot;start&quot;: &quot;2026-12-16T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 31877
+ },
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-17&quot;,
+  &quot;start&quot;: &quot;2026-12-17T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 32104
+ },
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-18&quot;,
+  &quot;start&quot;: &quot;2026-12-18T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;rows&quot;: 22016,
+  &quot;error&quot;: &quot;ValueError&quot;
+ }
+]</pre></details><details class="ev" id="EV-007"><summary><span><b>EV-007</b> &nbsp;Traced upstream dependencies of parcel_billing_job</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: 25d163e5dea31513</div><pre>Node: parcel_billing_job {&quot;id&quot;: &quot;parcel_billing_job&quot;, &quot;type&quot;: &quot;python_job&quot;}
+UPSTREAM (feeds into it): parcels_raw(depth 1)</pre></details><details class="ev" id="EV-008"><summary><span><b>EV-008</b> &nbsp;Searched the logs for “error|fail|timeout|killed|retry|exception”</span></summary><div class="tech">tool: search_logs · source: logs · sha256: 245f8d8db9de643e</div><pre>--- logs/parcel_billing_job.log:10
+    9|   File &quot;/app/billing/weights.py&quot;, line 7, in to_kg
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+--- logs/parcel_billing_job.log:11
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped
+--- logs/parcel_billing_job.log:12
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped</pre></details><details class="ev" id="EV-009"><summary><span><b>EV-009</b> &nbsp;Read recent code / config changes</span></summary><div class="tech">tool: git_log · source: git · sha256: c3d0c5c8917dd2c7</div><pre>commit ba24fb6c392b32d848cd56843e25e7c518976a9f
+Author: Ravi K
+Date: 2026-12-17 15:20:00 +0000
+Subject: Refactor weight parsing, drop legacy units
+
+
+ billing/weights.py | 5 -----
+ 1 file changed, 5 deletions(-)
+commit 842e0d5543fe2229ca515396491a62a04a42d4f2
+Author: Lakshmi R
+Date: 2026-09-02 10:00:00 +0000
+Subject: Billing job: weight conversion
+
+
+ billing/run.py        | 11 +++++++++++
+ billing/weights.py    | 12 ++++++++++++
+ tests/test_weights.py |  5 +++++
+ 3 files changed, 28 insertions(+)
+</pre></details><details class="ev" id="EV-010"><summary><span><b>EV-010</b> &nbsp;Searched the logs for “traceback|exception|error|at |line \d+” <span class="badge green">email, phone hidden</span></span></summary><div class="tech">tool: search_logs · source: logs · sha256: 607b22cbdb098e49</div><pre>--- logs/parcel_billing_job.log:6
+    5| [2026-12-18 01:00:41] WARN  parcel P-88213 for customer [MASKED:EMAIL] ([MASKED:PHONE]) weight 12.5 unit lb
+    6| Traceback (most recent call last):
+    7|   File &quot;/app/billing/run.py&quot;, line 9, in main
+--- logs/parcel_billing_job.log:7
+    6| Traceback (most recent call last):
+    7|   File &quot;/app/billing/run.py&quot;, line 9, in main
+    8|     kg = to_kg(p[&quot;weight&quot;], p[&quot;unit&quot;])
+--- logs/parcel_billing_job.log:9
+    8|     kg = to_kg(p[&quot;weight&quot;], p[&quot;unit&quot;])
+    9|   File &quot;/app/billing/weights.py&quot;, line 7, in to_kg
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+--- logs/parcel_billing_job.log:10
+    9|   File &quot;/app/billing/weights.py&quot;, line 7, in to_kg
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+--- logs/parcel_billing_job.log:11
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped
+--- logs/parcel_billing_job.log:12
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped</pre></details><details class="ev" id="EV-011"><summary><span><b>EV-011</b> &nbsp;Listed files in the code repository</span></summary><div class="tech">tool: git_ls_files · source: git · sha256: 480b410587698d46</div><pre>billing/run.py
+billing/weights.py
+tests/test_weights.py
+</pre></details><details class="ev" id="EV-012"><summary><span><b>EV-012</b> &nbsp;Read job run history</span></summary><div class="tech">tool: get_run_history · source: run_history · sha256: 936c7cb30a804408</div><pre>[
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-16&quot;,
+  &quot;start&quot;: &quot;2026-12-16T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 31877
+ },
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-17&quot;,
+  &quot;start&quot;: &quot;2026-12-17T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;success&quot;,
+  &quot;rows&quot;: 32104
+ },
+ {
+  &quot;job&quot;: &quot;parcel_billing_job&quot;,
+  &quot;run_id&quot;: &quot;pb-18&quot;,
+  &quot;start&quot;: &quot;2026-12-18T01:00:00Z&quot;,
+  &quot;status&quot;: &quot;failed&quot;,
+  &quot;rows&quot;: 22016,
+  &quot;error&quot;: &quot;ValueError&quot;
+ }
+]</pre></details><details class="ev" id="EV-013"><summary><span><b>EV-013</b> &nbsp;Searched the logs for “null|duplicate|invalid|check|expect|quality|empty|rows”</span></summary><div class="tech">tool: search_logs · source: logs · sha256: a29425289e91eaf7</div><pre>--- logs/parcel_billing_job.log:12
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped</pre></details><details class="ev" id="EV-014"><summary><span><b>EV-014</b> &nbsp;Searched the logs for “error|fail|exception|denied|timeout|warn” <span class="badge green">email, phone hidden</span></span></summary><div class="tech">tool: search_logs · source: logs · sha256: a2631f01e893f84c</div><pre>--- logs/parcel_billing_job.log:5
+    4| [2026-12-18 01:00:41] INFO  Processing batch 7/12 (region=US)
+    5| [2026-12-18 01:00:41] WARN  parcel P-88213 for customer [MASKED:EMAIL] ([MASKED:PHONE]) weight 12.5 unit lb
+    6| Traceback (most recent call last):
+--- logs/parcel_billing_job.log:10
+    9|   File &quot;/app/billing/weights.py&quot;, line 7, in to_kg
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+--- logs/parcel_billing_job.log:11
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped
+--- logs/parcel_billing_job.log:12
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped</pre></details><details class="ev" id="EV-015"><summary><span><b>EV-015</b> &nbsp;Searched past incidents for “parcel_billing_job failed with ValueError”</span></summary><div class="tech">tool: search_past_incidents · source: past_incidents · sha256: ac02fc52ed67e661</div><pre>No similar past incidents.</pre></details><details class="ev" id="EV-016"><summary><span><b>EV-016</b> &nbsp;Opened change ba24fb6c39</span></summary><div class="tech">tool: git_show · source: git · sha256: 49c03efc911b5363</div><pre>commit ba24fb6c392b32d848cd56843e25e7c518976a9f
+Author: Ravi K
+Date: Thu Dec 17 15:20:00 2026 +0000
+Subject: Refactor weight parsing, drop legacy units
+
+---
+ billing/weights.py | 5 -----
+ 1 file changed, 5 deletions(-)
+
+diff --git a/billing/weights.py b/billing/weights.py
+index 6d96965..e51879e 100644
+--- a/billing/weights.py
++++ b/billing/weights.py
+@@ -1,12 +1,7 @@
+-LB_TO_KG = 0.45359237
+-
+-
+ def to_kg(value, unit):
+     unit = unit.lower()
+     if unit == &quot;kg&quot;:
+         return float(value)
+     if unit == &quot;g&quot;:
+         return float(value) / 1000
+-    if unit in (&quot;lb&quot;, &quot;lbs&quot;):
+-        return float(value) * LB_TO_KG
+     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+</pre></details><details class="ev" id="EV-017"><summary><span><b>EV-017</b> &nbsp;Read file logs/parcel_billing_job.log <span class="badge green">email, phone hidden</span></span></summary><div class="tech">tool: read_file · source: logs/parcel_billing_job.log · sha256: 8bfde5964f6c0467</div><pre>logs/parcel_billing_job.log (lines 1-12 of 12)
+    1| [2026-12-18 01:00:03] INFO  parcel_billing_job start, code version 4f2a (deployed 2026-12-17 16:05)
+    2| [2026-12-18 01:00:20] INFO  Processing batch 1/12 (region=IN) ok
+    3| [2026-12-18 01:00:31] INFO  Processing batch 6/12 (region=EU) ok
+    4| [2026-12-18 01:00:41] INFO  Processing batch 7/12 (region=US)
+    5| [2026-12-18 01:00:41] WARN  parcel P-88213 for customer [MASKED:EMAIL] ([MASKED:PHONE]) weight 12.5 unit lb
+    6| Traceback (most recent call last):
+    7|   File &quot;/app/billing/run.py&quot;, line 9, in main
+    8|     kg = to_kg(p[&quot;weight&quot;], p[&quot;unit&quot;])
+    9|   File &quot;/app/billing/weights.py&quot;, line 7, in to_kg
+   10|     raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+   11| ValueError: unsupported unit &#x27;lb&#x27;
+   12| [2026-12-18 01:00:42] ERROR parcel_billing_job failed; 22016 rows written for batches 1-6, batches 7-12 skipped</pre></details><details class="ev" id="EV-018"><summary><span><b>EV-018</b> &nbsp;Traced downstream dependencies of billing/weights.py</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: 9136e26e542ad52f</div><pre>Node &#x27;billing/weights.py&#x27; not found. Known nodes: [&#x27;billing.invoices&#x27;, &#x27;finance_revenue_report&#x27;, &#x27;invoice_email_service&#x27;, &#x27;parcel_billing_job&#x27;, &#x27;parcels_raw&#x27;]</pre></details><details class="ev" id="EV-019"><summary><span><b>EV-019</b> &nbsp;Traced downstream dependencies of parcel_billing_job</span></summary><div class="tech">tool: get_lineage · source: lineage · sha256: ba859705407f987c</div><pre>Node: parcel_billing_job {&quot;id&quot;: &quot;parcel_billing_job&quot;, &quot;type&quot;: &quot;python_job&quot;}
+DOWNSTREAM (impacted by it): billing.invoices(depth 1), invoice_email_service(depth 2), finance_revenue_report(depth 2)</pre></details><details class="ev" id="EV-020"><summary><span><b>EV-020</b> &nbsp;Opened change HEAD (file billing/weights.py)</span></summary><div class="tech">tool: git_show · source: git · sha256: c2073f3d49de92ff</div><pre>def to_kg(value, unit):
+    unit = unit.lower()
+    if unit == &quot;kg&quot;:
+        return float(value)
+    if unit == &quot;g&quot;:
+        return float(value) / 1000
+    raise ValueError(f&quot;unsupported unit {unit!r}&quot;)
+</pre></details><details class="ev" id="EV-021"><summary><span><b>EV-021</b> &nbsp;Opened change HEAD (file billing/run.py)</span></summary><div class="tech">tool: git_show · source: git · sha256: f108480b25923473</div><pre>from billing.weights import to_kg
+
+
+def main(parcels):
+    out = []
+    for p in parcels:
+        # bill by weight in kg
+        rate = p[&#x27;rate_per_kg&#x27;]
+        kg = to_kg(p[&quot;weight&quot;], p[&quot;unit&quot;])
+        out.append(round(kg * rate, 2))
+    return out
+</pre></details><details class="ev" id="EV-022"><summary><span><b>EV-022</b> &nbsp;Opened change HEAD (file tests/test_weights.py)</span></summary><div class="tech">tool: git_show · source: git · sha256: a6275f1cd698eb51</div><pre>from billing.weights import to_kg
+
+
+def test_kg():
+    assert to_kg(&#x27;2&#x27;, &#x27;kg&#x27;) == 2.0
+</pre></details></div>
+</div></body></html>

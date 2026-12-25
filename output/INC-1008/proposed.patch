@@ -1,0 +1,12 @@
+# PROPOSED CHANGE - NOT APPLIED. Requires human approval; apply only through your normal change process.
+# incident INC-1008 revision 1
+--- a/config/schedules.yaml
++++ b/config/schedules.yaml  (PROPOSED - NOT APPLIED)
+@@ -1,6 +1,6 @@
+ jobs:
+   inventory_snapshot_job:
+-    cron: "0 3 * * 0"
++    cron: "0 3 * * *"
+     target: warehouse.inventory_snapshot
+   archive_compaction_job:
+     cron: "0 2 * * 0"

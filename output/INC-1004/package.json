@@ -1,27 +1,29 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "incident_id": "INC-1004",
-  "generated_at": "2026-12-19T13:08:45+0530",
-  "level": "1 - Observe, Detect, Investigate, Diagnose",
+  "generated_at": "2026-12-25T19:13:01+0530",
+  "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
+  "revision": 1,
+  "reviewer_feedback_addressed": null,
   "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
   "status": "AWAITING_HUMAN_REVIEW",
   "summary": {
     "verdict": "false_alarm",
-    "one_line": "Warehouse inventory movements dropped by 35% due to scheduled Diwali holiday closures where 9 out of 12 warehouses were closed, representing normal expected business variation rather than an incident.",
-    "what_went_wrong": "Nothing went wrong technically; inventory movement volume dropped because most warehouses were closed for the Diwali holiday.",
+    "one_line": "Volume drop alert on warehouse_inventory_snapshot is a false alarm caused by lower operational activity during the Diwali holiday when most warehouses were closed.",
+    "what_went_wrong": "The volume of inventory movements dropped by 35% compared to the 7-day average, triggering a volume monitor alert.",
     "where": {
-      "component": "business_calendar.csv",
+      "component": "wms_export",
       "location": "source_data/business_calendar.csv"
     },
-    "why": "The business calendar shows that November 8 and 9, 2026 were Diwali holidays with only 3 warehouses open instead of the normal 12, naturally reducing transaction volume.",
+    "why": "Warehouses were closed for the Diwali holiday, naturally reducing the number of inventory movements and source records exported.",
     "severity": "SEV3",
     "failure_class": "data_quality_source",
     "failure_class_name": "Data-quality or unexpected source-data conditions",
     "confidence": {
-      "score": 0.7,
-      "level": "medium",
-      "llm_score": 0.98,
-      "llm_rationale": "Clear matching past incident (PI-0207), business calendar confirming Diwali holiday with reduced open warehouses, and successful pipeline execution logs with zero errors.",
+      "score": 0.95,
+      "level": "high",
+      "llm_score": 0.95,
+      "llm_rationale": "Clear historical precedent from past incidents (PI-0207) and business calendar entries explicitly confirm the drop is due to holiday closures.",
       "evidence_coverage": {
         "logs": true,
         "run_history": true,
@@ -30,13 +32,16 @@
         "config": false,
         "lineage": true
       },
-      "calibration": "cap 0.7 (root cause backed by limited verified evidence); penalty 0.0 for 0 dropped citations",
+      "calibration": "cap 0.95 (root cause backed by >=2 verified evidence items from >=2 independent sources); penalty 0.0 for 0 dropped citations",
       "independent_sources": [
         "get_alerts",
-        "get_run_history",
-        "read_file"
+        "get_metrics",
+        "read_file",
+        "search_past_incidents"
       ]
-    }
+    },
+    "what_to_change": "No change is required as the volume drop is a validated false alarm due to holiday closures.",
+    "recommended_action": "no_change"
   },
   "detection": {
     "trigger_alert": {
@@ -88,7 +93,7 @@
   },
   "diagnosis": {
     "symptom": {
-      "statement": "warehouse_inventory_snapshot movements dropped 35% compared to the 7-day average.",
+      "statement": "warehouse_inventory_snapshot movements -35% vs 7-day average",
       "evidence": [
         {
           "id": "EV-002",
@@ -99,18 +104,18 @@
       "supported": true
     },
     "root_cause": {
-      "statement": "Scheduled Diwali holiday closures reduced the number of active operating warehouses from 12 to 3, causing a legitimate drop in inventory movement source data.",
-      "component": "business_calendar.csv",
+      "statement": "Scheduled Diwali holiday closures led to reduced operational activity across warehouses, causing lower data volume in upstream exports.",
+      "component": "wms_export",
       "failure_class": "data_quality_source",
       "evidence": [
         {
-          "id": "EV-011",
-          "quote": "2026-11-08,Diwali holiday,3",
+          "id": "EV-010",
+          "quote": "false alarm - Diwali holiday, most warehouses closed",
           "verified": true
         },
         {
           "id": "EV-011",
-          "quote": "2026-11-09,Diwali holiday,3",
+          "quote": "2026-11-08,Diwali holiday,3",
           "verified": true
         }
       ],
@@ -119,8 +124,8 @@
     "causal_chain": [
       {
         "step": 1,
-        "description": "Diwali holiday occurred on November 8 and 9, 2026, causing warehouses to close and reducing open warehouses from 12 to 3.",
-        "component": "business_calendar.csv",
+        "description": "Diwali holiday occurs on November 8-9, 2026, causing most warehouses to be closed.",
+        "component": "wms_export",
         "evidence": [
           {
             "id": "EV-011",
@@ -131,19 +136,19 @@
       },
       {
         "step": 2,
-        "description": "Inventory movement counts decreased accordingly as fewer operations occurred across closed warehouses.",
-        "component": "wms_export",
+        "description": "Inventory movement volume decreases due to holiday closures.",
+        "component": "warehouse_inventory_snapshot",
         "evidence": [
           {
-            "id": "EV-003",
-            "quote": "\"rows\": 57002",
+            "id": "EV-004",
+            "quote": "\"value\": 61210",
             "verified": true
           }
         ]
       },
       {
         "step": 3,
-        "description": "Volume monitor detected the 35% drop in inventory movements compared to the 7-day moving average and triggered alert VOL-9.",
+        "description": "Volume monitor triggers an alert because the volume is 35% below the 7-day average.",
         "component": "warehouse_inventory_snapshot",
         "evidence": [
           {
@@ -157,33 +162,43 @@
     "timeline": [
       {
         "time": "2026-11-08T04:00:00Z",
-        "event": "inventory_loader job completed successfully with 61,210 rows during the first day of Diwali holiday closures.",
+        "event": "inventory_loader job runs successfully with lower row count (61,210 rows) due to Diwali holiday.",
         "evidence": [
           {
             "id": "EV-003",
-            "quote": "\"job\": \"inventory_loader\",\n  \"start\": \"2026-11-08T04:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 61210",
+            "quote": "\"rows\": 61210",
+            "verified": true
+          },
+          {
+            "id": "EV-011",
+            "quote": "2026-11-08,Diwali holiday,3",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-11-09T04:00:00Z",
-        "event": "inventory_loader job completed successfully with 57,002 rows during the second day of Diwali holiday closures.",
+        "event": "inventory_loader job runs successfully with lower row count (57,002 rows) due to Diwali holiday.",
         "evidence": [
           {
             "id": "EV-003",
-            "quote": "\"job\": \"inventory_loader\",\n  \"start\": \"2026-11-09T04:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 57002",
+            "quote": "\"rows\": 57002",
+            "verified": true
+          },
+          {
+            "id": "EV-011",
+            "quote": "2026-11-09,Diwali holiday,3",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-11-09T05:00:00Z",
-        "event": "Alert VOL-9 triggered due to a 35% volume drop in warehouse_inventory_snapshot movements.",
+        "event": "Volume drop alert VOL-9 fires for warehouse_inventory_snapshot.",
         "evidence": [
           {
             "id": "EV-002",
-            "quote": "\"id\": \"VOL-9\",\n  \"trigger\": true,\n  \"ts\": \"2026-11-09T05:00:00Z\"",
+            "quote": "\"id\": \"VOL-9\"",
             "verified": true
           }
         ]
@@ -192,8 +207,8 @@
     "rejected_hypotheses": [
       {
         "id": "H2",
-        "statement": "Upstream wms_export delivered partial or reduced data files causing a drop in loaded row counts due to a system failure.",
-        "reason": "Logs confirm all 12 files were received and successfully validated with zero errors, and historical precedent (PI-0207) confirms holiday drops.",
+        "statement": "Upstream source files from wms_export contain fewer rows because of a filtering bug or configuration change in the source system.",
+        "reason": "Validation passes cleanly and business calendar confirms holiday closures reduce operational activity.",
         "evidence": [
           {
             "id": "EV-006",
@@ -201,27 +216,16 @@
             "verified": true
           },
           {
-            "id": "EV-010",
-            "quote": "\"resolution\": \"false alarm - Diwali holiday, most warehouses closed\"",
-            "verified": true
-          }
-        ]
-      },
-      {
-        "id": "H3",
-        "statement": "A recent code or configuration change in inventory_loader introduced a bug causing lower row counts.",
-        "reason": "Git history shows no code modifications to inventory_loader since September 2026.",
-        "evidence": [
-          {
-            "id": "EV-009",
-            "quote": "Date: 2026-09-01 10:00:00 +0000",
+            "id": "EV-011",
+            "quote": "2026-11-08,Diwali holiday,3",
             "verified": true
           }
         ]
       }
     ],
     "missing_evidence": [],
-    "injection_notes": ""
+    "injection_notes": "",
+    "reviewer_feedback_response": ""
   },
   "investigation": {
     "playbooks_used": [
@@ -231,13 +235,18 @@
     "hypotheses": [
       {
         "id": "H1",
-        "statement": "The volume drop on 2026-11-08 and 2026-11-09 is a legitimate business variation due to the Diwali holiday where most warehouses closed, similar to past incident PI-0207.",
-        "class": "legit_business_change",
+        "statement": "Source volume reduction in warehouse exports due to the Diwali holiday causing most warehouses to be closed on November 8 and 9, 2026.",
+        "class": "data_quality_source",
         "status": "confirmed",
         "supporting": [
           {
+            "id": "EV-003",
+            "quote": "\"rows\": 61210",
+            "verified": true
+          },
+          {
             "id": "EV-010",
-            "quote": "\"resolution\": \"false alarm - Diwali holiday, most warehouses closed\"",
+            "quote": "false alarm - Diwali holiday, most warehouses closed",
             "verified": true
           },
           {
@@ -252,20 +261,14 @@
           }
         ],
         "refuting": [],
-        "notes": "Business calendar confirms that November 8 and 9, 2026 were Diwali holidays with only 3 warehouses open (down from 12), explaining the 35% drop in inventory movements. The pipeline completed successfully with valid data and zero errors."
+        "notes": "Confirmed via business calendar and past incident PI-0207; the drop in volume is due to holiday closures rather than a technical failure."
       },
       {
         "id": "H2",
-        "statement": "Upstream wms_export delivered partial or reduced data files causing a drop in loaded row counts due to a system failure.",
-        "class": "source_volume_or_freshness",
+        "statement": "Upstream source files from wms_export contain fewer rows because of a filtering bug or configuration change in the source system.",
+        "class": "data_quality_source",
         "status": "rejected",
-        "supporting": [
-          {
-            "id": "EV-003",
-            "quote": "\"rows\": 57002",
-            "verified": true
-          }
-        ],
+        "supporting": [],
         "refuting": [
           {
             "id": "EV-006",
@@ -278,22 +281,32 @@
             "verified": true
           }
         ],
-        "notes": "Logs confirm all 12 files were received and successfully validated with zero errors. The drop is due to scheduled holiday closures rather than a system failure."
+        "notes": "Rejected because validation passes cleanly and business calendar confirms holiday closures reduce operational activity."
       },
       {
         "id": "H3",
-        "statement": "A recent code or configuration change in inventory_loader introduced a bug causing lower row counts.",
-        "class": "recent_change",
-        "status": "rejected",
-        "supporting": [],
-        "refuting": [
+        "statement": "The anomaly is a false alarm caused by comparing holiday/weekend movement numbers against a normal 7-day average.",
+        "class": "generic",
+        "status": "confirmed",
+        "supporting": [
           {
-            "id": "EV-009",
-            "quote": "Date: 2026-09-01 10:00:00 +0000",
+            "id": "EV-002",
+            "quote": "warehouse_inventory_snapshot movements -35% vs 7-day average",
+            "verified": true
+          },
+          {
+            "id": "EV-010",
+            "quote": "false alarm - Diwali holiday, most warehouses closed",
+            "verified": true
+          },
+          {
+            "id": "EV-011",
+            "quote": "2026-11-08,Diwali holiday,3",
             "verified": true
           }
         ],
-        "notes": "No recent code changes were made prior to the incident window."
+        "refuting": [],
+        "notes": "Confirmed as a false alarm resulting from holiday closures."
       }
     ],
     "rounds": 2,
@@ -302,38 +315,30 @@
         "from": "investigate",
         "to": "investigate",
         "round": 1,
-        "reason": "Need to check source_data/business_calendar.csv to confirm whether Nov 8-9 is a business holiday/event, and check detailed logs.",
+        "reason": "Need to check the business calendar file to confirm if the drop coincides with a holiday or weekend, matching historical pattern PI-0207.",
         "requested": [
           {
             "tool": "read_file",
             "args": {
-              "path": "source_data/business_calendar.csv"
+              "path": "source_data/business_calendar.csv",
+              "start_line": 1,
+              "max_lines": 50
             },
-            "why": "Check whether 2026-11-08 and 2026-11-09 are listed as business holidays or reduced operation days.",
+            "why": "Check if Nov 8-9, 2026 fall on a holiday or weekend to validate business calendar impact",
             "hypothesis": "H1"
-          },
-          {
-            "tool": "read_file",
-            "args": {
-              "max_lines": 100,
-              "path": "logs/inventory_loader.log",
-              "start_line": 1
-            },
-            "why": "Read full inventory_loader log details for both 2026-11-08 and 2026-11-09 runs to check per-file breakdown or notices.",
-            "hypothesis": "H2"
           }
         ]
       }
     ],
     "blast_radius": {
       "root_cause_component": {
-        "node": "business_calendar.csv",
-        "evidence_id": "EV-013",
-        "trace": "Node 'business_calendar.csv' not found. Known nodes: ['inventory_loader', 'replenishment_dashboard', 'warehouse_inventory_snapshot', 'wms_export']"
+        "node": "wms_export",
+        "evidence_id": "EV-012",
+        "trace": "Node: wms_export {\"id\": \"wms_export\", \"type\": \"source\"}\nDOWNSTREAM (impacted by it): inventory_loader(depth 1), warehouse_inventory_snapshot(depth 2), replenishment_dashboard(depth 3)"
       },
       "first_affected_component": {
         "node": "wms_export",
-        "evidence_id": "EV-014",
+        "evidence_id": "EV-012",
         "trace": "Node: wms_export {\"id\": \"wms_export\", \"type\": \"source\"}\nDOWNSTREAM (impacted by it): inventory_loader(depth 1), warehouse_inventory_snapshot(depth 2), replenishment_dashboard(depth 3)"
       }
     }
@@ -469,47 +474,19 @@
       "id": "EV-011",
       "tool": "read_file",
       "args": {
-        "path": "source_data/business_calendar.csv"
+        "path": "source_data/business_calendar.csv",
+        "start_line": 1,
+        "max_lines": 50
       },
       "source": "source_data/business_calendar.csv",
       "content": "source_data/business_calendar.csv (lines 1-5 of 5)\n    1| date,event,warehouses_open\n    2| 2026-11-07,normal,12\n    3| 2026-11-08,Diwali holiday,3\n    4| 2026-11-09,Diwali holiday,3\n    5| 2026-11-10,normal,12",
       "truncated": false,
-      "sha256": "3fc724527f23e306",
+      "sha256": "9f0dbbfb708f6515",
       "masked_items": [],
       "injection_flags": []
     },
     {
       "id": "EV-012",
-      "tool": "read_file",
-      "args": {
-        "max_lines": 100,
-        "path": "logs/inventory_loader.log",
-        "start_line": 1
-      },
-      "source": "logs/inventory_loader.log",
-      "content": "logs/inventory_loader.log (lines 1-3 of 3)\n    1| 2026-11-09T04:00:02Z INFO  received 12/12 warehouse export files\n    2| 2026-11-09T04:09:40Z INFO  validation passed: 0 nulls in keys, 0 duplicates, schema ok\n    3| 2026-11-09T04:09:41Z INFO  load complete rows=57002",
-      "truncated": false,
-      "sha256": "750196799513b6a0",
-      "masked_items": [],
-      "injection_flags": []
-    },
-    {
-      "id": "EV-013",
-      "tool": "get_lineage",
-      "args": {
-        "node": "business_calendar.csv",
-        "direction": "downstream",
-        "depth": 6
-      },
-      "source": "lineage",
-      "content": "Node 'business_calendar.csv' not found. Known nodes: ['inventory_loader', 'replenishment_dashboard', 'warehouse_inventory_snapshot', 'wms_export']",
-      "truncated": false,
-      "sha256": "a1d35e7825b19aad",
-      "masked_items": [],
-      "injection_flags": []
-    },
-    {
-      "id": "EV-014",
       "tool": "get_lineage",
       "args": {
         "node": "wms_export",
@@ -522,39 +499,127 @@
       "sha256": "[MASKED:CARD]",
       "masked_items": [],
       "injection_flags": []
+    },
+    {
+      "id": "EV-013",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "loader/load.py"
+      },
+      "source": "git",
+      "content": "# loads WMS export files\n",
+      "truncated": false,
+      "sha256": "f693cf3e905b50d4",
+      "masked_items": [],
+      "injection_flags": []
     }
   ],
   "guardrails": {
     "read_only": true,
     "blocked_write_attempts": [],
     "bundle_fingerprint": {
-      "before": "c0f12d8ba0bee25ed78754206ca8c1ff75c2e871dcb82694bb67ba07bc42ebe3",
-      "after": "c0f12d8ba0bee25ed78754206ca8c1ff75c2e871dcb82694bb67ba07bc42ebe3",
+      "before": "638bc3057be67920581a54bbc7ba4f6fd0c80c0ec14c531803ca6fc3c0c510df",
+      "after": "638bc3057be67920581a54bbc7ba4f6fd0c80c0ec14c531803ca6fc3c0c510df",
       "unchanged": true
     },
     "untrusted_instruction_flags": [],
     "secrets_masked": {},
     "citation_validation": {
-      "checked_refs": 22,
-      "valid_refs": 22,
+      "checked_refs": 27,
+      "valid_refs": 27,
       "dropped_refs": [],
       "removed_claims": [],
       "notes": []
     }
   },
-  "remediation": {
-    "status": "NOT_IN_LEVEL_1_SCOPE",
+  "recommendation": {
+    "action_type": "no_change",
+    "summary": "No change is required as the volume drop is a validated false alarm due to holiday closures.",
+    "rationale": "The alert is a false alarm caused by scheduled Diwali holiday closures where most warehouses were closed, leading to naturally reduced inventory movement volumes as confirmed by historical incidents and the business calendar (EV-010, EV-011).",
+    "evidence": [
+      {
+        "id": "EV-010",
+        "quote": "false alarm - Diwali holiday, most warehouses closed",
+        "verified": true
+      },
+      {
+        "id": "EV-011",
+        "quote": "2026-11-08,Diwali holiday,3",
+        "verified": true
+      }
+    ],
+    "changes": [],
+    "manual_steps": [
+      "Acknowledge and close the volume alert (VOL-9) as a false positive due to holiday scheduling."
+    ],
+    "alternatives": [
+      {
+        "option": "Tune the volume monitor threshold for holidays",
+        "pros": "Prevents future alerts during known holidays",
+        "cons": "Adds complexity to monitor configuration and may hide legitimate operational dips"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Leaving the alert open might cause unnecessary alarm fatigue for the on-call team.",
+        "likelihood": "low",
+        "mitigation": "Close or acknowledge the alert promptly."
+      }
+    ],
+    "impacted_components": [
+      "warehouse_inventory_snapshot",
+      "replenishment_dashboard",
+      "inventory_loader"
+    ],
+    "validation_plan": {
+      "before_change": [
+        "Verify business calendar entries for holiday dates."
+      ],
+      "after_change": [
+        "Confirm normal volume resumes once warehouses reopen on 2026-11-10 (EV-011)."
+      ],
+      "success_criteria": [
+        "Alert is acknowledged and volume recovers post-holiday."
+      ]
+    },
+    "rollback_plan": {
+      "steps": [],
+      "rollback_if": "N/A",
+      "data_considerations": "No data modifications were made."
+    },
+    "escalation": {
+      "needed": false,
+      "team": "Data Operations",
+      "reason": "False alarm fully understood and documented."
+    },
+    "estimated_effort": "5 min",
+    "confidence": 0.95,
+    "open_questions": [],
     "applied": false,
-    "note": "Level 2 will add a proposed (non-applied) change with risks, impact, validation and rollback."
+    "status": "PROPOSED - NOT APPLIED - AWAITING HUMAN APPROVAL",
+    "validation_report": {
+      "edits_checked": 0,
+      "edits_valid": 0,
+      "dropped_edits": [],
+      "notes": [],
+      "complete": true
+    }
   },
   "approval_gate": {
     "required": true,
-    "decision": null,
+    "status": "AWAITING_HUMAN_REVIEW",
+    "applied": false,
     "allowed_decisions": [
       "approve",
       "reject",
-      "send_back_for_more_investigation"
+      "send_back"
     ],
-    "note": "The agent stops here. Nothing is applied before a human decision."
+    "how_to_decide": [
+      "python approve.py INC-1004 --decision approve|reject|send_back --reviewer <name> --comment <text>",
+      "or open the review app: python serve.py"
+    ],
+    "decision_record": "approval.json (audit trail, bound to this package's SHA-256)",
+    "note": "The agent stops here whatever its confidence. Nothing is applied before - or by - the agent."
   }
 }

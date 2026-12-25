@@ -21,3 +21,24 @@ evidence:
   - {tool: search_all, args: {pattern: "schema|columns|fields"}, why: schema definitions in config}
   - {tool: get_lineage, args: {node: "<first_affected_component>", direction: upstream, depth: 4}, why: which producer feeds the broken table}
 missing_evidence_checklist: [schema registry / table DDL history, producer commit diff, consumer query]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - code_change
+  - config_change
+  - data_correction
+  - escalate
+  typical_targets:
+  - consumer query/model still referencing the old field
+  - producer code that renamed/removed the field
+  - source/contract definition (schema yaml)
+  validation:
+  - compile/dry-run the consumer against the new schema
+  - compare row counts and null rates before/after
+  - run downstream models and confirm freshness SLA
+  rollback:
+  - revert the consumer change
+  - alternatively revert the producer rename (coordinate with producer team)
+  risks:
+  - other consumers may still use the old name
+  - silent nulls if mapping is wrong

@@ -1,0 +1,58 @@
+[
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-4",
+  "start": "2026-12-16T04:00:00Z",
+  "status": "success",
+  "rows": 18148
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-5",
+  "start": "2026-12-16T05:00:00Z",
+  "status": "success",
+  "rows": 18185
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-6",
+  "start": "2026-12-16T06:00:00Z",
+  "status": "success",
+  "rows": 18222
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-7",
+  "start": "2026-12-16T07:00:00Z",
+  "status": "success",
+  "rows": 18259
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-8",
+  "start": "2026-12-16T08:00:00Z",
+  "status": "success",
+  "rows": 18296
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-9",
+  "start": "2026-12-16T09:00:00Z",
+  "status": "failed",
+  "error": "503 backendError"
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-10",
+  "start": "2026-12-16T10:00:00Z",
+  "status": "failed",
+  "error": "503 backendError"
+ },
+ {
+  "job": "hub_scans_hourly",
+  "run_id": "hq-11",
+  "start": "2026-12-16T11:00:00Z",
+  "status": "failed",
+  "error": "503 backendError"
+ }
+]

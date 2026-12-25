@@ -7,8 +7,21 @@ import yaml
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 cfg = yaml.safe_load(open(os.path.join(ROOT, "config.yaml"), encoding="utf-8"))
 out_dir = os.path.join(ROOT, "output")
-U = [json.load(open(os.path.join(out_dir, d, "usage.json"), encoding="utf-8"))
-     for d in sorted(os.listdir(out_dir)) if os.path.exists(os.path.join(out_dir, d, "usage.json"))]
+U = []
+for d in sorted(os.listdir(out_dir)):
+    hist = os.path.join(out_dir, d, "history")
+    for rev in sorted(os.listdir(hist)) if os.path.isdir(hist) else []:      # earlier revisions (send-back loop)
+        f = os.path.join(hist, rev, "usage.json")
+        if os.path.exists(f):
+            u = json.load(open(f, encoding="utf-8"))
+            u["incident_id"] += f" ({rev}, sent back)"
+            U.append(u)
+    if os.path.exists(os.path.join(out_dir, d, "usage.json")):
+        u = json.load(open(os.path.join(out_dir, d, "usage.json"), encoding="utf-8"))
+        rv = json.load(open(os.path.join(out_dir, d, "package.json"), encoding="utf-8")).get("revision", 1)
+        if rv > 1:
+            u["incident_id"] += f" (rev-{rv})"
+        U.append(u)
 
 rows = ["| Incident | Model version(s) | LLM calls | Input tok | Output tok | Thinking tok | Total tok | Tool calls | Rounds | Loops | LLM seconds (live) |",
         "|---|---|---|---|---|---|---|---|---|---|---|"]
@@ -16,7 +29,7 @@ for u in U:
     rows.append(f"| {u['incident_id']} | {', '.join(u['model_versions_used'])} | {u['llm_calls']} | {u['input_tokens']:,} | {u['output_tokens']:,} | "
                 f"{u['thinking_tokens']:,} | {u['total_tokens']:,} | {u['tool_calls']} | {u['investigation_rounds']} | {u['loops']} | {u['llm_seconds_original']} |")
 S = lambda k: sum(u[k] for u in U)
-rows.append(f"| **TOTAL ({len(U)})** | | **{S('llm_calls')}** | {S('input_tokens'):,} | {S('output_tokens'):,} | {S('thinking_tokens'):,} | **{S('total_tokens'):,}** | **{S('tool_calls')}** | | | |")
+rows.append(f"| **TOTAL ({len(U)} runs)** | | **{S('llm_calls')}** | {S('input_tokens'):,} | {S('output_tokens'):,} | {S('thinking_tokens'):,} | **{S('total_tokens'):,}** | **{S('tool_calls')}** | | | |")
 # seconds shown are from the original (non-cached) runs where available
 prompts = U[0]["prompt_file_sha256"] if U else {}
 
@@ -43,13 +56,15 @@ Wall-clock seconds are per incident run; most time is LLM latency (preview model
 tokens of the original call.
 
 ## Prompts, seeds, configuration
-* Prompts: `prompts/system.txt`, `detect.txt`, `investigate.txt`, `diagnose.txt`. SHA-256 (first 16 hex): `{json.dumps(prompts)}`
-* All settings: `config.yaml` (model, temperature, seed, rounds, tool budget, wall-clock limit, confidence thresholds).
+* Prompts: `prompts/system.txt`, `detect.txt`, `investigate.txt`, `diagnose.txt`, `recommend.txt` (Level 2). SHA-256 (first 16 hex): `{json.dumps(prompts)}`
+* All settings: `config.yaml` (model, temperature, seed, rounds, tool budget, wall-clock limit, confidence thresholds,
+  remediation limits). One LLM call per run is the Level 2 `recommend` step (`per_call[].step` in `usage.json`).
 * Test data: `scripts/make_test_incidents.py` (deterministic).
 
 ## External services
 * **Google Gemini API** — LLM inference only. Only masked text is sent (secrets/PII masked before any prompt).
 * No other external service, database, telemetry or web access is used by the agent. Tools only read the local incident bundle.
+* The review app (`serve.py`) is a local Python standard-library web server bound to 127.0.0.1; it calls no external service.
 
 ## Open-source libraries
 | Library | Licence | Use |

@@ -16,11 +16,14 @@ import os
 import time
 from string import Template
 
+import yaml
+
 from .evidence import EvidenceStore
-from .llm import LLM
+from .llm import LLM, LLMError
 from .loader import Bundle
 from .playbooks import catalogue, guidance, load_playbooks, planned_calls, select
-from .sanitizer import sanitize
+from .remediation import RemediationValidator, blast_nodes, find_targets, read_raw
+from .sanitizer import mask, sanitize
 from .tools import TOOL_DOCS, ToolBox
 from .trace import Trace
 from .validator import Validator
@@ -44,17 +47,24 @@ class IncidentAgent:
         self.tools_doc = "\n".join(f"- {k}: {v}" for k, v in TOOL_DOCS.items())
 
     # ------------------------------------------------------------------ main
-    def run(self, bundle_path: str) -> dict:
+    def run(self, bundle_path: str, feedback: str = "", on_step=None, revision: int = 1) -> dict:
+        """feedback = note from a human reviewer who SENT BACK a previous package (send-back loop)."""
         a = self.cfg["agent"]
         t_start = time.time()
         bundle = Bundle(bundle_path)
         fp_before = bundle.fingerprint()
-        trace, ev = Trace(), EvidenceStore(a["evidence_char_limit"])
+        trace, ev = Trace(on_step), EvidenceStore(a["evidence_char_limit"])
+        feedback = mask(feedback or "")[0].strip()
+        fb_text = feedback or "(none)"
         tb = ToolBox(bundle, ev, trace, a["max_tool_calls"])
         self.llm.calls = []
         lim = a["prompt_evidence_char_limit"]
         over_time = lambda: time.time() - t_start > a["wall_clock_limit_s"]
         loops = []
+        if feedback:
+            loops.append({"from": "human_review", "to": "investigate", "round": 0, "revision": revision,
+                          "reason": "package SENT BACK by reviewer: " + feedback})
+            trace.log("LOOP", f"human send-back -> investigate (revision {revision}): {feedback}")
 
         # 1) OBSERVE ------------------------------------------------------
         trace.log("stage", "OBSERVE: collecting baseline read-only evidence")
@@ -98,7 +108,7 @@ class IncidentAgent:
                 rounds += 1
                 trace.log("stage", f"INVESTIGATE round {rounds}")
                 inv = self._ask("investigate.txt", f"investigate_r{rounds}", round=rounds, max_rounds=max_rounds,
-                                max_calls=a["max_tool_calls_per_round"], detection=_j(det),
+                                max_calls=a["max_tool_calls_per_round"], detection=_j(det), feedback=fb_text,
                                 playbooks=guidance(self.books, chosen), hypotheses=_j(hyps) if hyps else "(none yet)",
                                 tools=self.tools_doc, evidence=ev.as_prompt(limit=lim))
                 hyps = inv.get("hypotheses") or hyps
@@ -115,7 +125,7 @@ class IncidentAgent:
                     tb.call(str(c.get("tool")), c.get("args") or {}, reason=f"{c.get('hypothesis', '')}: {c.get('why', '')}")
 
             trace.log("stage", "DIAGNOSE: root cause analysis")
-            diag = self._ask("diagnose.txt", f"diagnose_{len(loops)}", classes=catalogue(self.books), detection=_j(det), hypotheses=_j(hyps),
+            diag = self._ask("diagnose.txt", f"diagnose_{len(loops)}", classes=catalogue(self.books), detection=_j(det), hypotheses=_j(hyps), feedback=fb_text,
                              tools=self.tools_doc, evidence=ev.as_prompt(limit=lim))
             more = diag.get("needs_more_evidence") or []
             weak = (diag.get("verdict") == "inconclusive" or
@@ -142,12 +152,15 @@ class IncidentAgent:
                                f"{len(val.report['removed_claims'])} claims removed, confidence={diag['confidence']['level']}")
 
         blast = self._blast_radius(tb, diag, det)
+
+        # 7) RECOMMEND (LLM) + VALIDATE RECOMMENDATION (code) ---------------
+        trace.log("stage", "RECOMMEND: proposing a minimal, non-applied remediation")
+        remediation = self.recommend(bundle, tb, ev, val, diag, det, chosen, blast, fb_text, lim, trace)
+
         fp_after = bundle.fingerprint()
         if fp_after != fp_before:
             trace.log("ALERT", "bundle fingerprint changed during run!")
-
-        # Level 2 hook: remediation + approval gate (not part of Level 1 scope)
-        remediation = self.recommend(diag)
+        trace.log("stage", "APPROVAL GATE: package ready - agent stops here, nothing applied")
 
         return {
             "bundle": bundle, "trigger": trigger, "detection": det, "playbooks": chosen, "hypotheses": hyps,
@@ -156,7 +169,7 @@ class IncidentAgent:
             "masked_counts": tb.masked_counts, "tool_calls": tb.calls, "llm_calls": list(self.llm.calls),
             "seconds": round(time.time() - t_start, 1), "rounds": rounds,
             "fingerprint": {"before": fp_before, "after": fp_after, "unchanged": fp_before == fp_after},
-            "remediation": remediation,
+            "remediation": remediation, "revision": revision, "reviewer_feedback": feedback,
             "class_names": {k: v["name"] for k, v in self.books.items()},
         }
 
@@ -177,10 +190,53 @@ class IncidentAgent:
                 out[label] = {"node": node, "evidence_id": ev_id, "trace": ev["content"] if ev else "n/a"}
         return out
 
-    def recommend(self, diag):
-        """LEVEL 2 HOOK - remediation recommendation will plug in here. Never applies anything."""
-        return {"status": "NOT_IN_LEVEL_1_SCOPE", "applied": False,
-                "note": "Level 2 will add a proposed (non-applied) change with risks, impact, validation and rollback."}
+    def recommend(self, bundle, tb, ev, val, diag, det, chosen, blast, feedback, lim, trace):
+        """LEVEL 2: propose a minimal fix. Reads target files read-only; NEVER applies anything."""
+        rcfg = self.cfg.get("remediation", {})
+        cls = (diag.get("root_cause") or {}).get("failure_class") or det.get("failure_class")
+        books = [b for b in [cls] + chosen if b in self.books]
+        books = list(dict.fromkeys(books))
+        guide = "\n".join(f"## {b}\n" + yaml.safe_dump(self.books[b].get("remediation", {}), sort_keys=False, width=200) for b in books)
+
+        targets_raw, target_ev, shown = {}, {}, []
+        weak = diag.get("verdict") == "inconclusive" or diag["confidence"]["score"] < rcfg.get("min_diagnosis_confidence_for_patch", 0.45)
+        if not weak:
+            all_ev = "\n".join(e["content"] for e in ev.all())
+            for src, path in find_targets(bundle, tb, diag, all_ev, rcfg.get("max_target_files", 4)):
+                raw = read_raw(bundle, tb, src, path)
+                if raw is None:
+                    continue
+                ev_id = tb.call("git_show" if src == "repo" else "read_file",
+                                {"rev": "HEAD", "path": path} if src == "repo" else {"path": path, "max_lines": 400},
+                                reason="read current content of remediation target")
+                targets_raw[(src, path)] = raw
+                target_ev[(src, path)] = ev_id
+                shown.append(f"<<<TARGET FILE {path} | source={src} | evidence={ev_id}>>>\n{mask(raw)[0][:rcfg.get('target_char_limit', 6000)]}\n<<<END FILE>>>")
+            trace.log("targets", f"remediation target files: {[p for _, p in targets_raw] or 'none found'}")
+        else:
+            trace.log("note", "diagnosis is weak: no target files read, the agent will not propose a change")
+
+        try:
+            rec = self._ask("recommend.txt", "recommend", guidance=guide, diagnosis=_j({k: diag.get(k) for k in (
+            "verdict", "summary", "where", "why", "root_cause", "causal_chain", "confidence", "missing_evidence", "severity")}),
+            blast=_j(blast), feedback=feedback, targets="\n".join(shown) or "(no target files - propose manual steps / escalate)",
+            evidence=ev.as_prompt(limit=lim))
+        except LLMError as ex:      # never crash the package: fall back to a safe, honest escalation
+            trace.log("note", f"recommendation could not be generated ({ex}); falling back to escalate")
+            rec = {"action_type": "escalate", "summary": "No automatic recommendation could be produced - escalate to the owning team with this diagnosis.",
+                   "rationale": "The recommendation step failed; the diagnosis above is still valid.", "changes": [],
+                   "manual_steps": ["Share this package with the owning team", "Decide the fix manually"],
+                   "risks": [{"risk": "Incident stays open longer", "likelihood": "medium", "mitigation": "Escalate now"}],
+                   "validation_plan": {"after_change": ["Confirm the original alert clears"]}, "rollback_plan": {"steps": []},
+                   "escalation": {"needed": True, "team": "owning team", "reason": "automatic recommendation unavailable"}, "confidence": 0.1}
+        rv = RemediationValidator(val, rcfg.get("min_diagnosis_confidence_for_patch", 0.45))
+        rec = rv.validate(rec, diag, targets_raw, target_ev, blast_nodes(blast), bundle.incident_id)
+        r = rec["validation_report"]
+        trace.log("remediation_validator", f"action={rec['action_type']} edits verified {r['edits_valid']}/{r['edits_checked']}, "
+                                           f"dropped {len(r['dropped_edits'])}, complete={r['complete']}, applied=False")
+        for d in r["dropped_edits"]:
+            trace.log("note", f"dropped proposed edit on {d.get('path')}: {d['reason']}")
+        return rec
 
 
 def _dedupe(items):

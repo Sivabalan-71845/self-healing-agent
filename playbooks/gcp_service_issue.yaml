@@ -21,3 +21,22 @@ evidence:
   - {tool: search_all, args: {pattern: "region|location|quota|project"}, why: service config}
   - {tool: git_log, args: {max_count: 10}, why: config/infra changes}
 missing_evidence_checklist: [cloud status page / service health, quota metrics, audit logs]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - wait
+  - escalate
+  - config_change
+  - rerun_or_backfill
+  typical_targets:
+  - no code change when the provider is degraded
+  - service config (region, quota, retries) if misconfigured
+  validation:
+  - confirm provider status recovered
+  - re-run one failed job
+  - monitor error rate for 30-60 minutes
+  rollback:
+  - revert config change
+  - stop re-runs if errors return
+  risks:
+  - re-running during an outage wastes quota and may cause partial loads

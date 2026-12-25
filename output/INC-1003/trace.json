@@ -9,7 +9,7 @@
     },
     {
       "n": 2,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -17,13 +17,13 @@
       "evidence_id": "EV-001",
       "reason": "baseline observation",
       "chars": 404,
-      "ms": 10,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 3,
-      "t_s": 0.02,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_alerts -> EV-002",
       "tool": "get_alerts",
@@ -31,13 +31,13 @@
       "evidence_id": "EV-002",
       "reason": "baseline observation",
       "chars": 287,
-      "ms": 2,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 4,
-      "t_s": 0.02,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_run_history -> EV-003",
       "tool": "get_run_history",
@@ -47,13 +47,13 @@
       "evidence_id": "EV-003",
       "reason": "baseline observation",
       "chars": 619,
-      "ms": 3,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 5,
-      "t_s": 0.03,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -61,13 +61,13 @@
       "evidence_id": "EV-004",
       "reason": "baseline observation",
       "chars": 725,
-      "ms": 6,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 6,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_lineage -> EV-005",
       "tool": "get_lineage",
@@ -79,25 +79,25 @@
       "evidence_id": "EV-005",
       "reason": "dependency trace of alerting component",
       "chars": 248,
-      "ms": 2,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 7,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "DETECT: real incident vs false alarm, class, severity"
     },
     {
       "n": 8,
-      "t_s": 0.05,
+      "t_s": 0.01,
       "kind": "detect_result",
       "message": "incident=True class=api_dependency_issue severity=SEV2 first=carrier_tracking_api"
     },
     {
       "n": 9,
-      "t_s": 0.05,
+      "t_s": 0.01,
       "kind": "playbooks",
       "message": "selected playbooks: ['api_dependency_issue', 'data_pipeline_failure', 'generic']",
       "playbooks": [
@@ -108,7 +108,7 @@
     },
     {
       "n": 10,
-      "t_s": 0.06,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_logs -> EV-006",
       "tool": "search_logs",
@@ -118,7 +118,7 @@
       "evidence_id": "EV-006",
       "reason": "playbook: [api_dependency_issue] API errors",
       "chars": 1987,
-      "ms": 16,
+      "ms": 3,
       "masked": [
         "JWT",
         "JWT",
@@ -131,7 +131,7 @@
     },
     {
       "n": 11,
-      "t_s": 0.07,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -139,13 +139,13 @@
       "evidence_id": "EV-004",
       "reason": "playbook: [api_dependency_issue] request and row volume",
       "chars": 725,
-      "ms": 3,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 12,
-      "t_s": 0.1,
+      "t_s": 0.02,
       "kind": "tool_call",
       "message": "search_all -> EV-007",
       "tool": "search_all",
@@ -155,13 +155,13 @@
       "evidence_id": "EV-007",
       "reason": "playbook: [api_dependency_issue] client config",
       "chars": 720,
-      "ms": 33,
+      "ms": 7,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 13,
-      "t_s": 0.36,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "git_log -> EV-008",
       "tool": "git_log",
@@ -171,13 +171,13 @@
       "evidence_id": "EV-008",
       "reason": "playbook: [api_dependency_issue] client config/code changes",
       "chars": 479,
-      "ms": 259,
+      "ms": 56,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 14,
-      "t_s": 0.36,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "get_run_history -> EV-009",
       "tool": "get_run_history",
@@ -187,13 +187,13 @@
       "evidence_id": "EV-009",
       "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
       "chars": 619,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 15,
-      "t_s": 0.36,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "get_lineage -> EV-010",
       "tool": "get_lineage",
@@ -205,13 +205,13 @@
       "evidence_id": "EV-010",
       "reason": "playbook: [data_pipeline_failure] find upstream producers",
       "chars": 152,
-      "ms": 3,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 16,
-      "t_s": 0.38,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "search_logs -> EV-011",
       "tool": "search_logs",
@@ -221,7 +221,7 @@
       "evidence_id": "EV-011",
       "reason": "playbook: [data_pipeline_failure] job errors",
       "chars": 1546,
-      "ms": 12,
+      "ms": 2,
       "masked": [
         "JWT",
         "API_KEY",
@@ -231,7 +231,7 @@
     },
     {
       "n": 17,
-      "t_s": 0.38,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -239,13 +239,13 @@
       "evidence_id": "EV-001",
       "reason": "playbook: [generic] know what evidence exists",
       "chars": 404,
-      "ms": 4,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 18,
-      "t_s": 0.4,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "search_logs -> EV-012",
       "tool": "search_logs",
@@ -255,7 +255,7 @@
       "evidence_id": "EV-012",
       "reason": "playbook: [generic] any errors",
       "chars": 1546,
-      "ms": 16,
+      "ms": 2,
       "masked": [
         "JWT",
         "API_KEY",
@@ -265,7 +265,7 @@
     },
     {
       "n": 19,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "get_run_history -> EV-013",
       "tool": "get_run_history",
@@ -275,13 +275,13 @@
       "evidence_id": "EV-013",
       "reason": "playbook: [generic] timeline",
       "chars": 619,
-      "ms": 7,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 20,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "search_past_incidents -> EV-014",
       "tool": "search_past_incidents",
@@ -291,30 +291,30 @@
       "evidence_id": "EV-014",
       "reason": "playbook: [generic] similar history",
       "chars": 28,
-      "ms": 3,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 21,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "stage",
       "message": "INVESTIGATE round 1"
     },
     {
       "n": 22,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
-      "message": "H1: The carrier tracking API rate-limited the tracking ingest job due to increased worker concurrency introduced in a recent change.",
+      "message": "H1: The carrier tracking API rate-limited the ingest job due to an increased worker count configuration causing requests to exceed the 600 req/min limit.",
       "hypothesis": "H1",
       "round": 1,
       "status": "confirmed"
     },
     {
       "n": 23,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_confirmed",
-      "message": "H1 confirmed: Recent configuration commit increased workers to 16, spiking request volume beyond the 600 requests/min API limit and causing 429 errors and skipped pages.",
+      "message": "H1 confirmed: Recent configuration change increased workers to 16, spiking requests per minute to 1580 and triggering 183 rate limit responses (HTTP 429).",
       "hypothesis": "H1",
       "round": 1,
       "evidence": [
@@ -325,58 +325,59 @@
     },
     {
       "n": 24,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
-      "message": "H2: An API contract or schema change caused parsing errors and data drop.",
+      "message": "H2: An upstream outage of the carrier tracking API caused complete failure of the ingestion process.",
       "hypothesis": "H2",
       "round": 1,
       "status": "rejected"
     },
     {
       "n": 25,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_rejected",
-      "message": "H2 rejected: Logs confirm failures are due to rate limiting (HTTP 429), not schema or parsing failures.",
+      "message": "H2 rejected: The API did not have a total outage; it successfully returned 180 pages, failing only specific pages due to rate limiting.",
       "hypothesis": "H2",
       "round": 1,
       "evidence": [
-        "EV-006"
+        "EV-006",
+        "EV-003"
       ]
     },
     {
       "n": 26,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
-      "message": "H3: Upstream job failure caused downstream data starvation.",
+      "message": "H3: A recent code change altered the API contract and caused parsing errors during ingest.",
       "hypothesis": "H3",
       "round": 1,
       "status": "rejected"
     },
     {
       "n": 27,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_rejected",
-      "message": "H3 rejected: The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting.",
+      "message": "H3 rejected: Logs confirm the failure mode is rate limiting (HTTP 429), not schema parsing errors or contract changes.",
       "hypothesis": "H3",
       "round": 1,
       "evidence": [
-        "EV-003"
+        "EV-006"
       ]
     },
     {
       "n": 28,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
-      "message": "H4: Scheduler or trigger issues prevented the job from running on time.",
+      "message": "H4: The scheduler failed to trigger the job on time, causing delayed data processing.",
       "hypothesis": "H4",
       "round": 1,
       "status": "rejected"
     },
     {
       "n": 29,
-      "t_s": 0.41,
+      "t_s": 0.08,
       "kind": "hypothesis_rejected",
-      "message": "H4 rejected: Job triggered successfully at the scheduled time.",
+      "message": "H4 rejected: Run history shows the job started precisely on schedule at 06:00:00Z.",
       "hypothesis": "H4",
       "round": 1,
       "evidence": [
@@ -385,31 +386,51 @@
     },
     {
       "n": 30,
-      "t_s": 0.41,
-      "kind": "investigate_done",
-      "message": "evidence judged sufficient: The root cause is fully confirmed by run history, metrics, logs, and git history showing that a recent change increasing worker count caused HTTP 429 rate limiting and row drops."
+      "t_s": 0.08,
+      "kind": "hypothesis_opened",
+      "message": "H5: Resource exhaustion on the worker node caused the tracking ingest job to stall or be killed.",
+      "hypothesis": "H5",
+      "round": 1,
+      "status": "rejected"
     },
     {
       "n": 31,
-      "t_s": 0.41,
+      "t_s": 0.08,
+      "kind": "hypothesis_rejected",
+      "message": "H5 rejected: The job finished successfully with status SUCCESS, completing its run without resource-related kills.",
+      "hypothesis": "H5",
+      "round": 1,
+      "evidence": [
+        "EV-006"
+      ]
+    },
+    {
+      "n": 32,
+      "t_s": 0.08,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: Root cause is fully confirmed by run history, metrics, logs, and git history showing the worker count change caused HTTP 429 rate limiting."
+    },
+    {
+      "n": 33,
+      "t_s": 0.08,
       "kind": "stage",
       "message": "DIAGNOSE: root cause analysis"
     },
     {
-      "n": 32,
-      "t_s": 0.43,
+      "n": 34,
+      "t_s": 0.08,
       "kind": "stage",
       "message": "VALIDATE: checking every citation in code"
     },
     {
-      "n": 33,
-      "t_s": 0.44,
+      "n": 35,
+      "t_s": 0.09,
       "kind": "validator",
-      "message": "28/28 citations verified, 0 claims removed, confidence=high"
+      "message": "32/32 citations verified, 0 claims removed, confidence=high"
     },
     {
-      "n": 34,
-      "t_s": 0.44,
+      "n": 36,
+      "t_s": 0.09,
       "kind": "tool_call",
       "message": "get_lineage -> EV-015",
       "tool": "get_lineage",
@@ -421,13 +442,13 @@
       "evidence_id": "EV-015",
       "reason": "blast radius of root_cause_component",
       "chars": 195,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
-      "n": 35,
-      "t_s": 0.44,
+      "n": 37,
+      "t_s": 0.09,
       "kind": "tool_call",
       "message": "get_lineage -> EV-016",
       "tool": "get_lineage",
@@ -439,9 +460,67 @@
       "evidence_id": "EV-016",
       "reason": "blast radius of first_affected_component",
       "chars": 270,
-      "ms": 3,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
+    },
+    {
+      "n": 38,
+      "t_s": 0.09,
+      "kind": "stage",
+      "message": "RECOMMEND: proposing a minimal, non-applied remediation"
+    },
+    {
+      "n": 39,
+      "t_s": 0.24,
+      "kind": "tool_call",
+      "message": "git_show -> EV-017",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "config/tracking_ingest.yaml"
+      },
+      "evidence_id": "EV-017",
+      "reason": "read current content of remediation target",
+      "chars": 111,
+      "ms": 46,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 40,
+      "t_s": 0.33,
+      "kind": "tool_call",
+      "message": "git_show -> EV-018",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "src/client.py"
+      },
+      "evidence_id": "EV-018",
+      "reason": "read current content of remediation target",
+      "chars": 54,
+      "ms": 47,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 41,
+      "t_s": 0.33,
+      "kind": "targets",
+      "message": "remediation target files: ['config/tracking_ingest.yaml', 'src/client.py']"
+    },
+    {
+      "n": 42,
+      "t_s": 0.34,
+      "kind": "remediation_validator",
+      "message": "action=config_change edits verified 1/1, dropped 0, complete=True, applied=False"
+    },
+    {
+      "n": 43,
+      "t_s": 0.34,
+      "kind": "stage",
+      "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }
   ],
   "loops": []

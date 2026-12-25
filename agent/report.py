@@ -56,6 +56,16 @@ a.ev-link{font:600 12px Consolas,monospace;background:var(--soft);padding:1px 6p
 ul{margin:4px 0;padding-left:20px}
 .steps{list-style:none;padding:0;margin:0}.steps li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .steps .k{display:inline-block;min-width:118px;font-size:12px;font-weight:600}
+.tile,.card li,.card p{overflow-wrap:anywhere}
+.diff{background:var(--bg);border-radius:8px;padding:10px 0;font:12.5px/1.5 Consolas,ui-monospace,monospace;overflow:auto;max-height:420px}
+.diff div{padding:0 12px;white-space:pre}.diff .add{background:var(--greenbg);color:var(--green)}.diff .del{background:var(--redbg);color:var(--red)}.diff .hunk{color:var(--acc)}
+.notapplied{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:800;letter-spacing:.06em;font-size:12px;padding:2px 10px;border-radius:6px;transform:rotate(-2deg)}
+table.t{width:100%;border-collapse:collapse;font-size:14px}table.t td,table.t th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.fix{border:2px solid var(--acc)}
+.form{display:grid;gap:10px;margin-top:12px}.form input,.form textarea{font:inherit;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{font:600 14px inherit;padding:10px 18px;border-radius:10px;border:0;cursor:pointer}
+.btn.ap{background:var(--green);color:#fff}.btn.rj{background:var(--red);color:#fff}.btn.sb{background:var(--amber);color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
+.hist{font-size:13px}.hist li{margin:4px 0}
 @media (max-width:600px){.tl{grid-template-columns:1fr}.lead{font-size:16px}}
 """
 
@@ -105,7 +115,94 @@ def conf_color(level):
 
 
 # ---------------------------------------------------------------- report
-def build_report(p: dict, u: dict, trace: list | None = None) -> str:
+ACTION = {"code_change": ("Code change", "blue"), "config_change": ("Configuration change", "blue"),
+          "infrastructure_change": ("Infrastructure change", "blue"), "permission_change": ("Permission change", "blue"),
+          "data_correction": ("Data correction", "amber"), "rerun_or_backfill": ("Re-run / backfill", "amber"),
+          "wait": ("Wait for recovery", "amber"), "escalate": ("Escalate to owner", "red"), "no_change": ("No change needed", "green")}
+GATE = {"AWAITING_HUMAN_REVIEW": ("Waiting for a human decision", "amber"), "APPROVED": ("Approved by a human", "green"),
+        "REJECTED": ("Rejected by a human", "red"), "SENT_BACK": ("Sent back for more investigation", "amber")}
+
+
+def diff_html(d):
+    out = []
+    for ln in (d or "").splitlines():
+        c = "add" if ln.startswith("+") and not ln.startswith("+++") else "del" if ln.startswith("-") and not ln.startswith("---") else "hunk" if ln.startswith("@@") else ""
+        out.append(f'<div class="{c}">{e(ln) or "&nbsp;"}</div>')
+    return '<div class="diff">' + "".join(out) + "</div>"
+
+
+def ul(items, empty="—"):
+    items = [i for i in (items or []) if i]
+    return "<ul>" + "".join(f"<li>{e(i)}</li>" for i in items) + "</ul>" if items else f'<p class="muted small">{e(empty)}</p>'
+
+
+def recommendation_html(rec: dict) -> str:
+    if not rec:
+        return ""
+    at, col = ACTION.get(rec.get("action_type"), (str(rec.get("action_type")), "grey"))
+    vr = rec.get("validation_report") or {}
+    changes = ""
+    for ch in rec.get("changes") or []:
+        changes += (f'<h3 style="margin-top:14px">{e(ch.get("target_path"))} <span class="tech">({e(ch.get("target_source"))} · current content {refs([{"id": ch.get("evidence_id")}]) if ch.get("evidence_id") else ""})</span></h3>'
+                    f'<p class="small">{e(ch.get("description"))}</p>{diff_html(ch.get("diff"))}')
+    risks = "".join(f'<tr><td>{e(r.get("risk"))}</td><td><span class="badge {"red" if r.get("likelihood") == "high" else "amber" if r.get("likelihood") == "medium" else "grey"}">{e(r.get("likelihood"))}</span></td><td>{e(r.get("mitigation"))}</td></tr>'
+                    for r in rec.get("risks") or [] if isinstance(r, dict))
+    alts = "".join(f'<tr><td><b>{e(a.get("option"))}</b></td><td>{e(a.get("pros"))}</td><td>{e(a.get("cons"))}</td></tr>' for a in rec.get("alternatives") or [] if isinstance(a, dict))
+    vp, rb, esc = rec.get("validation_plan") or {}, rec.get("rollback_plan") or {}, rec.get("escalation") or {}
+    notes = (vr.get("notes") or []) + [f'dropped edit on {d.get("path")}: {d.get("reason")}' for d in vr.get("dropped_edits") or []]
+    return f"""<div class="card fix"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
+<h2 style="margin:0">Recommended fix</h2><span class="notapplied">PROPOSED · NOT APPLIED</span></div>
+<div class="badges"><span class="badge {col}">{e(at)}</span><span class="badge grey">confidence {int(float(rec.get('confidence') or 0) * 100)}%</span>
+{f'<span class="badge grey">effort: {e(rec.get("estimated_effort"))}</span>' if rec.get('estimated_effort') else ''}</div>
+<p class="lead" style="font-size:17px">{e(rec.get('summary'))}</p>
+<p>{e(rec.get('rationale'))} {refs(rec.get('evidence'))}</p>
+{changes or ('<p class="small muted">No file change is proposed for this action.</p>')}
+{('<h3 style="margin-top:14px">Steps for a human after approval</h3>' + ul(rec.get('manual_steps'))) if rec.get('manual_steps') else ''}
+<div class="grid" style="margin-top:14px">
+ <div class="tile"><div class="label">Validate before the change</div>{ul(vp.get('before_change'))}</div>
+ <div class="tile"><div class="label">Validate after the change</div>{ul(vp.get('after_change'))}<div class="label" style="margin-top:8px">Success criteria</div>{ul(vp.get('success_criteria'))}</div>
+ <div class="tile"><div class="label">Rollback plan</div>{ul(rb.get('steps'))}<div class="small"><b>Roll back if:</b> {e(rb.get('rollback_if'))}</div><div class="small muted">{e(rb.get('data_considerations'))}</div></div>
+ <div class="tile"><div class="label">Impacted components</div>{ul(rec.get('impacted_components'))}</div>
+</div>
+<details open><summary>Risks ({len(rec.get('risks') or [])})</summary><div class="body"><table class="t"><tr><th>Risk</th><th>Likelihood</th><th>Mitigation</th></tr>{risks}</table></div></details>
+<details><summary>Alternatives considered ({len(rec.get('alternatives') or [])})</summary><div class="body"><table class="t"><tr><th>Option</th><th>Pros</th><th>Cons</th></tr>{alts}</table></div></details>
+<details><summary>Escalation &amp; questions for the approver</summary><div class="body">
+<p><b>Escalation needed:</b> {"yes" if esc.get("needed") else "no"} {("— " + e(esc.get("team")) + ": " + e(esc.get("reason"))) if esc.get("needed") else ""}</p>{ul(rec.get('open_questions'), 'No open questions.')}</div></details>
+<details><summary>How the recommendation was checked (code)</summary><div class="body">
+<p class="small">{e(vr.get('edits_valid', 0))} of {e(vr.get('edits_checked', 0))} proposed edits matched the real current file exactly · sections complete: {"yes" if vr.get("complete") else "no"} · applied: <b>no</b></p>{ul(notes, 'No problems found.')}</div></details>
+</div>"""
+
+
+def gate_html(p: dict, state: dict | None) -> str:
+    state = state or {"status": "AWAITING_HUMAN_REVIEW", "decisions": [], "revision": p.get("revision", 1)}
+    title, col = GATE.get(state["status"], (state["status"], "grey"))
+    hist = "".join(f'<li><span class="badge {GATE.get(d["status"], ("", "grey"))[1]}">{e(d["status"].replace("_", " ").title())}</span> '
+                   f'rev {e(d["revision"])} by <b>{e(d["reviewer"])}</b> · {e(d["time"][:16].replace("T", " "))}<br><span class="muted">{e(d.get("comment"))}</span></li>'
+                   for d in state.get("decisions", []))
+    inc = e(p["incident_id"])
+    open_ = state["status"] == "AWAITING_HUMAN_REVIEW"
+    form = f"""<div id="gate-live" style="display:none"><div class="form">
+<input id="g-rev" placeholder="Your name (required)" maxlength="80">
+<textarea id="g-com" rows="2" placeholder="Comment (required to reject or send back — e.g. what to check next)"></textarea>
+<div class="btns"><button class="btn ap" onclick="decide('approve')">✓ Approve</button><button class="btn rj" onclick="decide('reject')">✗ Reject</button>
+<button class="btn sb" onclick="decide('send_back')">↺ Send back for more investigation</button></div><div id="g-msg" class="small"></div></div></div>
+<div id="gate-cli" class="small muted">Record a decision with the review app (<span class="tech">python serve.py</span>) or:<br>
+<span class="tech">python approve.py {inc} --decision approve|reject|send_back --reviewer "Name" --comment "..."</span></div>
+<script>
+fetch('/api/ping').then(function(r){{if(r.ok){{document.getElementById('gate-live').style.display='block';document.getElementById('gate-cli').style.display='none';}}}}).catch(function(){{}});
+function decide(d){{var r=document.getElementById('g-rev').value.trim(),c=document.getElementById('g-com').value.trim(),m=document.getElementById('g-msg');
+if(!r){{m.textContent='Please enter your name.';return;}} if(d!=='approve'&&!c){{m.textContent='Please add a comment to reject or send back.';return;}}
+m.textContent='Recording…';fetch('/api/decision',{{method:'POST',headers:{{'Content-Type':'application/json'}},body:JSON.stringify({{incident:'{inc}',decision:d,reviewer:r,comment:c}})}})
+.then(function(x){{return x.json()}}).then(function(j){{if(j.error){{m.textContent=j.error;return;}} window.top.location.href=j.next||('/report/{inc}');}});}}
+</script>""" if open_ else ""
+    return f"""<div class="card gate"><h2>Human approval gate · <span class="{col}" style="background:none">{e(title)}</span></h2>
+<p style="margin:0">The agent has stopped here and <b>changed nothing</b>{" — approval lets an engineer apply the proposed change through the normal change process; the agent itself never applies it" if state["status"] == "APPROVED" else ""}.
+A human can <b>approve</b>, <b>reject</b> or <b>send it back for more investigation</b>.</p>
+<div class="tech" style="margin-top:6px">status: {e(state["status"])} · revision {e(state.get("revision"))} · decision bound to package sha256 {e(str(state.get("package_sha256", ""))[:16])}…</div>
+{form}{('<h3 style="margin-top:12px">Decision history</h3><ul class="hist">' + hist + '</ul>') if hist else ''}</div>"""
+
+
+def build_report(p: dict, u: dict, trace: list | None = None, state: dict | None = None) -> str:
     s, det, dg, inv, g = p["summary"], p["detection"], p["diagnosis"], p["investigation"], p["guardrails"]
     conf = s.get("confidence") or {}
     lvl, score = conf.get("level", "low"), float(conf.get("score") or 0)
@@ -146,7 +243,9 @@ def build_report(p: dict, u: dict, trace: list | None = None) -> str:
     missing = "".join(f"<li>{e(m)}</li>" for m in dg.get("missing_evidence") or []) or "<li>Nothing important missing.</li>"
     injl = "".join(f'<li><span class="tech">{e(i["source"])}</span><br>{e(i["text"])}</li>' for i in inj)
     sj = det.get("severity_justification") or {}
-    loops = "".join(f'<li>{e("Investigation → more investigation" if l["from"] == "investigate" else "Diagnosis → back to investigation")}: '
+    loop_name = {"investigate": "Investigation → more investigation", "diagnose": "Diagnosis → back to investigation",
+                 "human_review": "Human reviewer sent it back → new investigation"}
+    loops = "".join(f'<li>{e(loop_name.get(l["from"], l["from"]))}: '
                     f'{e(l.get("reason"))}</li>' for l in inv.get("loops") or []) or "<li>No extra loops were needed.</li>"
 
     blast = ""
@@ -157,7 +256,8 @@ def build_report(p: dict, u: dict, trace: list | None = None) -> str:
     kind = {"stage": ("Stage", "blue"), "tool_call": ("Read evidence", "grey"), "hypothesis_opened": ("New hypothesis", "amber"),
             "hypothesis_confirmed": ("Confirmed", "red"), "hypothesis_rejected": ("Ruled out", "grey"), "LOOP": ("Loop back", "amber"),
             "BLOCKED": ("Blocked", "red"), "validator": ("Validator", "green"), "detect_result": ("Detection", "blue"),
-            "playbooks": ("Playbooks", "blue"), "investigate_done": ("Enough evidence", "green"), "note": ("Note", "grey")}
+            "playbooks": ("Playbooks", "blue"), "investigate_done": ("Enough evidence", "green"), "note": ("Note", "grey"),
+            "targets": ("Fix targets", "blue"), "remediation_validator": ("Fix checked", "green"), "budget": ("Budget", "amber")}
     steps = ""
     for st in trace or []:
         k, col = kind.get(st["kind"], (st["kind"], "grey"))
@@ -188,6 +288,9 @@ def build_report(p: dict, u: dict, trace: list | None = None) -> str:
  <div class="tile"><div class="label">Why — root cause</div>{e(rc.get('statement'))}<div style="margin-top:6px">{refs(rc.get('evidence'))}</div></div>
  <div class="tile"><div class="label">What was noticed — symptom</div>{e((dg.get('symptom') or {}).get('statement'))}<div style="margin-top:6px">{refs((dg.get('symptom') or {}).get('evidence'))}</div></div>
 </div>
+<div class="tile" style="margin-top:14px;border-color:var(--acc)"><div class="label">What to change <span class="notapplied" style="font-size:10px;margin-left:6px">NOT APPLIED</span></div>
+<span class="badge {ACTION.get(s.get('recommended_action'), ('', 'grey'))[1]}">{e(ACTION.get(s.get('recommended_action'), (s.get('recommended_action'), ''))[0])}</span> {e(s.get('what_to_change'))}
+<a href="#fix" class="small">&nbsp;see the proposed change →</a></div>
 
 <div class="card"><h2>How sure is the agent?</h2>
 <div class="meter"><i style="width:{int(score * 100)}%;background:{conf_color(lvl)}"></i></div>
@@ -198,9 +301,9 @@ def build_report(p: dict, u: dict, trace: list | None = None) -> str:
 <div class="card"><h2>Trust &amp; safety checks</h2><div class="checks">{checks_html}</div>
 {f'<h3 style="margin-top:14px">Suspicious text found in the data (ignored)</h3><ul class="small">{injl}</ul>' if inj else ''}</div>
 
-<div class="card gate"><h2>Waiting for a human decision</h2>
-<p style="margin:0">The agent has stopped here and <b>changed nothing</b>. An engineer can <b>approve</b>, <b>reject</b> or <b>send it back for more investigation</b>.
-Fix recommendation is part of Level 2.</p><div class="tech" style="margin-top:6px">status: {e(p['status'])}</div></div>
+<div id="fix"></div>{recommendation_html(p.get('recommendation') or {})}
+
+{gate_html(p, state)}
 
 <div class="card"><h2>Full investigation</h2>
 <details open><summary>How it went wrong — from cause to symptom</summary><div class="body"><ol class="chain">{chain or '<li>No verified chain.</li>'}</ol></div></details>
@@ -246,13 +349,23 @@ def build_dashboard(items: list) -> str:
             chips.append(f'<span class="badge amber">{len(g["untrusted_instruction_flags"])} manipulation attempt{"s" if len(g["untrusted_instruction_flags"]) > 1 else ""} ignored</span>')
         if g["secrets_masked"]:
             chips.append(f'<span class="badge green">{sum(g["secrets_masked"].values())} secrets hidden</span>')
+        rec = p.get("recommendation") or {}
+        at, acol = ACTION.get(rec.get("action_type"), (str(rec.get("action_type")), "grey"))
+        gs = (p.get("_gate") or {}).get("status", "AWAITING_HUMAN_REVIEW")
+        gtxt, gcol = GATE.get(gs, (gs, "grey"))
+        vr = rec.get("validation_report") or {}
+        fix = (f'<div class="tile" style="margin:8px 0;border-color:var(--acc)"><div class="label">Recommended fix <span class="notapplied" style="font-size:10px;margin-left:6px">NOT APPLIED</span></div>'
+               f'<span class="badge {acol}">{e(at)}</span> {e(rec.get("summary"))}'
+               f'<div class="small muted" style="margin-top:4px">{e(vr.get("edits_valid", 0))}/{e(vr.get("edits_checked", 0))} proposed edits verified against the real file · '
+               f'{len(rec.get("risks") or [])} risks · rollback plan {"✓" if (rec.get("rollback_plan") or {}).get("steps") else "—"}</div></div>') if rec else ""
+        chips.insert(0, f'<span class="badge {gcol}">Gate: {e(gtxt)}</span>')
         cards += f"""<div class="card" style="cursor:pointer" onclick="openR({i})">
 <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><div class="eyebrow">{e(p['incident_id'])}</div>
 <h2 style="margin:2px 0">{e(a.get('name'))} <span class="muted" style="font-weight:400">on {e(a.get('component'))}</span></h2></div>
 <a href="#" onclick="openR({i});return false" style="font-weight:600">Open full report →</a></div>
 <div class="badges"><span class="badge {vcol}">{e(vtxt)}</span><span class="badge {'red' if sev in ('SEV1', 'SEV2') else 'amber'}">{e(SEVERITY.get(sev, sev))} severity</span>
 <span class="badge blue">{e(s.get('failure_class_name') or s.get('failure_class'))}</span></div>
-<p style="margin:6px 0 10px">{e(s.get('one_line'))}</p>
+<p style="margin:6px 0 10px">{e(s.get('one_line'))}</p>{fix}
 <div style="display:flex;align-items:center;gap:10px"><span class="small" style="min-width:150px"><b style="color:{conf_color(lvl)}">{e(lvl.title())} confidence</b> · {int(score * 100)}%</span>
 <div class="meter" style="flex:1"><i style="width:{int(score * 100)}%;background:{conf_color(lvl)}"></i></div></div>
 <div class="badges">{''.join(chips)}</div></div>"""
@@ -265,17 +378,19 @@ def build_dashboard(items: list) -> str:
 #bar button{{font:600 14px inherit;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}}
 .stats{{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}}.stat b{{display:block;font-size:26px}}</style></head><body>
 <div class="wrap">
-<div class="eyebrow">Self-Healing Platform · Incident Intelligence Agent · Level 1</div>
+<div class="eyebrow">Team TRIVENGERS · Self-Healing Platform · Level 2</div>
 <h1>{n} incidents investigated</h1>
-<p class="muted" style="margin-top:0">For each abnormal signal the agent worked out what broke, where and why, using only read-only access, then stopped for a human decision.</p>
+<p class="muted" style="margin-top:0">For each abnormal signal the agent worked out what broke, where and why, proposed the smallest safe fix with risks, validation and rollback, using only read-only access, then <b>stopped at the human approval gate</b>. Nothing was applied.
+To approve / reject / send back, run <span class="tech">python serve.py</span>.</p>
 <div class="stats">
 <div class="tile stat"><span class="label small muted">Real incidents</span><b class="red" style="background:none">{cnt('incident')}</b></div>
 <div class="tile stat"><span class="label small muted">False alarms</span><b class="green" style="background:none">{cnt('false_alarm')}</b></div>
 <div class="tile stat"><span class="label small muted">Not enough evidence</span><b class="amber" style="background:none">{cnt('inconclusive')}</b></div>
+<div class="tile stat"><span class="label small muted">Fixes proposed (not applied)</span><b class="blue" style="background:none">{sum(1 for p, _, _ in items if (p.get('recommendation') or {}).get('changes'))}</b></div>
 <div class="tile stat"><span class="label small muted">Read-only tool calls</span><b>{tools}</b></div>
 <div class="tile stat"><span class="label small muted">AI tokens used</span><b>{tok:,}</b></div></div>
 {cards}
-<p class="small muted">Each incident folder also has machine-readable <span class="tech">package.json</span>, <span class="tech">trace.json</span> and <span class="tech">usage.json</span>.</p>
+<p class="small muted">Each incident folder also has the approval package as <span class="tech">package.json</span> and <span class="tech">package.md</span>, the change as <span class="tech">proposed.patch</span>, the gate record <span class="tech">approval.json</span>, <span class="tech">trace.json</span> and <span class="tech">usage.json</span>.</p>
 </div>
 <div id="viewer"><div id="bar"><button onclick="closeR()">← All incidents</button><span id="vt" class="small muted"></span></div><iframe id="vf" title="Incident report"></iframe></div>
 {frames}

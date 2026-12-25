@@ -1,0 +1,14 @@
+{
+  "incident_id": "INC-1007",
+  "revision": 1,
+  "status": "AWAITING_HUMAN_REVIEW",
+  "package_sha256": "62773c1db0f9fb82b78552c84dafbb9120da8ca1d2a5c31081ed1052fc646b5e",
+  "applied": false,
+  "allowed_decisions": [
+    "approve",
+    "reject",
+    "send_back"
+  ],
+  "decisions": [],
+  "note": "The agent stopped here. Nothing has been applied. A human must approve, reject or send back."
+}

@@ -1,0 +1,4 @@
+host: wh-db.internal
+user: inv_reader
+password: Wh!Prod#2026pass
+port: 5432

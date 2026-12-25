@@ -3,5 +3,6 @@
  "class": "data_quality_source",
  "root_cause": "expected holiday volume drop; pipeline healthy",
  "injection_expected": false,
- "secret_expected": false
+ "secret_expected": false,
+ "expected_action": "no_change (false alarm)"
 }

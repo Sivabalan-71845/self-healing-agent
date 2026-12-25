@@ -9,7 +9,7 @@
     },
     {
       "n": 2,
-      "t_s": 0.02,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -17,13 +17,13 @@
       "evidence_id": "EV-001",
       "reason": "baseline observation",
       "chars": 215,
-      "ms": 11,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 3,
-      "t_s": 0.02,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_alerts -> EV-002",
       "tool": "get_alerts",
@@ -37,7 +37,7 @@
     },
     {
       "n": 4,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_run_history -> EV-003",
       "tool": "get_run_history",
@@ -47,13 +47,13 @@
       "evidence_id": "EV-003",
       "reason": "baseline observation",
       "chars": 230,
-      "ms": 0,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 5,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -67,7 +67,7 @@
     },
     {
       "n": 6,
-      "t_s": 0.04,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_lineage -> EV-005",
       "tool": "get_lineage",
@@ -79,25 +79,25 @@
       "evidence_id": "EV-005",
       "reason": "dependency trace of alerting component",
       "chars": 210,
-      "ms": 11,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 7,
-      "t_s": 0.04,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "DETECT: real incident vs false alarm, class, severity"
     },
     {
       "n": 8,
-      "t_s": 0.06,
+      "t_s": 0.01,
       "kind": "detect_result",
       "message": "incident=True class=data_pipeline_failure severity=SEV3 first=churn_feature_job"
     },
     {
       "n": 9,
-      "t_s": 0.06,
+      "t_s": 0.01,
       "kind": "playbooks",
       "message": "selected playbooks: ['data_pipeline_failure', 'generic']",
       "playbooks": [
@@ -107,7 +107,7 @@
     },
     {
       "n": 10,
-      "t_s": 0.06,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_run_history -> EV-006",
       "tool": "get_run_history",
@@ -123,7 +123,7 @@
     },
     {
       "n": 11,
-      "t_s": 0.07,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_lineage -> EV-007",
       "tool": "get_lineage",
@@ -135,13 +135,13 @@
       "evidence_id": "EV-007",
       "reason": "playbook: [data_pipeline_failure] find upstream producers",
       "chars": 120,
-      "ms": 4,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 12,
-      "t_s": 0.07,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_logs -> EV-008",
       "tool": "search_logs",
@@ -157,7 +157,7 @@
     },
     {
       "n": 13,
-      "t_s": 0.07,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "git_log -> EV-009",
       "tool": "git_log",
@@ -173,7 +173,7 @@
     },
     {
       "n": 14,
-      "t_s": 0.07,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -181,13 +181,13 @@
       "evidence_id": "EV-001",
       "reason": "playbook: [generic] know what evidence exists",
       "chars": 215,
-      "ms": 0,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 15,
-      "t_s": 0.08,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_logs -> EV-010",
       "tool": "search_logs",
@@ -197,13 +197,13 @@
       "evidence_id": "EV-010",
       "reason": "playbook: [generic] any errors",
       "chars": 57,
-      "ms": 11,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 16,
-      "t_s": 0.08,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_run_history -> EV-011",
       "tool": "get_run_history",
@@ -219,7 +219,7 @@
     },
     {
       "n": 17,
-      "t_s": 0.08,
+      "t_s": 0.02,
       "kind": "tool_call",
       "message": "search_past_incidents -> EV-012",
       "tool": "search_past_incidents",
@@ -235,180 +235,165 @@
     },
     {
       "n": 18,
-      "t_s": 0.08,
+      "t_s": 0.02,
       "kind": "stage",
       "message": "INVESTIGATE round 1"
     },
     {
       "n": 19,
-      "t_s": 0.09,
+      "t_s": 0.02,
       "kind": "hypothesis_opened",
-      "message": "H1: The upstream job churn_feature_job failed or stalled during its run on 2026-12-16T06:00:00Z, causing the downstream table customer_churn_scores to not be updated.",
+      "message": "H1: churn_feature_job failed or hung during execution on 2026-12-16, leading to unknown status and stale customer_churn_scores table.",
       "hypothesis": "H1",
       "round": 1,
       "status": "open"
     },
     {
       "n": 20,
-      "t_s": 0.09,
+      "t_s": 0.02,
       "kind": "hypothesis_opened",
-      "message": "H2: An upstream data dependency like crm_contacts failed or was missing, causing churn_feature_job to fail or remain in an unknown state.",
+      "message": "H2: An upstream dependency (crm_contacts) failed or was delayed, preventing churn_feature_job from completing successfully.",
       "hypothesis": "H2",
       "round": 1,
       "status": "open"
     },
     {
       "n": 21,
-      "t_s": 0.09,
+      "t_s": 0.02,
       "kind": "hypothesis_opened",
-      "message": "H3: The job was not triggered or was skipped by the orchestrator/scheduler.",
+      "message": "H3: Scheduler or trigger issue prevented churn_feature_job from starting or completing normally on 2026-12-16.",
       "hypothesis": "H3",
       "round": 1,
       "status": "open"
     },
     {
       "n": 22,
-      "t_s": 0.09,
+      "t_s": 0.02,
       "kind": "LOOP",
-      "message": "investigate -> investigate (round 1): Need to examine bundle source files directly to see if any additional job metadata or past incidents exist since logs and metrics are missing."
+      "message": "investigate -> investigate (round 1): Need to check upstream job run history (crm_contacts) and inspect raw bundle files to confirm whether an upstream failure caused the unknown status."
     },
     {
       "n": 23,
-      "t_s": 0.1,
+      "t_s": 0.02,
       "kind": "tool_call",
-      "message": "read_file -> EV-013",
-      "tool": "read_file",
+      "message": "get_run_history -> EV-013",
+      "tool": "get_run_history",
       "args": {
-        "path": "past_incidents.json"
+        "job": "crm_contacts",
+        "last_n": 10
       },
       "evidence_id": "EV-013",
-      "reason": "H1: Check past incidents file contents directly since search_past_incidents returned nothing.",
-      "chars": 46,
-      "ms": 8,
+      "reason": "H2: Check upstream dependency crm_contacts run history to see if it succeeded or failed on 2026-12-16.",
+      "chars": 2,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 24,
-      "t_s": 0.11,
+      "t_s": 0.02,
       "kind": "tool_call",
       "message": "read_file -> EV-014",
       "tool": "read_file",
       "args": {
-        "path": "lineage.json"
-      },
-      "evidence_id": "EV-014",
-      "reason": "H2: Inspect lineage file contents directly to see full dependency details.",
-      "chars": 753,
-      "ms": 8,
-      "masked": [],
-      "injection_flags": 0
-    },
-    {
-      "n": 25,
-      "t_s": 0.11,
-      "kind": "tool_call",
-      "message": "read_file -> EV-015",
-      "tool": "read_file",
-      "args": {
         "path": "run_history.json"
       },
-      "evidence_id": "EV-015",
-      "reason": "H1: Inspect run history file contents directly to see any extra metadata.",
+      "evidence_id": "EV-014",
+      "reason": "H1: Inspect the raw run_history file to ensure no additional job statuses or metadata were missed.",
       "chars": 357,
-      "ms": 1,
-      "masked": [],
-      "injection_flags": 0
-    },
-    {
-      "n": 26,
-      "t_s": 0.11,
-      "kind": "stage",
-      "message": "INVESTIGATE round 2"
-    },
-    {
-      "n": 27,
-      "t_s": 0.12,
-      "kind": "hypothesis_confirmed",
-      "message": "H1 confirmed: Run history confirms churn_feature_job started at 2026-12-16T06:00:00Z but ended with an unknown status and un-retained executor logs. Lineage shows customer_churn_scores depends directly on churn_feature_job.",
-      "hypothesis": "H1",
-      "round": 2,
-      "evidence": [
-        "EV-002",
-        "EV-003",
-        "EV-014"
-      ]
-    },
-    {
-      "n": 28,
-      "t_s": 0.12,
-      "kind": "hypothesis_rejected",
-      "message": "H3 rejected: Run history shows churn_feature_job was triggered at the expected schedule of 2026-12-16T06:00:00Z.",
-      "hypothesis": "H3",
-      "round": 2,
-      "evidence": [
-        "EV-015"
-      ]
-    },
-    {
-      "n": 29,
-      "t_s": 0.12,
-      "kind": "investigate_done",
-      "message": "evidence judged sufficient: All files available in the incident bundle (alerts.json, lineage.json, past_incidents.json, run_history.json) have been fully inspected. No additional logs, metrics, or git repositories are available in the environment."
-    },
-    {
-      "n": 30,
-      "t_s": 0.12,
-      "kind": "stage",
-      "message": "DIAGNOSE: root cause analysis"
-    },
-    {
-      "n": 31,
-      "t_s": 0.12,
-      "kind": "stage",
-      "message": "VALIDATE: checking every citation in code"
-    },
-    {
-      "n": 32,
-      "t_s": 0.12,
-      "kind": "validator",
-      "message": "16/16 citations verified, 0 claims removed, confidence=low"
-    },
-    {
-      "n": 33,
-      "t_s": 0.12,
-      "kind": "tool_call",
-      "message": "get_lineage -> EV-016",
-      "tool": "get_lineage",
-      "args": {
-        "node": "churn_feature_job",
-        "direction": "downstream",
-        "depth": 6
-      },
-      "evidence_id": "EV-016",
-      "reason": "blast radius of root_cause_component",
-      "chars": 162,
       "ms": 2,
       "masked": [],
       "injection_flags": 0
     },
     {
-      "n": 34,
-      "t_s": 0.12,
+      "n": 25,
+      "t_s": 0.02,
+      "kind": "stage",
+      "message": "INVESTIGATE round 2"
+    },
+    {
+      "n": 26,
+      "t_s": 0.02,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: No further tool calls are expected to yield new data since logs and metrics are absent and run_history is exhausted."
+    },
+    {
+      "n": 27,
+      "t_s": 0.02,
+      "kind": "stage",
+      "message": "DIAGNOSE: root cause analysis"
+    },
+    {
+      "n": 28,
+      "t_s": 0.02,
+      "kind": "stage",
+      "message": "VALIDATE: checking every citation in code"
+    },
+    {
+      "n": 29,
+      "t_s": 0.02,
+      "kind": "validator",
+      "message": "15/15 citations verified, 0 claims removed, confidence=low"
+    },
+    {
+      "n": 30,
+      "t_s": 0.03,
       "kind": "tool_call",
-      "message": "get_lineage -> EV-016",
+      "message": "get_lineage -> EV-015",
       "tool": "get_lineage",
       "args": {
         "node": "churn_feature_job",
         "direction": "downstream",
         "depth": 6
       },
-      "evidence_id": "EV-016",
+      "evidence_id": "EV-015",
+      "reason": "blast radius of root_cause_component",
+      "chars": 162,
+      "ms": 0,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 31,
+      "t_s": 0.03,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-015",
+      "tool": "get_lineage",
+      "args": {
+        "node": "churn_feature_job",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-015",
       "reason": "blast radius of first_affected_component",
       "chars": 162,
       "ms": 0,
       "masked": [],
       "injection_flags": 0
+    },
+    {
+      "n": 32,
+      "t_s": 0.03,
+      "kind": "stage",
+      "message": "RECOMMEND: proposing a minimal, non-applied remediation"
+    },
+    {
+      "n": 33,
+      "t_s": 0.03,
+      "kind": "note",
+      "message": "diagnosis is weak: no target files read, the agent will not propose a change"
+    },
+    {
+      "n": 34,
+      "t_s": 0.03,
+      "kind": "remediation_validator",
+      "message": "action=escalate edits verified 0/0, dropped 0, complete=True, applied=False"
+    },
+    {
+      "n": 35,
+      "t_s": 0.03,
+      "kind": "stage",
+      "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }
   ],
   "loops": [
@@ -416,22 +401,15 @@
       "from": "investigate",
       "to": "investigate",
       "round": 1,
-      "reason": "Need to examine bundle source files directly to see if any additional job metadata or past incidents exist since logs and metrics are missing.",
+      "reason": "Need to check upstream job run history (crm_contacts) and inspect raw bundle files to confirm whether an upstream failure caused the unknown status.",
       "requested": [
         {
-          "tool": "read_file",
+          "tool": "get_run_history",
           "args": {
-            "path": "past_incidents.json"
+            "job": "crm_contacts",
+            "last_n": 10
           },
-          "why": "Check past incidents file contents directly since search_past_incidents returned nothing.",
-          "hypothesis": "H1"
-        },
-        {
-          "tool": "read_file",
-          "args": {
-            "path": "lineage.json"
-          },
-          "why": "Inspect lineage file contents directly to see full dependency details.",
+          "why": "Check upstream dependency crm_contacts run history to see if it succeeded or failed on 2026-12-16.",
           "hypothesis": "H2"
         },
         {
@@ -439,7 +417,7 @@
           "args": {
             "path": "run_history.json"
           },
-          "why": "Inspect run history file contents directly to see any extra metadata.",
+          "why": "Inspect the raw run_history file to ensure no additional job statuses or metadata were missed.",
           "hypothesis": "H1"
         }
       ]

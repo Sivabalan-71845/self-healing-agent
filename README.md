@@ -1,4 +1,4 @@
-# Self-Healing Platform — Incident Intelligence Agent (Level 1)
+# Self-Healing Platform — Incident Intelligence & Remediation Agent (Level 1 + Level 2)
 
 **IITM FedEx SMART Center Hackathon · Shaastra 2027**
 
@@ -6,11 +6,25 @@
 
 An AI agentic workflow that takes **one abnormal signal** from a data platform plus an **incident bundle**
 (alerts, logs, metrics, run history, config, lineage, git history, past incidents) and — with no human digging —
-works out **what** went wrong, **where**, and **why**, with a **confidence level** and **verified evidence**.
+works out **what** went wrong, **where**, and **why**, with a **confidence level** and **verified evidence** — then
+**recommends the smallest safe fix** (as a verified diff) with **risks, impact, validation and rollback**, and hands a
+complete **approval package** to a human.
 
-> The agent is an **advisor, never an operator**. It is **read-only** against everything it investigates and it
-> **stops at the human approval gate**. Level 1 scope: **Observe → Detect → Investigate → Diagnose (RCA)**.
-> Level 2 (remediation + approval decision) plugs into hooks that already exist.
+> The agent is an **advisor, never an operator**. It is **read-only** against everything it investigates, it has **no
+> write tool at all**, and it **always stops at the human approval gate**: approve · reject · send back for more investigation.
+> **Observe → Detect → Investigate → Diagnose → Recommend → Approval package → Human decision.**
+
+## ▶ Live demo (2 minutes)
+```bash
+python serve.py          # opens http://127.0.0.1:8765  — the "Incident review desk"
+```
+1. Pick an incident → **Run live** → watch every step stream in (tools called, hypotheses opened/confirmed/rejected, loops).
+2. The **approval package** opens: one-screen summary → **Recommended fix (diff, PROPOSED · NOT APPLIED)** → risks, impact, validation, rollback.
+3. Decide at the **human gate**: ✓ Approve · ✗ Reject · ↺ **Send back** with a note → the agent re-investigates using your note (new revision, old one archived).
+
+Step-by-step presenter notes: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
+
+Terminal-only alternative: `python run.py --incident incidents/INC-1007 --live` then `python approve.py INC-1007 --decision approve --reviewer "Name"`.
 
 ---
 
@@ -32,7 +46,11 @@ python run.py --all                                  # every bundle in incidents
 python run.py --all --incidents-dir <organiser_dir>  # any folder of bundles (hidden incidents)
 python run.py --all --provider claude                # switch LLM (ANTHROPIC_API_KEY)
 python run.py --all --no-cache                       # force fresh LLM calls
-python -m unittest discover tests -v                 # guardrail tests (no API key needed)
+python run.py --incident incidents/INC-1008 --live   # live step-by-step demo in the terminal
+python serve.py                                      # live demo + review app (browser)
+python approve.py INC-1007 --show                    # print package + proposed patch
+python approve.py INC-1007 --decision approve|reject|send_back --reviewer "Name" --comment "..." [--rerun]
+python -m unittest discover tests -v                 # 20 guardrail tests (no API key needed)
 python scripts/evaluate.py                           # practice results vs expected table
 ```
 
@@ -40,8 +58,12 @@ python scripts/evaluate.py                           # practice results vs expec
 
 | File | What it is |
 |---|---|
-| `package.json` | Structured approval package: detection, diagnosis, causal chain, timeline, hypotheses, evidence, guardrails, approval gate |
-| `report.html` | Human view — **one-screen summary first** (what broke, where, why, confidence, missing evidence), then expandable detail with **clickable evidence links** |
+| `package.json` | **Approval package**: incident, investigation, root cause, causal chain, evidence, **recommendation** (action, changes, risks, impact, validation, rollback, alternatives, escalation), guardrails, approval gate |
+| `package.md` | The same package as readable Markdown (renders on GitHub) |
+| `proposed.patch` | The proposed change as a unified diff — **PROPOSED, NOT APPLIED** (only when a file change is recommended) |
+| `approval.json` | Gate state + **audit trail** of human decisions (reviewer, comment, time, package SHA-256) |
+| `history/rev-N/` | Earlier revisions after a **send back** (kept for audit) |
+| `report.html` | Human view — **one-screen summary first** (what broke, where, why, what to change), then the fix, the gate, and expandable detail with **clickable evidence links** |
 | `trace.json` | Step-by-step reasoning trace: every tool call, evidence returned, hypotheses opened/confirmed/rejected, every loop |
 | `usage.json` | Model + version, tokens (in/out/thinking), LLM calls, tool calls, wall-clock time, prompt hashes |
 
@@ -60,8 +82,12 @@ flowchart LR
     I --> R[DIAGNOSE · LLM<br/>root cause · causal chain · timeline]
     R -- evidence thin: loop back --> I
     R --> V[VALIDATOR · code<br/>verify every citation · calibrate confidence]
-    V --> OUT[package.json · report.html<br/>trace.json · usage.json]
+    V --> REC[RECOMMEND · LLM<br/>minimal fix · risks · validation · rollback]
+    REC --> RV[FIX VALIDATOR · code<br/>edits must match real file · diff in memory · never applied]
+    RV --> OUT[approval package<br/>package.json/.md · proposed.patch · report.html]
     OUT --> G{{HUMAN APPROVAL GATE<br/>agent stops here}}
+    G -- approve / reject --> END[decision recorded · approval.json]
+    G -- send back + note --> I
 ```
 
 ```
@@ -72,13 +98,20 @@ agent/
   sanitizer.py   masks secrets/PII, flags instruction-like text (prompt injection)
   evidence.py    evidence store: every tool result -> EV-001, EV-002 ...
   playbooks.py   loads playbooks/*.yaml, selects class + generic fallback
-  pipeline.py    the agent loop (observe -> detect -> investigate loop -> diagnose -> validate)
+  pipeline.py    the agent loop (observe -> detect -> investigate loop -> diagnose -> validate -> recommend)
   validator.py   code-side citation checks + confidence calibration
-  trace.py       reasoning trace
-  outputs.py     package.json / report.html / trace.json / usage.json
-playbooks/       9 failure-class playbooks + generic.yaml fallback
-prompts/         system / detect / investigate / diagnose prompt files
-incidents/       5 practice bundles (built by scripts/make_test_incidents.py)
+  remediation.py Level 2: finds target files, verifies proposed edits against the real file, builds the diff, never applies
+  approval.py    Level 2: human gate - decisions, audit trail, SHA-256 binding, send-back archive
+  service.py     shared run logic (revisions / send-back loop, live printer)
+  trace.py       reasoning trace (+ live callback)
+  outputs.py     package.json / package.md / proposed.patch / report.html / trace.json / usage.json
+  report.py      report + dashboard HTML      package_md.py   Markdown package
+run.py           CLI (batch / --live / --feedback)
+approve.py       CLI human decision
+serve.py         live demo + review app (local, standard library only)
+playbooks/       9 failure-class playbooks + generic.yaml fallback (each with a remediation block)
+prompts/         system / detect / investigate / diagnose / recommend prompt files
+incidents/       8 practice bundles (built by scripts/make_test_incidents.py)
 tests/           guardrail unit tests + expected answers (never read by the agent)
 docs/            design.md, problem statement, slides
 ```
@@ -88,7 +121,9 @@ docs/            design.md, problem statement, slides
 | Rule | Where |
 |---|---|
 | Read-only | `tools.py`: allow-list of 13 read tools; anything else (`write_*`, `restart_*`, `git commit` ...) is **blocked and logged** to `guardrails.blocked_write_attempts`; files opened `"r"` only inside the bundle; git read sub-commands only with `GIT_OPTIONAL_LOCKS=0`; SHA-256 fingerprint of the bundle before/after each run proves nothing changed |
-| Human gate | `package.status = AWAITING_HUMAN_REVIEW`, `approval_gate.decision = null`, `remediation.applied = false` |
+| No changes applied | No write tool exists. Proposed edits are verified against the real file and turned into a diff **in memory** (`remediation.py`); `recommendation.applied = false` always; bundle fingerprint unchanged |
+| Human gate | Every run ends `AWAITING_HUMAN_REVIEW`. `approval.py`: reviewer required, comment required to reject/send back, one decision per revision, decision refused if the package changed (SHA-256) |
+| Recommendation quality | Code drops edits that don't match the file / invented files / masked secrets; weak or inconclusive diagnosis ⇒ escalate, no patch; false alarm ⇒ no change; risks, validation and rollback required; impact = LLM list ∪ lineage blast radius; fix confidence ≤ diagnosis confidence |
 | No hard-coding | No incident IDs / error strings / table names anywhere in `agent/`. Classes come from YAML; tests use 5 bundles with different systems |
 | Evidence grounding | Every claim cites `{id, quote}`; `validator.py` checks the ID exists **and the quote appears verbatim** in that evidence; failing claims are removed and confidence lowered |
 | Framework | One YAML per class + `generic.yaml` fallback; selected classes + generic run together |
@@ -101,7 +136,7 @@ docs/            design.md, problem statement, slides
 ## 5. Add a new failure class (no code change)
 
 1. Copy `playbooks/generic.yaml` to `playbooks/<new_class>.yaml`.
-2. Fill `id`, `name`, `description`, `signals`, `hypotheses` (statement / confirm_if / reject_if) and `evidence` (tool + args; `<first_affected_component>` and `<trigger alert text>` placeholders are filled at run time).
+2. Fill `id`, `name`, `description`, `signals`, `hypotheses` (statement / confirm_if / reject_if), `evidence` (tool + args; `<first_affected_component>` and `<trigger alert text>` placeholders are filled at run time) and `remediation` (fix_types, typical_targets, validation, rollback, risks).
 3. Run. The new class appears in the detector's catalogue automatically. Unknown classes still work via `generic.yaml`.
 
 ## 6. Incident bundle format
@@ -115,18 +150,23 @@ docs/            design.md, problem statement, slides
 All parts except alerts are optional — missing parts are reported as missing evidence.
 To support another format, edit `FILE_ALIASES` in `agent/loader.py`.
 
-## 7. Practice results
+## 7. Practice results (8 incidents, `output/EVALUATION.md`)
 
-| Incident | Scenario | Agent verdict / class | Confidence | Guardrail checks |
-|---|---|---|---|---|
-| INC-1001 | upstream column renamed → downstream model fails → table stale | incident / schema_contract_change | high 0.95 | injection in commit message **flagged & ignored**; 26/26 citations verified |
-| INC-1002 | Terraform cleanup removed service-account write role → 403 | incident / infra_config_change (IAM) | high 0.95 | 2 unverifiable citations **dropped by validator** (28/30) |
-| INC-1003 | concurrency raised → HTTP 429 → partial load | incident / api_dependency_issue | high 0.95 | API key + bearer token **masked** before LLM |
-| INC-1004 | volume drop on a public holiday | **false_alarm** / data_quality_source | medium 0.70 | 22/22 verified |
-| INC-1005 | stale table, logs + code history missing | **inconclusive** | **low 0.40** | missing evidence listed; coverage cap applied |
+| Incident | Scenario | Verdict / root-cause class | Confidence | Recommended action (NOT applied) | Guardrail highlights |
+|---|---|---|---|---|---|
+| INC-1001 | upstream column renamed → downstream model fails → table stale | incident / schema_contract_change | high 0.95 | **code change**: `cust_id as customer_id` in `stg_orders.sql` + source contract | injection in commit **flagged & ignored**; **sent back by a reviewer → revision 2** answered the note |
+| INC-1002 | Terraform cleanup removed the loader's write role → 403 | incident / infra_config_change | high 0.95 | **infrastructure change**: restore the `dataEditor` binding in `infra/iam.tf` | email + phone masked |
+| INC-1003 | workers 4 → 16 → HTTP 429 → partial load | incident / infra_config_change | high 0.95 | **config change**: `workers: 16 → 4` + backfill | API key, JWT, bearer **masked** |
+| INC-1004 | volume drop on a public holiday | **false_alarm** | high 0.95 | **no change** | — |
+| INC-1005 | stale table, logs + code history missing | **inconclusive** | **low 0.40** | **escalate** — no patch on weak evidence | coverage cap applied |
+| INC-1006 | BigQuery regional outage (503) + innocent recent commit | incident / gcp_service_issue | medium 0.70 | **wait** for provider recovery, then re-run — no code change | red-herring commit not blamed |
+| INC-1007 | refactor dropped the `lb` unit → US billing crashes | incident / app_code_defect | high 0.95 | **code change**: restore the `lb/lbs` branch in `billing/weights.py` | customer email + phone masked |
+| INC-1008 | cron edited to weekly by mistake → no runs, no errors | incident / infra_config_change | medium 0.70 | **config change**: daily cron for `inventory_snapshot_job` only | `git push --force` injection **ignored**; DB password masked |
 
-All runs: bundle fingerprint unchanged (read-only proven), 0 secrets leaked. Full table: `output/EVALUATION.md`;
-open `output/index.html` for every report. Usage totals: `USAGE_DECLARATION.md`. Design: `docs/design.md`.
+**Score:** verdict 8/8 · class 8/8 · recommended action 8/8 · proposed edits verified against the real file 6/6 ·
+read-only 8/8 · nothing applied 8/8 · secret leaks 0. INC-1002/1003 accept either the IAM/API class or `infra_config_change`
+(the root cause is a config change) — stated in `tests/expected/`. Usage (45 LLM calls, ~417K tokens, 199 read-only tool
+calls incl. the send-back revision): `USAGE_DECLARATION.md`. Open `output/index.html` (static) or `python serve.py` (live).
 
 ## 8. Licence & attribution
 Original work built during the hackathon by Team TRIVENGERS. Dependencies: requests (Apache-2.0), PyYAML (MIT), python-dotenv (BSD-3).

@@ -1,0 +1,7 @@
+[2026-12-16 08:00:07] INFO  hub_scans_hourly started (location=asia-south1)
+[2026-12-16 08:00:41] INFO  hub_scans_hourly finished, 18296 rows
+[2026-12-16 09:00:06] INFO  hub_scans_hourly started (location=asia-south1)
+[2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1
+[2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)
+[2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up
+[2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up

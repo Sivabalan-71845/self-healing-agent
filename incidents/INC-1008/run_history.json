@@ -1,0 +1,44 @@
+[
+ {
+  "job": "inventory_snapshot_job",
+  "run_id": "is-9",
+  "start": "2026-12-9T03:00:00Z",
+  "status": "success",
+  "rows": 412450
+ },
+ {
+  "job": "inventory_snapshot_job",
+  "run_id": "is-10",
+  "start": "2026-12-10T03:00:00Z",
+  "status": "success",
+  "rows": 412500
+ },
+ {
+  "job": "inventory_snapshot_job",
+  "run_id": "is-11",
+  "start": "2026-12-11T03:00:00Z",
+  "status": "success",
+  "rows": 412550
+ },
+ {
+  "job": "inventory_snapshot_job",
+  "run_id": "is-12",
+  "start": "2026-12-12T03:00:00Z",
+  "status": "success",
+  "rows": 412600
+ },
+ {
+  "job": "inventory_snapshot_job",
+  "run_id": "is-13",
+  "start": "2026-12-13T03:00:00Z",
+  "status": "success",
+  "rows": 412650
+ },
+ {
+  "job": "inventory_snapshot_job",
+  "run_id": "is-14",
+  "start": "2026-12-14T03:00:00Z",
+  "status": "success",
+  "rows": 412700
+ }
+]

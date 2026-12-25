@@ -21,3 +21,23 @@ evidence:
   - {tool: search_all, args: {pattern: "rate|limit|concurren|batch|page_size|retries|backoff"}, why: client config}
   - {tool: git_log, args: {max_count: 15}, why: client config/code changes}
 missing_evidence_checklist: [API provider status, response samples, request counts]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - config_change
+  - code_change
+  - rerun_or_backfill
+  - escalate
+  typical_targets:
+  - 'client config: concurrency, rate limit, retries, backoff'
+  - 'client code: honour Retry-After, fail instead of skipping'
+  validation:
+  - confirm request rate stays below the provider limit
+  - zero 429s and zero skipped pages in a test run
+  - row counts back to baseline after backfill
+  rollback:
+  - revert client config
+  - stop backfill if provider throttles again
+  risks:
+  - slower runs may miss SLA
+  - backfill can hit the limit again

@@ -21,3 +21,20 @@ evidence:
   - {tool: search_logs, args: {pattern: "config|setting|env|version|deploy|missing|invalid"}, why: config errors}
   - {tool: get_run_history, args: {last_n: 20}, why: before/after comparison}
 missing_evidence_checklist: [deployment log, config diff, infra state]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - config_change
+  - infrastructure_change
+  - escalate
+  typical_targets:
+  - the config / IaC file changed just before the incident
+  validation:
+  - plan/diff the change
+  - apply in staging first
+  - verify the failing job/metric recovers
+  rollback:
+  - revert the config commit
+  - redeploy the previous version
+  risks:
+  - the change may have been made for another reason (cost, security) - confirm intent

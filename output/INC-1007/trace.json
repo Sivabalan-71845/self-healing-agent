@@ -1,0 +1,588 @@
+{
+  "incident_id": "INC-1007",
+  "steps": [
+    {
+      "n": 1,
+      "t_s": 0.0,
+      "kind": "stage",
+      "message": "OBSERVE: collecting baseline read-only evidence"
+    },
+    {
+      "n": 2,
+      "t_s": 0.0,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "baseline observation",
+      "chars": 319,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 3,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_alerts -> EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "evidence_id": "EV-002",
+      "reason": "baseline observation",
+      "chars": 495,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 4,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "evidence_id": "EV-003",
+      "reason": "baseline observation",
+      "chars": 425,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 5,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "baseline observation",
+      "chars": 621,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 6,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "parcel_billing_job",
+        "direction": "both",
+        "depth": 4
+      },
+      "evidence_id": "EV-005",
+      "reason": "dependency trace of alerting component",
+      "chars": 242,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 7,
+      "t_s": 0.01,
+      "kind": "stage",
+      "message": "DETECT: real incident vs false alarm, class, severity"
+    },
+    {
+      "n": 8,
+      "t_s": 0.01,
+      "kind": "detect_result",
+      "message": "incident=True class=data_pipeline_failure severity=SEV2 first=parcel_billing_job"
+    },
+    {
+      "n": 9,
+      "t_s": 0.01,
+      "kind": "playbooks",
+      "message": "selected playbooks: ['data_pipeline_failure', 'app_code_defect', 'data_quality_source', 'generic']",
+      "playbooks": [
+        "data_pipeline_failure",
+        "app_code_defect",
+        "data_quality_source",
+        "generic"
+      ]
+    },
+    {
+      "n": 10,
+      "t_s": 0.01,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-006",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "evidence_id": "EV-006",
+      "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
+      "chars": 425,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 11,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-007",
+      "tool": "get_lineage",
+      "args": {
+        "node": "parcel_billing_job",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "evidence_id": "EV-007",
+      "reason": "playbook: [data_pipeline_failure] find upstream producers",
+      "chars": 122,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 12,
+      "t_s": 0.02,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-008",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "evidence_id": "EV-008",
+      "reason": "playbook: [data_pipeline_failure] job errors",
+      "chars": 639,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 13,
+      "t_s": 0.16,
+      "kind": "tool_call",
+      "message": "git_log -> EV-009",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "evidence_id": "EV-009",
+      "reason": "playbook: [data_pipeline_failure] recent changes to DAG/job code",
+      "chars": 501,
+      "ms": 145,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 14,
+      "t_s": 0.17,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-010",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "traceback|exception|error|at |line \\d+"
+      },
+      "evidence_id": "EV-010",
+      "reason": "playbook: [app_code_defect] stack traces",
+      "chars": 1254,
+      "ms": 5,
+      "masked": [
+        "EMAIL",
+        "PHONE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 15,
+      "t_s": 0.33,
+      "kind": "tool_call",
+      "message": "git_ls_files -> EV-011",
+      "tool": "git_ls_files",
+      "args": {
+        "rev": "HEAD"
+      },
+      "evidence_id": "EV-011",
+      "reason": "playbook: [app_code_defect] map stack trace to files",
+      "chars": 56,
+      "ms": 161,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 16,
+      "t_s": 0.33,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-012",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "evidence_id": "EV-012",
+      "reason": "playbook: [app_code_defect] when failures started",
+      "chars": 425,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 17,
+      "t_s": 0.34,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "playbook: [data_quality_source] volume/null/freshness metrics",
+      "chars": 621,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 18,
+      "t_s": 0.34,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "playbook: [data_quality_source] find source data samples",
+      "chars": 319,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 19,
+      "t_s": 0.34,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-013",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "null|duplicate|invalid|check|expect|quality|empty|rows"
+      },
+      "evidence_id": "EV-013",
+      "reason": "playbook: [data_quality_source] DQ failures",
+      "chars": 194,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 20,
+      "t_s": 0.34,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-014",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "evidence_id": "EV-014",
+      "reason": "playbook: [generic] any errors",
+      "chars": 899,
+      "ms": 3,
+      "masked": [
+        "EMAIL",
+        "PHONE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 21,
+      "t_s": 0.34,
+      "kind": "tool_call",
+      "message": "search_past_incidents -> EV-015",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "parcel_billing_job failed with ValueError"
+      },
+      "evidence_id": "EV-015",
+      "reason": "playbook: [generic] similar history",
+      "chars": 26,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 22,
+      "t_s": 0.34,
+      "kind": "stage",
+      "message": "INVESTIGATE round 1"
+    },
+    {
+      "n": 23,
+      "t_s": 0.35,
+      "kind": "hypothesis_opened",
+      "message": "H1: Recent code commit ba24fb6c392b32d848cd56843e25e7c518976a9f dropped support for legacy weight units like 'lb', causing parcel_billing_job to raise an unhandled ValueError when encountering parcels with unit 'lb'.",
+      "hypothesis": "H1",
+      "round": 1,
+      "status": "confirmed"
+    },
+    {
+      "n": 24,
+      "t_s": 0.35,
+      "kind": "hypothesis_confirmed",
+      "message": "H1 confirmed: Commit ba24fb6 explicitly dropped legacy units from billing/weights.py on 2026-12-17. The job failed during batch 7 execution on 2026-12-18 when encountering a parcel with unit 'lb'.",
+      "hypothesis": "H1",
+      "round": 1,
+      "evidence": [
+        "EV-008",
+        "EV-009",
+        "EV-010"
+      ]
+    },
+    {
+      "n": 25,
+      "t_s": 0.35,
+      "kind": "hypothesis_opened",
+      "message": "H2: An upstream job failure or scheduler delay prevented parcel_billing_job from completing.",
+      "hypothesis": "H2",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 26,
+      "t_s": 0.35,
+      "kind": "hypothesis_rejected",
+      "message": "H2 rejected: parcel_billing_job ran on schedule at 2026-12-18T01:00:00Z and processed 22,016 rows across batches 1-6 before failing due to an explicit code exception.",
+      "hypothesis": "H2",
+      "round": 1,
+      "evidence": [
+        "EV-003",
+        "EV-008"
+      ]
+    },
+    {
+      "n": 27,
+      "t_s": 0.35,
+      "kind": "hypothesis_opened",
+      "message": "H3: The job failed due to resource exhaustion (e.g. OOM or disk space exhaustion).",
+      "hypothesis": "H3",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 28,
+      "t_s": 0.35,
+      "kind": "hypothesis_rejected",
+      "message": "H3 rejected: Logs confirm the process failed with a Python ValueError during unit conversion rather than an out-of-memory or system abort error.",
+      "hypothesis": "H3",
+      "round": 1,
+      "evidence": [
+        "EV-008"
+      ]
+    },
+    {
+      "n": 29,
+      "t_s": 0.35,
+      "kind": "LOOP",
+      "message": "investigate -> investigate (round 1): Fetching the commit diff via git_show and reading the full job log to verify code changes and precise job context before final reporting."
+    },
+    {
+      "n": 30,
+      "t_s": 0.66,
+      "kind": "tool_call",
+      "message": "git_show -> EV-016",
+      "tool": "git_show",
+      "args": {
+        "rev": "ba24fb6c392b32d848cd56843e25e7c518976a9f"
+      },
+      "evidence_id": "EV-016",
+      "reason": "H1: Inspect the exact diff of commit ba24fb6 in billing/weights.py to verify how 'lb' unit support was removed.",
+      "chars": 678,
+      "ms": 314,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 31,
+      "t_s": 0.67,
+      "kind": "tool_call",
+      "message": "read_file -> EV-017",
+      "tool": "read_file",
+      "args": {
+        "max_lines": 50,
+        "path": "logs/parcel_billing_job.log",
+        "start_line": 1
+      },
+      "evidence_id": "EV-017",
+      "reason": "H1: Examine the full context of the job run in the log file preceding the failure in batch 7.",
+      "chars": 898,
+      "ms": 5,
+      "masked": [
+        "EMAIL",
+        "PHONE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 32,
+      "t_s": 0.67,
+      "kind": "stage",
+      "message": "INVESTIGATE round 2"
+    },
+    {
+      "n": 33,
+      "t_s": 0.67,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: Sufficient evidence has been gathered to confirm the root cause: code commit ba24fb6 removed handling for legacy weight units ('lb'/'lbs') in billing/weights.py, leading to an unhandled ValueError during parcel_billing_job batch 7 (US region) when encountering parcel P-88213."
+    },
+    {
+      "n": 34,
+      "t_s": 0.67,
+      "kind": "stage",
+      "message": "DIAGNOSE: root cause analysis"
+    },
+    {
+      "n": 35,
+      "t_s": 0.67,
+      "kind": "stage",
+      "message": "VALIDATE: checking every citation in code"
+    },
+    {
+      "n": 36,
+      "t_s": 0.68,
+      "kind": "validator",
+      "message": "35/35 citations verified, 0 claims removed, confidence=high"
+    },
+    {
+      "n": 37,
+      "t_s": 0.68,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-018",
+      "tool": "get_lineage",
+      "args": {
+        "node": "billing/weights.py",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-018",
+      "reason": "blast radius of root_cause_component",
+      "chars": 158,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 38,
+      "t_s": 0.68,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-019",
+      "tool": "get_lineage",
+      "args": {
+        "node": "parcel_billing_job",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-019",
+      "reason": "blast radius of first_affected_component",
+      "chars": 195,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 39,
+      "t_s": 0.68,
+      "kind": "stage",
+      "message": "RECOMMEND: proposing a minimal, non-applied remediation"
+    },
+    {
+      "n": 40,
+      "t_s": 1.12,
+      "kind": "tool_call",
+      "message": "git_show -> EV-020",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "billing/weights.py"
+      },
+      "evidence_id": "EV-020",
+      "reason": "read current content of remediation target",
+      "chars": 203,
+      "ms": 134,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 41,
+      "t_s": 1.4,
+      "kind": "tool_call",
+      "message": "git_show -> EV-021",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "billing/run.py"
+      },
+      "evidence_id": "EV-021",
+      "reason": "read current content of remediation target",
+      "chars": 251,
+      "ms": 136,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 42,
+      "t_s": 1.69,
+      "kind": "tool_call",
+      "message": "git_show -> EV-022",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "tests/test_weights.py"
+      },
+      "evidence_id": "EV-022",
+      "reason": "read current content of remediation target",
+      "chars": 86,
+      "ms": 142,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 43,
+      "t_s": 1.69,
+      "kind": "targets",
+      "message": "remediation target files: ['billing/weights.py', 'billing/run.py', 'tests/test_weights.py']"
+    },
+    {
+      "n": 44,
+      "t_s": 1.69,
+      "kind": "remediation_validator",
+      "message": "action=code_change edits verified 1/1, dropped 0, complete=True, applied=False"
+    },
+    {
+      "n": 45,
+      "t_s": 1.7,
+      "kind": "stage",
+      "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
+    }
+  ],
+  "loops": [
+    {
+      "from": "investigate",
+      "to": "investigate",
+      "round": 1,
+      "reason": "Fetching the commit diff via git_show and reading the full job log to verify code changes and precise job context before final reporting.",
+      "requested": [
+        {
+          "tool": "git_show",
+          "args": {
+            "rev": "ba24fb6c392b32d848cd56843e25e7c518976a9f"
+          },
+          "why": "Inspect the exact diff of commit ba24fb6 in billing/weights.py to verify how 'lb' unit support was removed.",
+          "hypothesis": "H1"
+        },
+        {
+          "tool": "read_file",
+          "args": {
+            "max_lines": 50,
+            "path": "logs/parcel_billing_job.log",
+            "start_line": 1
+          },
+          "why": "Examine the full context of the job run in the log file preceding the failure in batch 7.",
+          "hypothesis": "H1"
+        }
+      ]
+    }
+  ]
+}

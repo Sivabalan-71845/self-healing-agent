@@ -1,7 +1,11 @@
 """
 outputs.py - writes, per incident, into output/<incident_id>/:
-  package.json  machine-readable approval package (Level 1 content + Level 2 placeholders)
-  report.html   human-readable view: one-screen summary first, expandable detail with evidence links
+  package.json    machine-readable APPROVAL PACKAGE (incident, investigation, root cause, evidence,
+                  recommendation, risks, validation, rollback, approval gate)
+  package.md      the same package as readable Markdown (renders on GitHub)
+  report.html     human-readable view: one-screen summary first, expandable detail with evidence links
+  proposed.patch  the proposed change as a unified diff - PROPOSED, NOT APPLIED (only if a change is proposed)
+  approval.json   approval gate state + audit trail of human decisions
   trace.json    step-by-step reasoning trace
   usage.json    model, versions, tokens, tool calls, time
 Everything is passed through the masker one final time before writing (defence in depth).
@@ -12,17 +16,26 @@ import os
 import platform
 import time
 
+from . import approval
+from .package_md import build_markdown
 from .report import build_report
 from .sanitizer import mask
 
-SCHEMA_VERSION = "1.0"
+SCHEMA_VERSION = "2.0"
 
 
 def _write(path, obj):
     text = obj if isinstance(obj, str) else json.dumps(obj, indent=2, ensure_ascii=False, default=str)
     text, _ = mask(text)
-    with open(path, "w", encoding="utf-8") as fh:
-        fh.write(text)
+    for attempt in range(5):        # Windows can briefly lock a file that a browser/scanner is reading
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            return
+        except OSError:
+            if attempt == 4:
+                raise
+            time.sleep(0.5 * (attempt + 1))
 
 
 def _prompt_hashes(folder):
@@ -40,7 +53,9 @@ def build_package(r: dict, cfg: dict) -> dict:
         "schema_version": SCHEMA_VERSION,
         "incident_id": r["bundle"].incident_id,
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-        "level": "1 - Observe, Detect, Investigate, Diagnose",
+        "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
+        "revision": r.get("revision", 1),
+        "reviewer_feedback_addressed": r.get("reviewer_feedback") or None,
         "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
         "status": "AWAITING_HUMAN_REVIEW",
         "summary": {
@@ -53,6 +68,8 @@ def build_package(r: dict, cfg: dict) -> dict:
             "failure_class": cls,
             "failure_class_name": r.get("class_names", {}).get(cls, cls),
             "confidence": d.get("confidence"),
+            "what_to_change": (r["remediation"] or {}).get("summary"),
+            "recommended_action": (r["remediation"] or {}).get("action_type"),
         },
         "detection": {
             "trigger_alert": r["trigger"],
@@ -76,6 +93,7 @@ def build_package(r: dict, cfg: dict) -> dict:
             "rejected_hypotheses": d.get("rejected_hypotheses"),
             "missing_evidence": d.get("missing_evidence"),
             "injection_notes": d.get("injection_notes"),
+            "reviewer_feedback_response": d.get("reviewer_feedback_response"),
         },
         "investigation": {
             "playbooks_used": r["playbooks"],
@@ -93,12 +111,16 @@ def build_package(r: dict, cfg: dict) -> dict:
             "secrets_masked": r["masked_counts"],
             "citation_validation": r["validator"],
         },
-        "remediation": r["remediation"],          # Level 2
-        "approval_gate": {                         # mandatory human gate (Level 2 completes it)
+        "recommendation": {k: v for k, v in (r["remediation"] or {}).items() if k != "patch"},
+        "approval_gate": {                         # mandatory human gate
             "required": True,
-            "decision": None,
-            "allowed_decisions": ["approve", "reject", "send_back_for_more_investigation"],
-            "note": "The agent stops here. Nothing is applied before a human decision.",
+            "status": "AWAITING_HUMAN_REVIEW",
+            "applied": False,
+            "allowed_decisions": ["approve", "reject", "send_back"],
+            "how_to_decide": [f"python approve.py {r['bundle'].incident_id} --decision approve|reject|send_back --reviewer <name> --comment <text>",
+                              "or open the review app: python serve.py"],
+            "decision_record": "approval.json (audit trail, bound to this package's SHA-256)",
+            "note": "The agent stops here whatever its confidence. Nothing is applied before - or by - the agent.",
         },
     }
     return pkg
@@ -137,9 +159,28 @@ def build_usage(r: dict, cfg: dict) -> dict:
 def write_all(r: dict, cfg: dict) -> str:
     out = os.path.join(cfg["paths"]["output"], r["bundle"].incident_id)
     os.makedirs(out, exist_ok=True)
+    if os.path.exists(os.path.join(out, "error.json")):      # stale error from an earlier failed run
+        os.remove(os.path.join(out, "error.json"))
     pkg, usage = build_package(r, cfg), build_usage(r, cfg)
     _write(os.path.join(out, "package.json"), pkg)
     _write(os.path.join(out, "usage.json"), usage)
     _write(os.path.join(out, "trace.json"), {"incident_id": pkg["incident_id"], "steps": r["trace"], "loops": r["loops"]})
-    _write(os.path.join(out, "report.html"), build_report(pkg, usage, r["trace"]))
+    patch = (r["remediation"] or {}).get("patch")
+    pp = os.path.join(out, "proposed.patch")
+    if patch:
+        _write(pp, "# PROPOSED CHANGE - NOT APPLIED. Requires human approval; apply only through your normal change process.\n"
+                   f"# incident {pkg['incident_id']} revision {pkg['revision']}\n" + patch)
+    elif os.path.exists(pp):
+        os.remove(pp)
+    state = approval.open_gate(out, pkg["incident_id"], pkg["revision"])
+    _write(os.path.join(out, "package.md"), build_markdown(pkg, usage, state))
+    _write(os.path.join(out, "report.html"), build_report(pkg, usage, r["trace"], state))
     return out
+
+
+def refresh_views(out: str):
+    """Re-render report.html / package.md after a human decision (package.json itself is never changed)."""
+    load = lambda n: json.load(open(os.path.join(out, n), encoding="utf-8"))
+    pkg, usage, trace, state = load("package.json"), load("usage.json"), load("trace.json"), approval.load(out)
+    _write(os.path.join(out, "package.md"), build_markdown(pkg, usage, state))
+    _write(os.path.join(out, "report.html"), build_report(pkg, usage, trace["steps"], state))

@@ -1,0 +1,43 @@
+{
+ "nodes": [
+  {
+   "id": "parcels_raw",
+   "type": "bq_table"
+  },
+  {
+   "id": "parcel_billing_job",
+   "type": "python_job"
+  },
+  {
+   "id": "billing.invoices",
+   "type": "bq_table"
+  },
+  {
+   "id": "invoice_email_service",
+   "type": "service"
+  },
+  {
+   "id": "finance_revenue_report",
+   "type": "report",
+   "sla": "daily 06:00 UTC"
+  }
+ ],
+ "edges": [
+  {
+   "from": "parcels_raw",
+   "to": "parcel_billing_job"
+  },
+  {
+   "from": "parcel_billing_job",
+   "to": "billing.invoices"
+  },
+  {
+   "from": "billing.invoices",
+   "to": "invoice_email_service"
+  },
+  {
+   "from": "billing.invoices",
+   "to": "finance_revenue_report"
+  }
+ ]
+}

@@ -1,0 +1,93 @@
+{
+  "incident_id": "INC-1007",
+  "provider": "gemini",
+  "configured_model": "gemini-3.5-flash",
+  "fallback_models": [
+    "gemini-3.5-flash-lite"
+  ],
+  "model_versions_used": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash"
+  ],
+  "temperature": 0,
+  "seed": 42,
+  "llm_calls": 5,
+  "llm_calls_from_cache": 5,
+  "input_tokens": 32332,
+  "output_tokens": 5713,
+  "thinking_tokens": 6192,
+  "total_tokens": 44237,
+  "tool_calls": 24,
+  "investigation_rounds": 2,
+  "loops": 1,
+  "wall_clock_seconds": 1.7,
+  "llm_seconds_original": 106.6,
+  "per_call": [
+    {
+      "model_version": "gemini-3.6-flash",
+      "input_tokens": 2624,
+      "output_tokens": 556,
+      "thinking_tokens": 2242,
+      "total_tokens": 5422,
+      "model": "gemini-3.5-flash",
+      "step": "detect",
+      "cached": true,
+      "seconds": 28.61
+    },
+    {
+      "model_version": "gemini-3.6-flash",
+      "input_tokens": 5978,
+      "output_tokens": 918,
+      "thinking_tokens": 2254,
+      "total_tokens": 9150,
+      "model": "gemini-3.5-flash",
+      "step": "investigate_r1",
+      "cached": true,
+      "seconds": 32.86
+    },
+    {
+      "model_version": "gemini-3.6-flash",
+      "input_tokens": 7478,
+      "output_tokens": 958,
+      "thinking_tokens": 1696,
+      "total_tokens": 10132,
+      "model": "gemini-3.5-flash",
+      "step": "investigate_r2",
+      "cached": true,
+      "seconds": 30.67
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 7939,
+      "output_tokens": 2146,
+      "thinking_tokens": 0,
+      "total_tokens": 10085,
+      "model": "gemini-3.5-flash-lite",
+      "step": "diagnose_1",
+      "cached": true,
+      "seconds": 8.59
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 8313,
+      "output_tokens": 1135,
+      "thinking_tokens": 0,
+      "total_tokens": 9448,
+      "model": "gemini-3.5-flash-lite",
+      "step": "recommend",
+      "cached": true,
+      "seconds": 5.91
+    }
+  ],
+  "prompt_file_sha256": {
+    "detect.txt": "6aa7c79dcccfd4ea",
+    "diagnose.txt": "1f6aada57b90e2d0",
+    "investigate.txt": "cacb1055d1108685",
+    "recommend.txt": "f6763b38d7795c1b",
+    "system.txt": "11ba138cf20334ae"
+  },
+  "external_services": [
+    "gemini API (LLM inference only)"
+  ],
+  "python": "3.13.7"
+}

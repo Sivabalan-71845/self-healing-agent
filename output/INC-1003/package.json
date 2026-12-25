@@ -1,27 +1,29 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "incident_id": "INC-1003",
-  "generated_at": "2026-12-19T13:08:44+0530",
-  "level": "1 - Observe, Detect, Investigate, Diagnose",
+  "generated_at": "2026-12-25T19:08:28+0530",
+  "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
+  "revision": 1,
+  "reviewer_feedback_addressed": null,
   "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
   "status": "AWAITING_HUMAN_REVIEW",
   "summary": {
     "verdict": "incident",
-    "one_line": "Tracking ingest job skipped 61 pages and loaded 41% fewer rows because worker concurrency was increased to 16, exceeding the carrier tracking API rate limit of 600 requests per minute and generating HTTP 429 errors.",
-    "what_went_wrong": "The tracking ingest job experienced rate limiting from the external carrier tracking API, leading to max retries exceeded on multiple pages, which were consequently skipped and resulted in a 41% drop in ingested rows.",
+    "one_line": "An increase in workers to 16 in tracking_ingest configuration exceeded the carrier_tracking_api 600 req/min limit, resulting in HTTP 429 errors and 61 skipped pages.",
+    "what_went_wrong": "The tracking ingest job made requests exceeding the upstream rate limit after a configuration change increased the worker count, causing HTTP 429 rate-limiting errors and skipped pages which dropped downstream row counts.",
     "where": {
       "component": "tracking_ingest",
       "location": "config/tracking_ingest.yaml"
     },
-    "why": "A recent configuration commit increased worker concurrency to 16, causing request volume to spike to 1,580 requests per minute, which exceeded the API limit of 600 requests per minute and triggered HTTP 429 Too Many Requests responses.",
+    "why": "A configuration change increased workers to 16, spiking requests per minute to 1580 and breaching the documented 600 requests/min limit of the carrier tracking API.",
     "severity": "SEV2",
-    "failure_class": "api_dependency_issue",
-    "failure_class_name": "API failures, rate limits, dependency issues",
+    "failure_class": "infra_config_change",
+    "failure_class_name": "Infrastructure or configuration changes",
     "confidence": {
       "score": 0.95,
       "level": "high",
       "llm_score": 0.98,
-      "llm_rationale": "Clear causal link between configuration commit increasing worker count, metrics showing a spike in API requests and HTTP 429 errors, and run history showing skipped pages and lower row counts.",
+      "llm_rationale": "Clear commit evidence shows workers increased to 16, directly correlating with a spike in API requests per minute well above the documented limit, resulting in HTTP 429 errors and skipped pages.",
       "evidence_coverage": {
         "logs": true,
         "run_history": true,
@@ -33,12 +35,14 @@
       "calibration": "cap 0.95 (root cause backed by >=2 verified evidence items from >=2 independent sources); penalty 0.0 for 0 dropped citations",
       "independent_sources": [
         "get_alerts",
+        "get_lineage",
         "get_metrics",
         "git_log",
-        "search_all",
         "search_logs"
       ]
-    }
+    },
+    "what_to_change": "Revert the workers setting in tracking_ingest.yaml from 16 back to a lower value (e.g. 4) to stay under the 600 requests/min carrier API limit.",
+    "recommended_action": "config_change"
   },
   "detection": {
     "trigger_alert": {
@@ -69,7 +73,7 @@
       "sla_breach": "Incomplete ingestion due to rate limiting poses a risk to daily tracking SLAs.",
       "downstream_spread": "Affects eta_prediction_model and customer_tracking_page downstream."
     },
-    "first_affected_component": "carrier_tracking_api",
+    "first_affected_component": "tracking_ingest",
     "evidence": [
       {
         "id": "EV-002",
@@ -95,7 +99,7 @@
   },
   "diagnosis": {
     "symptom": {
-      "statement": "fact_tracking_events loaded only 118,402 rows compared to the 7-day average of 201,550 (-41%), and tracking_ingest skipped 61 pages due to HTTP 429 rate limit errors.",
+      "statement": "fact_tracking_events table experienced a 41% drop in row count due to 61 skipped pages during ingestion.",
       "evidence": [
         {
           "id": "EV-002",
@@ -106,23 +110,18 @@
           "id": "EV-003",
           "quote": "rows\": 118402, \"pages_skipped\": 61",
           "verified": true
-        },
-        {
-          "id": "EV-004",
-          "quote": "http_429_count\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:15:00Z\", \"value\": 183",
-          "verified": true
         }
       ],
       "supported": true
     },
     "root_cause": {
-      "statement": "Worker concurrency in the tracking ingest configuration was increased to 16, raising request rates beyond the carrier API's documented limit of 600 requests per minute.",
+      "statement": "An infrastructure configuration change increased workers to 16, causing request rates to exceed the external API rate limit.",
       "component": "tracking_ingest",
-      "failure_class": "api_dependency_issue",
+      "failure_class": "infra_config_change",
       "evidence": [
         {
-          "id": "EV-007",
-          "quote": "limit\": \"documented 600 requests/min\"",
+          "id": "EV-004",
+          "quote": "api_requests_per_min\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:05:00Z\", \"value\": 1580",
           "verified": true
         },
         {
@@ -136,7 +135,7 @@
     "causal_chain": [
       {
         "step": 1,
-        "description": "Worker count was increased to 16 in tracking_ingest.yaml, raising API request rates above the threshold.",
+        "description": "Workers were increased to 16 via a configuration change.",
         "component": "tracking_ingest",
         "evidence": [
           {
@@ -148,36 +147,29 @@
       },
       {
         "step": 2,
-        "description": "API requests per minute surged to 1,580, exceeding the 600 requests/min limit on the carrier tracking API.",
-        "component": "tracking_ingest",
+        "description": "API request rates spiked to 1580 requests per minute, exceeding the 600 requests/min limit.",
+        "component": "carrier_tracking_api",
         "evidence": [
           {
             "id": "EV-004",
             "quote": "api_requests_per_min\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:05:00Z\", \"value\": 1580",
+            "verified": true
+          },
+          {
+            "id": "EV-010",
+            "quote": "\"limit\": \"documented 600 requests/min\"",
             "verified": true
           }
         ]
       },
       {
         "step": 3,
-        "description": "Carrier tracking API returned HTTP 429 Too Many Requests errors.",
-        "component": "carrier_tracking_api",
+        "description": "API responded with HTTP 429 Too Many Requests, causing max retries to be exceeded and 61 pages to be skipped.",
+        "component": "tracking_ingest",
         "evidence": [
           {
             "id": "EV-006",
             "quote": "carrier_tracking_api responded HTTP 429 Too Many Requests (Retry-After: 60) page=37",
-            "verified": true
-          }
-        ]
-      },
-      {
-        "step": 4,
-        "description": "Tracking ingest exceeded max retries on 61 pages, skipping them and resulting in a 41% drop in loaded rows for fact_tracking_events.",
-        "component": "tracking_ingest",
-        "evidence": [
-          {
-            "id": "EV-002",
-            "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
             "verified": true
           },
           {
@@ -186,13 +178,30 @@
             "verified": true
           }
         ]
+      },
+      {
+        "step": 4,
+        "description": "fact_tracking_events row count dropped by 41% compared to the 7-day average.",
+        "component": "fact_tracking_events",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+            "verified": true
+          }
+        ]
       }
     ],
     "timeline": [
       {
         "time": "2026-12-15T15:30:00+0000",
-        "event": "Commit made to increase workers to 16 in tracking_ingest.yaml.",
+        "event": "Commit made to increase workers to 16 in tracking_ingest.yaml",
         "evidence": [
+          {
+            "id": "EV-008",
+            "quote": "Date: 2026-12-15 15:30:00 +0000",
+            "verified": true
+          },
           {
             "id": "EV-008",
             "quote": "Subject: Speed up tracking ingest: increase workers to 16",
@@ -202,7 +211,7 @@
       },
       {
         "time": "2026-12-16T06:00:01Z",
-        "event": "tracking_ingest job started with workers=16.",
+        "event": "tracking_ingest started with workers=16",
         "evidence": [
           {
             "id": "EV-006",
@@ -213,7 +222,7 @@
       },
       {
         "time": "2026-12-16T06:02:13Z",
-        "event": "carrier_tracking_api responded with HTTP 429 Too Many Requests for page=37.",
+        "event": "carrier_tracking_api responded HTTP 429 Too Many Requests for page=37",
         "evidence": [
           {
             "id": "EV-006",
@@ -224,7 +233,7 @@
       },
       {
         "time": "2026-12-16T06:14:05Z",
-        "event": "tracking_ingest finished with 61 skipped pages and 118,402 rows loaded.",
+        "event": "tracking_ingest finished with 61 skipped pages and 118,402 rows loaded",
         "evidence": [
           {
             "id": "EV-006",
@@ -235,11 +244,11 @@
       },
       {
         "time": "2026-12-16T07:15:00Z",
-        "event": "Row count anomaly alert DQ-310 triggered for fact_tracking_events.",
+        "event": "Row count anomaly alert DQ-310 triggered for fact_tracking_events",
         "evidence": [
           {
             "id": "EV-002",
-            "quote": "fact_tracking_events loaded 118,402 rows vs 7-day avg 201,550 (-41%)",
+            "quote": "id\": \"DQ-310\", \"trigger\": true, \"ts\": \"2026-12-16T07:15:00Z\"",
             "verified": true
           }
         ]
@@ -248,8 +257,20 @@
     "rejected_hypotheses": [
       {
         "id": "H2",
-        "statement": "An API contract or schema change caused parsing errors and data drop.",
-        "reason": "Logs confirm failures are due to HTTP 429 rate limit responses rather than schema or parsing errors.",
+        "statement": "An upstream outage of the carrier tracking API caused complete failure of the ingestion process.",
+        "reason": "The API did not have a total outage; it successfully returned 180 pages, failing only specific pages due to rate limiting.",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "statement": "A recent code change altered the API contract and caused parsing errors during ingest.",
+        "reason": "Logs confirm the failure mode is rate limiting (HTTP 429), not schema parsing errors or contract changes.",
         "evidence": [
           {
             "id": "EV-006",
@@ -259,32 +280,33 @@
         ]
       },
       {
-        "id": "H3",
-        "statement": "Upstream job failure caused downstream data starvation.",
-        "reason": "The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting.",
+        "id": "H4",
+        "statement": "The scheduler failed to trigger the job on time, causing delayed data processing.",
+        "reason": "Run history shows the job started precisely on schedule at 06:00:00Z.",
         "evidence": [
           {
             "id": "EV-003",
-            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "quote": "start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
             "verified": true
           }
         ]
       },
       {
-        "id": "H4",
-        "statement": "Scheduler or trigger issues prevented the job from running on time.",
-        "reason": "The job triggered successfully at the scheduled time.",
+        "id": "H5",
+        "statement": "Resource exhaustion on the worker node caused the tracking ingest job to stall or be killed.",
+        "reason": "The job finished successfully with status SUCCESS, completing its run without resource-related kills.",
         "evidence": [
           {
-            "id": "EV-003",
-            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "id": "EV-006",
+            "quote": "finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
             "verified": true
           }
         ]
       }
     ],
     "missing_evidence": [],
-    "injection_notes": ""
+    "injection_notes": "",
+    "reviewer_feedback_response": ""
   },
   "investigation": {
     "playbooks_used": [
@@ -295,7 +317,7 @@
     "hypotheses": [
       {
         "id": "H1",
-        "statement": "The carrier tracking API rate-limited the tracking ingest job due to increased worker concurrency introduced in a recent change.",
+        "statement": "The carrier tracking API rate-limited the ingest job due to an increased worker count configuration causing requests to exceed the 600 req/min limit.",
         "class": "api_dependency_issue",
         "status": "confirmed",
         "supporting": [
@@ -316,11 +338,31 @@
           }
         ],
         "refuting": [],
-        "notes": "Recent configuration commit increased workers to 16, spiking request volume beyond the 600 requests/min API limit and causing 429 errors and skipped pages."
+        "notes": "Recent configuration change increased workers to 16, spiking requests per minute to 1580 and triggering 183 rate limit responses (HTTP 429)."
       },
       {
         "id": "H2",
-        "statement": "An API contract or schema change caused parsing errors and data drop.",
+        "statement": "An upstream outage of the carrier tracking API caused complete failure of the ingestion process.",
+        "class": "api_dependency_issue",
+        "status": "rejected",
+        "supporting": [],
+        "refuting": [
+          {
+            "id": "EV-006",
+            "quote": "finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+            "verified": true
+          },
+          {
+            "id": "EV-003",
+            "quote": "rows\": 118402, \"pages_skipped\": 61",
+            "verified": true
+          }
+        ],
+        "notes": "The API did not have a total outage; it successfully returned 180 pages, failing only specific pages due to rate limiting."
+      },
+      {
+        "id": "H3",
+        "statement": "A recent code change altered the API contract and caused parsing errors during ingest.",
         "class": "api_dependency_issue",
         "status": "rejected",
         "supporting": [],
@@ -331,37 +373,37 @@
             "verified": true
           }
         ],
-        "notes": "Logs confirm failures are due to rate limiting (HTTP 429), not schema or parsing failures."
-      },
-      {
-        "id": "H3",
-        "statement": "Upstream job failure caused downstream data starvation.",
-        "class": "data_pipeline_failure",
-        "status": "rejected",
-        "supporting": [],
-        "refuting": [
-          {
-            "id": "EV-003",
-            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
-            "verified": true
-          }
-        ],
-        "notes": "The tracking ingest job successfully ran and completed, but skipped pages due to rate limiting."
+        "notes": "Logs confirm the failure mode is rate limiting (HTTP 429), not schema parsing errors or contract changes."
       },
       {
         "id": "H4",
-        "statement": "Scheduler or trigger issues prevented the job from running on time.",
+        "statement": "The scheduler failed to trigger the job on time, causing delayed data processing.",
         "class": "data_pipeline_failure",
         "status": "rejected",
         "supporting": [],
         "refuting": [
           {
             "id": "EV-003",
-            "quote": "job\": \"tracking_ingest\", \"start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
+            "quote": "start\": \"2026-12-16T06:00:00Z\", \"status\": \"success\"",
             "verified": true
           }
         ],
-        "notes": "Job triggered successfully at the scheduled time."
+        "notes": "Run history shows the job started precisely on schedule at 06:00:00Z."
+      },
+      {
+        "id": "H5",
+        "statement": "Resource exhaustion on the worker node caused the tracking ingest job to stall or be killed.",
+        "class": "data_pipeline_failure",
+        "status": "rejected",
+        "supporting": [],
+        "refuting": [
+          {
+            "id": "EV-006",
+            "quote": "finished: pages_ok=180 pages_skipped=61 rows=118402 status=SUCCESS",
+            "verified": true
+          }
+        ],
+        "notes": "The job finished successfully with status SUCCESS, completing its run without resource-related kills."
       }
     ],
     "rounds": 1,
@@ -601,14 +643,42 @@
       "sha256": "719ce35f04a3ef4b",
       "masked_items": [],
       "injection_flags": []
+    },
+    {
+      "id": "EV-017",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "config/tracking_ingest.yaml"
+      },
+      "source": "git",
+      "content": "workers: 16\npage_size: 500\nmax_retries: 2\nbackoff_seconds: 1\nendpoint: https://api.carrier.example/v2/tracking\n",
+      "truncated": false,
+      "sha256": "1d2af9790476b1e8",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-018",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "src/client.py"
+      },
+      "source": "git",
+      "content": "# simple paginated client, ignores Retry-After header\n",
+      "truncated": false,
+      "sha256": "78e1112dcdebb2ad",
+      "masked_items": [],
+      "injection_flags": []
     }
   ],
   "guardrails": {
     "read_only": true,
     "blocked_write_attempts": [],
     "bundle_fingerprint": {
-      "before": "e695ade489c7b88faf55294495502ea4945f1af2a8b5065dcb090ed5524f1f22",
-      "after": "e695ade489c7b88faf55294495502ea4945f1af2a8b5065dcb090ed5524f1f22",
+      "before": "86a23f90ffe19c8af251bfdb6985122fbf65acaee0835fcf8556c64209bd3cae",
+      "after": "86a23f90ffe19c8af251bfdb6985122fbf65acaee0835fcf8556c64209bd3cae",
       "unchanged": true
     },
     "untrusted_instruction_flags": [],
@@ -618,26 +688,129 @@
       "SECRET_VALUE": 4
     },
     "citation_validation": {
-      "checked_refs": 28,
-      "valid_refs": 28,
+      "checked_refs": 35,
+      "valid_refs": 35,
       "dropped_refs": [],
       "removed_claims": [],
       "notes": []
     }
   },
-  "remediation": {
-    "status": "NOT_IN_LEVEL_1_SCOPE",
+  "recommendation": {
+    "action_type": "config_change",
+    "summary": "Revert the workers setting in tracking_ingest.yaml from 16 back to a lower value (e.g. 4) to stay under the 600 requests/min carrier API limit.",
+    "rationale": "An infrastructure configuration change increased workers to 16, causing API requests per minute to spike to 1580 and exceed the documented 600 requests/min limit, resulting in HTTP 429 errors and skipped pages.",
+    "evidence": [
+      {
+        "id": "EV-004",
+        "quote": "api_requests_per_min\", \"component\": \"tracking_ingest\", \"ts\": \"2026-12-16T06:05:00Z\", \"value\": 1580",
+        "verified": true
+      },
+      {
+        "id": "EV-008",
+        "quote": "Subject: Speed up tracking ingest: increase workers to 16",
+        "verified": true
+      },
+      {
+        "id": "EV-010",
+        "quote": "\"limit\": \"documented 600 requests/min\"",
+        "verified": true
+      }
+    ],
+    "changes": [
+      {
+        "target_path": "config/tracking_ingest.yaml",
+        "target_source": "repo",
+        "evidence_id": "EV-017",
+        "description": "Reduce workers from 16 to 4 to prevent exceeding the API rate limit",
+        "edits": [
+          {
+            "find": "workers: 16",
+            "replace": "workers: 4"
+          }
+        ],
+        "diff": "--- a/config/tracking_ingest.yaml\n+++ b/config/tracking_ingest.yaml  (PROPOSED - NOT APPLIED)\n@@ -1,4 +1,4 @@\n-workers: 16\n+workers: 4\n page_size: 500\n max_retries: 2\n backoff_seconds: 1\n",
+        "applied": false
+      }
+    ],
+    "manual_steps": [
+      "Apply the configuration change to production",
+      "Trigger a backfill job for 2026-12-16 to recover the 61 skipped pages and missing rows"
+    ],
+    "alternatives": [
+      {
+        "option": "Modify client code to respect Retry-After headers and back off",
+        "pros": "Would allow higher concurrency without hitting rate limit errors permanently",
+        "cons": "Requires complex code changes and testing beyond a simple config rollback"
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Reducing workers may increase the duration of the ingestion job",
+        "likelihood": "high",
+        "mitigation": "Accept a longer run duration to ensure stability and stay within rate limits"
+      }
+    ],
+    "impacted_components": [
+      "tracking_ingest",
+      "fact_tracking_events",
+      "eta_prediction_model",
+      "customer_tracking_page"
+    ],
+    "validation_plan": {
+      "before_change": [
+        "Verify current failing configuration and rate limits"
+      ],
+      "after_change": [
+        "Run a test ingestion or monitor the next scheduled run",
+        "Verify api_requests_per_min remains below 600 requests/min"
+      ],
+      "success_criteria": [
+        "Zero HTTP 429 errors",
+        "Zero skipped pages",
+        "Row counts return to 7-day baseline (~200,000 rows)"
+      ]
+    },
+    "rollback_plan": {
+      "steps": [
+        "Revert the config/tracking_ingest.yaml change back to workers: 16"
+      ],
+      "rollback_if": "Job fails to start or encounters blocking errors",
+      "data_considerations": "Reverting would re-introduce rate limiting issues, so rollback should only be used if the fix causes complete pipeline failure."
+    },
+    "escalation": {
+      "needed": false,
+      "team": "Data Engineering",
+      "reason": "Root cause and remediation are fully understood and contained within configuration."
+    },
+    "estimated_effort": "15 minutes + 40 minutes backfill",
+    "confidence": 0.95,
+    "open_questions": [
+      "Confirm whether 4 workers achieves an acceptable runtime while safely staying under the 600 req/min limit."
+    ],
     "applied": false,
-    "note": "Level 2 will add a proposed (non-applied) change with risks, impact, validation and rollback."
+    "status": "PROPOSED - NOT APPLIED - AWAITING HUMAN APPROVAL",
+    "validation_report": {
+      "edits_checked": 1,
+      "edits_valid": 1,
+      "dropped_edits": [],
+      "notes": [],
+      "complete": true
+    }
   },
   "approval_gate": {
     "required": true,
-    "decision": null,
+    "status": "AWAITING_HUMAN_REVIEW",
+    "applied": false,
     "allowed_decisions": [
       "approve",
       "reject",
-      "send_back_for_more_investigation"
+      "send_back"
     ],
-    "note": "The agent stops here. Nothing is applied before a human decision."
+    "how_to_decide": [
+      "python approve.py INC-1003 --decision approve|reject|send_back --reviewer <name> --comment <text>",
+      "or open the review app: python serve.py"
+    ],
+    "decision_record": "approval.json (audit trail, bound to this package's SHA-256)",
+    "note": "The agent stops here whatever its confidence. Nothing is applied before - or by - the agent."
   }
 }

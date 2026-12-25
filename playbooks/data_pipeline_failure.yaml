@@ -21,3 +21,25 @@ evidence:
   - {tool: search_logs, args: {pattern: "error|fail|timeout|killed|retry|exception"}, why: job errors}
   - {tool: git_log, args: {max_count: 15}, why: recent changes to DAG/job code}
 missing_evidence_checklist: [orchestrator logs, upstream run history, resource metrics]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - config_change
+  - code_change
+  - rerun_or_backfill
+  - escalate
+  typical_targets:
+  - DAG / job definition or schedule config
+  - resource settings (memory, slots, timeout)
+  - upstream job that must succeed first
+  validation:
+  - dry-run / test the job in a non-prod environment
+  - re-run the failed task once and confirm success
+  - check downstream freshness metric returns under SLA
+  rollback:
+  - revert the job/config commit
+  - restore previous schedule / resource values
+  - pause the backfill if it overloads upstream
+  risks:
+  - re-runs can create duplicates if the load is not idempotent
+  - backfills can overload shared resources

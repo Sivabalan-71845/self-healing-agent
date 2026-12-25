@@ -2,6 +2,9 @@ TASK: INVESTIGATE (round $round of max $max_rounds).
 Maintain a SHORT list (3-6) of hypotheses about the root cause. For each, decide from the evidence: confirmed / rejected / open, with supporting and refuting evidence. Correlate clues across components (logs + changes + runs + lineage + data), not one error in isolation. Reconstruct the timeline.
 Then request the next READ-ONLY tool calls needed to confirm/reject the open hypotheses. Request only what is useful (max $max_calls calls). Do not repeat calls already in the evidence.
 
+REVIEWER FEEDBACK (from the human approver who SENT THIS BACK for more investigation - address it explicitly; empty on first run):
+$feedback
+
 DETECTION RESULT:
 $detection
 

@@ -21,3 +21,24 @@ evidence:
   - {tool: search_all, args: {pattern: "role|member|serviceAccount|service_account|iam|binding|firewall"}, why: IAM / network config}
   - {tool: get_run_history, args: {last_n: 20}, why: when failures started}
 missing_evidence_checklist: [IAM audit log, secret rotation history, network/firewall change log]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - permission_change
+  - infrastructure_change
+  - config_change
+  - escalate
+  typical_targets:
+  - IAM / Terraform binding for the job identity
+  - secret / credential reference
+  - network/firewall config
+  validation:
+  - terraform plan shows only the intended binding
+  - test the identity has exactly the needed permission (least privilege)
+  - re-run the failed job
+  rollback:
+  - remove the restored binding
+  - revert the IaC commit
+  risks:
+  - over-granting permissions
+  - the original removal may have been intentional - confirm with security/owner

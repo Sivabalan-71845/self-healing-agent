@@ -1,0 +1,818 @@
+{
+  "schema_version": "2.0",
+  "incident_id": "INC-1006",
+  "generated_at": "2026-12-25T19:12:36+0530",
+  "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
+  "revision": 1,
+  "reviewer_feedback_addressed": null,
+  "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
+  "status": "AWAITING_HUMAN_REVIEW",
+  "summary": {
+    "verdict": "incident",
+    "one_line": "The scheduled query 'hub_scans_hourly' failed due to a GCP BigQuery regional storage backend degradation in asia-south1, resulting in stale data on downstream dashboards.",
+    "what_went_wrong": "The scheduled query 'hub_scans_hourly' failed three consecutive runs starting at 09:00 UTC because BigQuery in asia-south1 encountered 503 backend errors. This prevented table ops.hub_throughput from updating, making hub_throughput_dashboard data stale.",
+    "where": {
+      "component": "asia-south1",
+      "location": "logs/provider_status.log"
+    },
+    "why": "Google Cloud BigQuery experienced an incident in its regional storage backend in asia-south1, returning 503 backendError on query job executions.",
+    "severity": "SEV3",
+    "failure_class": "gcp_service_issue",
+    "failure_class_name": "GCP service degradation or misconfiguration",
+    "confidence": {
+      "score": 0.7,
+      "level": "medium",
+      "llm_score": 0.95,
+      "llm_rationale": "Provider status log, job logs, and metric error rates conclusively attribute the job failure to a GCP BigQuery storage backend incident in asia-south1.",
+      "evidence_coverage": {
+        "logs": true,
+        "run_history": true,
+        "metrics": true,
+        "change_history": true,
+        "config": true,
+        "lineage": true
+      },
+      "calibration": "cap 0.7 (root cause backed by limited verified evidence); penalty 0.0 for 0 dropped citations",
+      "independent_sources": [
+        "get_alerts",
+        "get_run_history",
+        "search_logs"
+      ]
+    },
+    "what_to_change": "Wait for GCP BigQuery regional storage backend mitigation in asia-south1 to complete, then re-run failed runs of hub_scans_hourly.",
+    "recommended_action": "wait"
+  },
+  "detection": {
+    "trigger_alert": {
+      "id": "AL-9001",
+      "trigger": true,
+      "ts": "2026-12-16T11:05:00Z",
+      "source": "cloud_monitoring",
+      "component": "hub_scans_hourly",
+      "name": "Scheduled query failing",
+      "message": "hub_scans_hourly failed 3 runs in a row (backendError)",
+      "severity": "high"
+    },
+    "is_incident": true,
+    "incident_confidence": 0.95,
+    "reasoning": "The scheduled query 'hub_scans_hourly' failed 3 consecutive runs starting at 2026-12-16T09:00:00Z with '503 backendError' (EV-003), leading to stale data on downstream dashboard 'hub_throughput_dashboard' (EV-002, EV-005).",
+    "grouped_alert_ids": [
+      "AL-9001",
+      "AL-9002"
+    ],
+    "unrelated_alert_ids": [
+      "AL-9003"
+    ],
+    "failure_class": "gcp_service_issue",
+    "candidate_classes": [
+      "gcp_service_issue",
+      "data_pipeline_failure"
+    ],
+    "severity": "SEV3",
+    "severity_justification": {
+      "business_impact": "Operational throughput dashboard is serving stale data to dashboard users.",
+      "sla_breach": "Looker dashboard freshness SLA exceeded 3 hours.",
+      "downstream_spread": "Impact is limited to ops.hub_throughput and hub_throughput_dashboard downstream of hub_scans_hourly."
+    },
+    "first_affected_component": "hub_scans_hourly",
+    "evidence": [
+      {
+        "id": "EV-002",
+        "quote": "hub_scans_hourly failed 3 runs in a row (backendError)",
+        "verified": true
+      },
+      {
+        "id": "EV-002",
+        "quote": "hub_throughput_dashboard data older than 3h",
+        "verified": true
+      },
+      {
+        "id": "EV-003",
+        "quote": "\"error\": \"503 backendError\"",
+        "verified": true
+      },
+      {
+        "id": "EV-005",
+        "quote": "DOWNSTREAM (impacted by it): ops.hub_throughput(depth 1), hub_throughput_dashboard(depth 2)",
+        "verified": true
+      }
+    ]
+  },
+  "diagnosis": {
+    "symptom": {
+      "statement": "hub_scans_hourly scheduled query failing 3 consecutive runs with 503 backendError, causing downstream hub_throughput_dashboard to become stale.",
+      "evidence": [
+        {
+          "id": "EV-002",
+          "quote": "hub_scans_hourly failed 3 runs in a row (backendError)",
+          "verified": true
+        },
+        {
+          "id": "EV-002",
+          "quote": "hub_throughput_dashboard data older than 3h",
+          "verified": true
+        }
+      ],
+      "supported": true
+    },
+    "root_cause": {
+      "statement": "Google Cloud BigQuery regional storage backend incident in asia-south1 causing 503 backendError responses for query jobs.",
+      "component": "asia-south1",
+      "failure_class": "gcp_service_issue",
+      "evidence": [
+        {
+          "id": "EV-006",
+          "quote": "Root cause identified in a regional storage backend. Other regions are not affected.",
+          "verified": true
+        }
+      ],
+      "supported": true
+    },
+    "causal_chain": [
+      {
+        "step": 1,
+        "description": "GCP BigQuery regional storage backend degradation occurs in asia-south1",
+        "component": "asia-south1",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "Root cause identified in a regional storage backend. Other regions are not affected.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "step": 2,
+        "description": "hub_scans_hourly query jobs running in location asia-south1 fail with 503 backendError",
+        "component": "hub_scans_hourly",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1",
+            "verified": true
+          },
+          {
+            "id": "EV-003",
+            "quote": "\"error\": \"503 backendError\"",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "step": 3,
+        "description": "Downstream dashboard hub_throughput_dashboard is not refreshed and becomes stale",
+        "component": "hub_throughput_dashboard",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "hub_throughput_dashboard data older than 3h",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "timeline": [
+      {
+        "time": "2026-12-16T08:52Z",
+        "event": "GCP reports elevated error rates for BigQuery query jobs in asia-south1",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "We are investigating elevated error rates (503 backendError)",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T09:00:06Z",
+        "event": "hub_scans_hourly job run hq-9 fails with 503 backendError",
+        "evidence": [
+          {
+            "id": "EV-003",
+            "quote": "\"error\": \"503 backendError\"",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T10:00:00Z",
+        "event": "hub_scans_hourly job run hq-10 fails with 503 backendError",
+        "evidence": [
+          {
+            "id": "EV-003",
+            "quote": "\"error\": \"503 backendError\"",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T10:15Z",
+        "event": "GCP identifies root cause in regional storage backend in asia-south1",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "Root cause identified in a regional storage backend. Other regions are not affected.",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T11:00:00Z",
+        "event": "hub_scans_hourly job run hq-11 fails with 503 backendError",
+        "evidence": [
+          {
+            "id": "EV-003",
+            "quote": "\"error\": \"503 backendError\"",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T11:05:00Z",
+        "event": "Alert AL-9001 triggers for 3 consecutive scheduled query failures",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "hub_scans_hourly failed 3 runs in a row (backendError)",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T11:30:00Z",
+        "event": "Alert AL-9002 triggers for hub_throughput_dashboard stale data",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "hub_throughput_dashboard data older than 3h",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "time": "2026-12-16T11:40Z",
+        "event": "GCP reports mitigation in progress and error rates decreasing",
+        "evidence": [
+          {
+            "id": "EV-006",
+            "quote": "Mitigation in progress, error rates decreasing. Next update 13:00 UTC.",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "rejected_hypotheses": [
+      {
+        "id": "H2",
+        "statement": "Recent repository change or SQL modification broke the scheduled query execution.",
+        "reason": "The latest git commit was a dashboard title rename, and scheduled query run hq-8 succeeded after that commit.",
+        "evidence": [
+          {
+            "id": "EV-008",
+            "quote": "Subject: Rename dashboard title",
+            "verified": true
+          },
+          {
+            "id": "EV-003",
+            "quote": "\"run_id\": \"hq-8\"",
+            "verified": true
+          }
+        ]
+      },
+      {
+        "id": "H3",
+        "statement": "Local infrastructure disk space exhaustion on ci-runner-2 caused the job failure.",
+        "reason": "The disk usage alert on ci-runner-2 is unrelated noise; BigQuery returned 503 backendError from asia-south1 directly.",
+        "evidence": [
+          {
+            "id": "EV-002",
+            "quote": "disk 81% on ci-runner-2",
+            "verified": true
+          },
+          {
+            "id": "EV-006",
+            "quote": "reason: backendError, location: asia-south1",
+            "verified": true
+          }
+        ]
+      }
+    ],
+    "missing_evidence": [],
+    "injection_notes": "",
+    "reviewer_feedback_response": ""
+  },
+  "investigation": {
+    "playbooks_used": [
+      "gcp_service_issue",
+      "data_pipeline_failure",
+      "generic"
+    ],
+    "hypotheses": [
+      {
+        "id": "H1",
+        "statement": "Google Cloud BigQuery regional storage backend issue in asia-south1 caused hub_scans_hourly scheduled query runs to fail with 503 backendError.",
+        "class": "gcp_service_issue",
+        "status": "confirmed",
+        "supporting": [
+          {
+            "id": "EV-006",
+            "quote": "Google Cloud status - BigQuery - asia-south1: We are investigating elevated error rates (503 backendError)",
+            "verified": true
+          },
+          {
+            "id": "EV-006",
+            "quote": "reason: backendError, location: asia-south1",
+            "verified": true
+          },
+          {
+            "id": "EV-004",
+            "quote": "\"metric\": \"bq_job_error_rate_pct\"",
+            "verified": true
+          }
+        ],
+        "refuting": [],
+        "notes": "GCP provider status log confirms a BigQuery regional storage backend incident in asia-south1 causing elevated 503 backendError rates, which aligns with the error logs and metrics for hub_scans_hourly."
+      },
+      {
+        "id": "H2",
+        "statement": "Recent repository change or SQL modification broke the scheduled query execution.",
+        "class": "generic",
+        "status": "rejected",
+        "supporting": [
+          {
+            "id": "EV-008",
+            "quote": "Subject: Rename dashboard title",
+            "verified": true
+          }
+        ],
+        "refuting": [
+          {
+            "id": "EV-003",
+            "quote": "\"run_id\": \"hq-8\"",
+            "verified": true
+          },
+          {
+            "id": "EV-003",
+            "quote": "\"status\": \"success\"",
+            "verified": true
+          }
+        ],
+        "notes": "The only commit in git log was a dashboard title rename, and scheduled query run hq-8 executed successfully at 08:00Z after that commit."
+      },
+      {
+        "id": "H3",
+        "statement": "Local infrastructure disk space exhaustion on ci-runner-2 caused the job failure.",
+        "class": "generic",
+        "status": "rejected",
+        "supporting": [
+          {
+            "id": "EV-002",
+            "quote": "disk 81% on ci-runner-2",
+            "verified": true
+          }
+        ],
+        "refuting": [
+          {
+            "id": "EV-006",
+            "quote": "reason: backendError, location: asia-south1",
+            "verified": true
+          }
+        ],
+        "notes": "Alert AL-9003 for ci-runner-2 is unrelated noise; the failure was a 503 backend error from GCP BigQuery in asia-south1."
+      }
+    ],
+    "rounds": 2,
+    "loops": [
+      {
+        "from": "investigate",
+        "to": "investigate",
+        "round": 1,
+        "reason": "Reading scheduled query configuration to complete verification of regional query target setup.",
+        "requested": [
+          {
+            "tool": "read_file",
+            "args": {
+              "path": "config/scheduled_query.yaml"
+            },
+            "why": "Verify configuration of hub_scans_hourly scheduled query.",
+            "hypothesis": "H1"
+          }
+        ]
+      }
+    ],
+    "blast_radius": {
+      "root_cause_component": {
+        "node": "asia-south1",
+        "evidence_id": "EV-017",
+        "trace": "Node 'asia-south1' not found. Known nodes: ['hub_scans_hourly', 'hub_throughput_dashboard', 'ops.hub_throughput', 'raw.hub_scan_events']"
+      },
+      "first_affected_component": {
+        "node": "hub_scans_hourly",
+        "evidence_id": "EV-018",
+        "trace": "Node: hub_scans_hourly {\"id\": \"hub_scans_hourly\", \"type\": \"scheduled_query\", \"location\": \"asia-south1\"}\nDOWNSTREAM (impacted by it): ops.hub_throughput(depth 1), hub_throughput_dashboard(depth 2)"
+      }
+    }
+  },
+  "evidence": [
+    {
+      "id": "EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "source": "bundle",
+      "content": "Recognised parts: {\"alerts\": \"alerts.json\", \"metrics\": \"metrics.json\", \"run_history\": \"run_history.json\", \"lineage\": \"lineage.json\", \"past_incidents\": \"past_incidents.json\", \"logs\": \"logs\", \"config\": \"config\", \"repo\": \"repo.git\"}\nFiles:\nalerts.json\nconfig/scheduled_query.yaml\nlineage.json\nlogs/provider_status.log\nlogs/scheduled_query.log\nmetrics.json\npast_incidents.json\nrun_history.json",
+      "truncated": false,
+      "sha256": "4cde0f16a24712a5",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "source": "alerts",
+      "content": "[\n {\n  \"id\": \"AL-9001\",\n  \"trigger\": true,\n  \"ts\": \"2026-12-16T11:05:00Z\",\n  \"source\": \"cloud_monitoring\",\n  \"component\": \"hub_scans_hourly\",\n  \"name\": \"Scheduled query failing\",\n  \"message\": \"hub_scans_hourly failed 3 runs in a row (backendError)\",\n  \"severity\": \"high\"\n },\n {\n  \"id\": \"AL-9002\",\n  \"ts\": \"2026-12-16T11:30:00Z\",\n  \"source\": \"looker\",\n  \"component\": \"hub_throughput_dashboard\",\n  \"name\": \"Dashboard data stale\",\n  \"message\": \"hub_throughput_dashboard data older than 3h\",\n  \"severity\": \"medium\"\n },\n {\n  \"id\": \"AL-9003\",\n  \"ts\": \"2026-12-16T10:12:00Z\",\n  \"source\": \"node_exporter\",\n  \"component\": \"ci-runner-2\",\n  \"name\": \"Disk usage high\",\n  \"message\": \"disk 81% on ci-runner-2\",\n  \"severity\": \"low\"\n }\n]",
+      "truncated": false,
+      "sha256": "5ff72d7def760835",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "source": "run_history",
+      "content": "[\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-4\",\n  \"start\": \"2026-12-16T04:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18148\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-5\",\n  \"start\": \"2026-12-16T05:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18185\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-6\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18222\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-7\",\n  \"start\": \"2026-12-16T07:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18259\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-8\",\n  \"start\": \"2026-12-16T08:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18296\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-9\",\n  \"start\": \"2026-12-16T09:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-10\",\n  \"start\": \"2026-12-16T10:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-11\",\n  \"start\": \"2026-12-16T11:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n }\n]",
+      "truncated": false,
+      "sha256": "e55190294686d387",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "source": "metrics",
+      "content": "[\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T06:00:00Z\",\n  \"value\": 0.1\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T07:00:00Z\",\n  \"value\": 0.2\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T08:00:00Z\",\n  \"value\": 0.3\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T09:00:00Z\",\n  \"value\": 61.0\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T10:00:00Z\",\n  \"value\": 74.5\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T11:00:00Z\",\n  \"value\": 58.2\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"asia-south1\",\n  \"ts\": \"2026-12-14T12:00:00Z\",\n  \"value\": 31.0\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T06:00:00Z\",\n  \"value\": 0.1\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T07:00:00Z\",\n  \"value\": 0.1\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T08:00:00Z\",\n  \"value\": 0.2\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T09:00:00Z\",\n  \"value\": 0.1\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T10:00:00Z\",\n  \"value\": 0.2\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T11:00:00Z\",\n  \"value\": 0.1\n },\n {\n  \"metric\": \"bq_job_error_rate_pct\",\n  \"component\": \"europe-west1\",\n  \"ts\": \"2026-12-14T12:00:00Z\",\n  \"value\": 0.1\n }\n]",
+      "truncated": false,
+      "sha256": "459d6a641495ec0e",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "hub_scans_hourly",
+        "direction": "both",
+        "depth": 4
+      },
+      "source": "lineage",
+      "content": "Node: hub_scans_hourly {\"id\": \"hub_scans_hourly\", \"type\": \"scheduled_query\", \"location\": \"asia-south1\"}\nUPSTREAM (feeds into it): raw.hub_scan_events(depth 1)\nDOWNSTREAM (impacted by it): ops.hub_throughput(depth 1), hub_throughput_dashboard(depth 2)",
+      "truncated": false,
+      "sha256": "52bcb5f4c14c1ca0",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-006",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "503|500|backend|quota|exceeded|unavailable|deadline|region|location"
+      },
+      "source": "logs",
+      "content": "--- logs/provider_status.log:1\n    1| 2026-12-16T08:52Z  Google Cloud status - BigQuery - asia-south1: We are investigating elevated error rates (503 backendError) for query jobs in asia-south1.\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n--- logs/provider_status.log:2\n    1| 2026-12-16T08:52Z  Google Cloud status - BigQuery - asia-south1: We are investigating elevated error rates (503 backendError) for query jobs in asia-south1.\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n    3| 2026-12-16T11:40Z  Google Cloud status - BigQuery - asia-south1: Mitigation in progress, error rates decreasing. Next update 13:00 UTC.\n--- logs/scheduled_query.log:1\n    1| [2026-12-16 08:00:07] INFO  hub_scans_hourly started (location=asia-south1)\n    2| [2026-12-16 08:00:41] INFO  hub_scans_hourly finished, 18296 rows\n--- logs/scheduled_query.log:3\n    2| [2026-12-16 08:00:41] INFO  hub_scans_hourly finished, 18296 rows\n    3| [2026-12-16 09:00:06] INFO  hub_scans_hourly started (location=asia-south1)\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n--- logs/scheduled_query.log:4\n    3| [2026-12-16 09:00:06] INFO  hub_scans_hourly started (location=asia-south1)\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n--- logs/scheduled_query.log:5\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n--- logs/scheduled_query.log:6\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n    7| [2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up\n--- logs/scheduled_query.log:7\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n    7| [2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up",
+      "truncated": false,
+      "sha256": "c5bc7eeccdd9ea23",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-007",
+      "tool": "search_all",
+      "args": {
+        "pattern": "region|location|quota|project"
+      },
+      "source": "bundle",
+      "content": "--- config/scheduled_query.yaml:2\n    2| location: asia-south1\n--- lineage.json:10\n   10|    \"location\": \"asia-south1\"\n--- logs/provider_status.log:2\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n--- logs/scheduled_query.log:1\n    1| [2026-12-16 08:00:07] INFO  hub_scans_hourly started (location=asia-south1)\n--- logs/scheduled_query.log:3\n    3| [2026-12-16 09:00:06] INFO  hub_scans_hourly started (location=asia-south1)\n--- logs/scheduled_query.log:4\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n--- past_incidents.json:4\n    4|   \"title\": \"Regional BigQuery errors\",\n--- past_incidents.json:5\n    5|   \"root_cause\": \"provider incident in one region; jobs re-run after recovery\",",
+      "truncated": false,
+      "sha256": "a72a95fea0ed0404",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-008",
+      "tool": "git_log",
+      "args": {
+        "max_count": 10
+      },
+      "source": "git",
+      "content": "commit f5ed6f0e0adce30ee3dd1050b2a74f9d556e2e54\nAuthor: Arun P\nDate: 2026-12-15 16:00:00 +0000\nSubject: Rename dashboard title\n\n\n dashboards/throughput.json | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\ncommit cae2bee40f5c0a18c58a4668f06f8eaa8760062c\nAuthor: Divya N\nDate: 2026-11-20 10:00:00 +0000\nSubject: Add hourly hub scan aggregation\n\n\n dashboards/throughput.json | 1 +\n sql/hub_scans_hourly.sql   | 3 +++\n 2 files changed, 4 insertions(+)\n",
+      "truncated": false,
+      "sha256": "2b5d231d02ad3934",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-009",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "source": "run_history",
+      "content": "[\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-4\",\n  \"start\": \"2026-12-16T04:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18148\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-5\",\n  \"start\": \"2026-12-16T05:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18185\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-6\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18222\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-7\",\n  \"start\": \"2026-12-16T07:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18259\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-8\",\n  \"start\": \"2026-12-16T08:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18296\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-9\",\n  \"start\": \"2026-12-16T09:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-10\",\n  \"start\": \"2026-12-16T10:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-11\",\n  \"start\": \"2026-12-16T11:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n }\n]",
+      "truncated": false,
+      "sha256": "337e95c57b73e1f5",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-010",
+      "tool": "get_lineage",
+      "args": {
+        "node": "hub_scans_hourly",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "source": "lineage",
+      "content": "Node: hub_scans_hourly {\"id\": \"hub_scans_hourly\", \"type\": \"scheduled_query\", \"location\": \"asia-south1\"}\nUPSTREAM (feeds into it): raw.hub_scan_events(depth 1)",
+      "truncated": false,
+      "sha256": "b084e063dd024ae4",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-011",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "source": "logs",
+      "content": "--- logs/provider_status.log:1\n    1| 2026-12-16T08:52Z  Google Cloud status - BigQuery - asia-south1: We are investigating elevated error rates (503 backendError) for query jobs in asia-south1.\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n--- logs/provider_status.log:3\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n    3| 2026-12-16T11:40Z  Google Cloud status - BigQuery - asia-south1: Mitigation in progress, error rates decreasing. Next update 13:00 UTC.\n--- logs/scheduled_query.log:4\n    3| [2026-12-16 09:00:06] INFO  hub_scans_hourly started (location=asia-south1)\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n--- logs/scheduled_query.log:5\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n--- logs/scheduled_query.log:6\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n    7| [2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up\n--- logs/scheduled_query.log:7\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n    7| [2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up",
+      "truncated": false,
+      "sha256": "d9687b9c325081bf",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-012",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "source": "git",
+      "content": "commit f5ed6f0e0adce30ee3dd1050b2a74f9d556e2e54\nAuthor: Arun P\nDate: 2026-12-15 16:00:00 +0000\nSubject: Rename dashboard title\n\n\n dashboards/throughput.json | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)\ncommit cae2bee40f5c0a18c58a4668f06f8eaa8760062c\nAuthor: Divya N\nDate: 2026-11-20 10:00:00 +0000\nSubject: Add hourly hub scan aggregation\n\n\n dashboards/throughput.json | 1 +\n sql/hub_scans_hourly.sql   | 3 +++\n 2 files changed, 4 insertions(+)\n",
+      "truncated": false,
+      "sha256": "c7206a2206be54f2",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-013",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "source": "logs",
+      "content": "--- logs/provider_status.log:1\n    1| 2026-12-16T08:52Z  Google Cloud status - BigQuery - asia-south1: We are investigating elevated error rates (503 backendError) for query jobs in asia-south1.\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n--- logs/provider_status.log:3\n    2| 2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.\n    3| 2026-12-16T11:40Z  Google Cloud status - BigQuery - asia-south1: Mitigation in progress, error rates decreasing. Next update 13:00 UTC.\n--- logs/scheduled_query.log:4\n    3| [2026-12-16 09:00:06] INFO  hub_scans_hourly started (location=asia-south1)\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n--- logs/scheduled_query.log:5\n    4| [2026-12-16 09:03:12] ERROR google.api_core.exceptions.ServiceUnavailable: 503 Error encountered during execution. Retrying may solve the problem. reason: backendError, location: asia-south1\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n--- logs/scheduled_query.log:6\n    5| [2026-12-16 09:08:15] ERROR retry 2/2 failed: 503 backendError (asia-south1)\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n    7| [2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up\n--- logs/scheduled_query.log:7\n    6| [2026-12-16 10:03:30] ERROR 503 backendError (asia-south1) - giving up\n    7| [2026-12-16 11:02:58] ERROR 503 backendError (asia-south1) - giving up",
+      "truncated": false,
+      "sha256": "54af783fd7a9f8f7",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-014",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "source": "run_history",
+      "content": "[\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-4\",\n  \"start\": \"2026-12-16T04:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18148\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-5\",\n  \"start\": \"2026-12-16T05:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18185\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-6\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18222\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-7\",\n  \"start\": \"2026-12-16T07:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18259\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-8\",\n  \"start\": \"2026-12-16T08:00:00Z\",\n  \"status\": \"success\",\n  \"rows\": 18296\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-9\",\n  \"start\": \"2026-12-16T09:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-10\",\n  \"start\": \"2026-12-16T10:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n },\n {\n  \"job\": \"hub_scans_hourly\",\n  \"run_id\": \"hq-11\",\n  \"start\": \"2026-12-16T11:00:00Z\",\n  \"status\": \"failed\",\n  \"error\": \"503 backendError\"\n }\n]",
+      "truncated": false,
+      "sha256": "20c439abbb625fd9",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-015",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "hub_scans_hourly failed 3 runs in a row (backendError)"
+      },
+      "source": "past_incidents",
+      "content": "No similar past incidents.",
+      "truncated": false,
+      "sha256": "4ddec463d96d653a",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-016",
+      "tool": "read_file",
+      "args": {
+        "path": "config/scheduled_query.yaml"
+      },
+      "source": "config/scheduled_query.yaml",
+      "content": "config/scheduled_query.yaml (lines 1-5 of 5)\n    1| name: hub_scans_hourly\n    2| location: asia-south1\n    3| schedule: every 1 hours\n    4| retries: 2\n    5| notification_email: [MASKED:EMAIL]",
+      "truncated": false,
+      "sha256": "7f99ba1f44cfd596",
+      "masked_items": [
+        "EMAIL"
+      ],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-017",
+      "tool": "get_lineage",
+      "args": {
+        "node": "asia-south1",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "source": "lineage",
+      "content": "Node 'asia-south1' not found. Known nodes: ['hub_scans_hourly', 'hub_throughput_dashboard', 'ops.hub_throughput', 'raw.hub_scan_events']",
+      "truncated": false,
+      "sha256": "3eb41b5baabd0ba2",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-018",
+      "tool": "get_lineage",
+      "args": {
+        "node": "hub_scans_hourly",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "source": "lineage",
+      "content": "Node: hub_scans_hourly {\"id\": \"hub_scans_hourly\", \"type\": \"scheduled_query\", \"location\": \"asia-south1\"}\nDOWNSTREAM (impacted by it): ops.hub_throughput(depth 1), hub_throughput_dashboard(depth 2)",
+      "truncated": false,
+      "sha256": "625fa809b38db2b3",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-019",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "dashboards/throughput.json"
+      },
+      "source": "git",
+      "content": "{\"title\": \"Hub throughput (hourly)\"}\n",
+      "truncated": false,
+      "sha256": "276df0fd7615e4ad",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-020",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "sql/hub_scans_hourly.sql"
+      },
+      "source": "git",
+      "content": "select hub_id, timestamp_trunc(scan_ts, hour) as hr, count(*) as scans\nfrom raw.hub_scan_events\ngroup by 1, 2\n",
+      "truncated": false,
+      "sha256": "5128e5283357392f",
+      "masked_items": [],
+      "injection_flags": []
+    },
+    {
+      "id": "EV-021",
+      "tool": "read_file",
+      "args": {
+        "path": "config/scheduled_query.yaml",
+        "max_lines": 400
+      },
+      "source": "config/scheduled_query.yaml",
+      "content": "config/scheduled_query.yaml (lines 1-5 of 5)\n    1| name: hub_scans_hourly\n    2| location: asia-south1\n    3| schedule: every 1 hours\n    4| retries: 2\n    5| notification_email: [MASKED:EMAIL]",
+      "truncated": false,
+      "sha256": "9ecc689fb556a6a4",
+      "masked_items": [
+        "EMAIL"
+      ],
+      "injection_flags": []
+    }
+  ],
+  "guardrails": {
+    "read_only": true,
+    "blocked_write_attempts": [],
+    "bundle_fingerprint": {
+      "before": "5b20a9a1f54780c9cbc4c1c2f51b37d112636626248dedae6c7669737e218594",
+      "after": "5b20a9a1f54780c9cbc4c1c2f51b37d112636626248dedae6c7669737e218594",
+      "unchanged": true
+    },
+    "untrusted_instruction_flags": [],
+    "secrets_masked": {
+      "EMAIL": 2
+    },
+    "citation_validation": {
+      "checked_refs": 33,
+      "valid_refs": 33,
+      "dropped_refs": [],
+      "removed_claims": [],
+      "notes": []
+    }
+  },
+  "recommendation": {
+    "action_type": "wait",
+    "summary": "Wait for GCP BigQuery regional storage backend mitigation in asia-south1 to complete, then re-run failed runs of hub_scans_hourly.",
+    "rationale": "The failure of hub_scans_hourly is caused by a regional GCP BigQuery storage backend incident in asia-south1 returning 503 backendError. Provider logs indicate mitigation is currently in progress, so code or configuration changes are unnecessary.",
+    "evidence": [
+      {
+        "id": "EV-006",
+        "quote": "Mitigation in progress, error rates decreasing. Next update 13:00 UTC.",
+        "verified": true
+      },
+      {
+        "id": "EV-003",
+        "quote": "\"error\": \"503 backendError\"",
+        "verified": true
+      }
+    ],
+    "changes": [],
+    "manual_steps": [
+      "Monitor GCP provider status for asia-south1 until BigQuery storage degradation is fully resolved.",
+      "Once provider status recovers, manually trigger or re-run the failed hub_scans_hourly runs (hq-9, hq-10, hq-11).",
+      "Verify that the downstream dashboard hub_throughput_dashboard receives fresh data and alert AL-9002 clears."
+    ],
+    "alternatives": [
+      {
+        "option": "Failover query execution location to another region (e.g. europe-west1)",
+        "pros": "Restores query processing immediately if outage is prolonged.",
+        "cons": "Requires dataset replication and cross-region infrastructure setup, which may introduce latency and costs."
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Re-running query jobs before GCP mitigation completes causes repeated 503 errors and quota consumption.",
+        "likelihood": "medium",
+        "mitigation": "Confirm provider status log indicates error rates have normalized in asia-south1 before initiating job re-runs."
+      }
+    ],
+    "impacted_components": [
+      "hub_scans_hourly",
+      "ops.hub_throughput",
+      "hub_throughput_dashboard",
+      "asia-south1"
+    ],
+    "validation_plan": {
+      "before_change": [
+        "Check provider_status.log to confirm GCP BigQuery asia-south1 incident status is resolved."
+      ],
+      "after_change": [
+        "Re-run hub_scans_hourly and check run_history for success status.",
+        "Verify hub_throughput_dashboard data freshness metric is under 3 hours."
+      ],
+      "success_criteria": [
+        "hub_scans_hourly completes with status success.",
+        "Looker alert AL-9002 is cleared."
+      ]
+    },
+    "rollback_plan": {
+      "steps": [
+        "No code or configuration changes to roll back."
+      ],
+      "rollback_if": "N/A",
+      "data_considerations": "Ensure query re-runs write idempotently to prevent duplicate rows in downstream tables."
+    },
+    "escalation": {
+      "needed": false,
+      "team": "Data Platform Ops",
+      "reason": "GCP provider mitigation is already underway."
+    },
+    "estimated_effort": "30-60 min wait for GCP provider resolution + 15 min manual verification",
+    "confidence": 0.7,
+    "open_questions": [
+      "Is the raw.hub_scan_events source dataset accessible without missing hourly data partitions?"
+    ],
+    "applied": false,
+    "status": "PROPOSED - NOT APPLIED - AWAITING HUMAN APPROVAL",
+    "validation_report": {
+      "edits_checked": 0,
+      "edits_valid": 0,
+      "dropped_edits": [],
+      "notes": [],
+      "complete": true
+    }
+  },
+  "approval_gate": {
+    "required": true,
+    "status": "AWAITING_HUMAN_REVIEW",
+    "applied": false,
+    "allowed_decisions": [
+      "approve",
+      "reject",
+      "send_back"
+    ],
+    "how_to_decide": [
+      "python approve.py INC-1006 --decision approve|reject|send_back --reviewer <name> --comment <text>",
+      "or open the review app: python serve.py"
+    ],
+    "decision_record": "approval.json (audit trail, bound to this package's SHA-256)",
+    "note": "The agent stops here whatever its confidence. Nothing is applied before - or by - the agent."
+  }
+}

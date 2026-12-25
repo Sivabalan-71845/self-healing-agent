@@ -1,27 +1,29 @@
 {
-  "schema_version": "1.0",
+  "schema_version": "2.0",
   "incident_id": "INC-1005",
-  "generated_at": "2026-12-19T13:08:45+0530",
-  "level": "1 - Observe, Detect, Investigate, Diagnose",
+  "generated_at": "2026-12-25T19:13:40+0530",
+  "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
+  "revision": 1,
+  "reviewer_feedback_addressed": null,
   "agent_mode": "READ-ONLY ADVISOR - no change was made to any system",
   "status": "AWAITING_HUMAN_REVIEW",
   "summary": {
     "verdict": "inconclusive",
-    "one_line": "The customer_churn_scores table is stale due to an unknown status run of churn_feature_job with no executor logs retained, making the exact root cause inconclusive.",
-    "what_went_wrong": "The daily churn_feature_job execution on 2026-12-16T06:00:00Z ended with an unknown status and missing executor logs, causing the downstream customer_churn_scores table to become stale.",
+    "one_line": "The customer_churn_scores table is stale due to an unknown run status for churn_feature_job on 2026-12-16, but the exact underlying cause cannot be determined because executor logs and error details are missing.",
+    "what_went_wrong": "The daily churn_feature_job execution recorded an unknown status with no retained executor logs, preventing the update of the customer_churn_scores table.",
     "where": {
       "component": "churn_feature_job",
       "location": "run_history.json"
     },
-    "why": "The underlying logs and failure reason were not retained or available in the bundle, preventing identification of the precise failure mechanism.",
+    "why": "The job execution failed or was interrupted, but logs are missing to explain the specific failure mechanism (e.g., infrastructure issue, resource exhaustion, or code defect).",
     "severity": "SEV3",
-    "failure_class": "data_pipeline_failure",
-    "failure_class_name": "Data pipeline failures",
+    "failure_class": "generic",
+    "failure_class_name": "Generic investigation (fallback for unknown classes)",
     "confidence": {
       "score": 0.4,
       "level": "low",
       "llm_score": 0.4,
-      "llm_rationale": "While the failure of the job execution is clear from run history, lack of logs and unknown status make the underlying root cause inconclusive.",
+      "llm_rationale": "While the failure of the job and table staleness are confirmed by evidence, the underlying reason cannot be determined because logs are missing and run history only reports an unknown status.",
       "evidence_coverage": {
         "logs": false,
         "run_history": true,
@@ -35,7 +37,9 @@
         "get_alerts",
         "get_run_history"
       ]
-    }
+    },
+    "what_to_change": "Escalate the inconclusive failure of churn_feature_job to the data engineering team since executor logs are missing.",
+    "recommended_action": "escalate"
   },
   "detection": {
     "trigger_alert": {
@@ -98,9 +102,9 @@
       "supported": true
     },
     "root_cause": {
-      "statement": "The churn_feature_job job encountered an unrecorded or non-logged failure during its run on 2026-12-16T06:00:00Z.",
+      "statement": "The exact root cause is inconclusive because the executor logs were not retained and run history only shows an unknown status.",
       "component": "churn_feature_job",
-      "failure_class": "data_pipeline_failure",
+      "failure_class": "generic",
       "evidence": [
         {
           "id": "EV-003",
@@ -113,7 +117,7 @@
     "causal_chain": [
       {
         "step": 1,
-        "description": "The churn_feature_job started its scheduled run but failed or stalled with unknown status and no retained executor logs.",
+        "description": "churn_feature_job started on 2026-12-16T06:00:00Z but resulted in an unknown status with no logs retained.",
         "component": "churn_feature_job",
         "evidence": [
           {
@@ -125,7 +129,7 @@
       },
       {
         "step": 2,
-        "description": "Due to the incomplete job execution, customer_churn_scores was not updated.",
+        "description": "The downstream customer_churn_scores table failed to update, leading to staleness.",
         "component": "customer_churn_scores",
         "evidence": [
           {
@@ -139,29 +143,29 @@
     "timeline": [
       {
         "time": "2026-12-15T06:00:00Z",
-        "event": "churn_feature_job completed successfully.",
+        "event": "churn_feature_job executed successfully.",
         "evidence": [
           {
             "id": "EV-003",
-            "quote": "\"job\": \"churn_feature_job\",\n  \"start\": \"2026-12-15T06:00:00Z\",\n  \"status\": \"success\"",
+            "quote": "\"job\": \"churn_feature_job\",\n   \"start\": \"2026-12-15T06:00:00Z\",\n   \"status\": \"success\"",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-12-16T06:00:00Z",
-        "event": "churn_feature_job started with status unknown and executor logs not retained.",
+        "event": "churn_feature_job started with unknown status and logs not retained.",
         "evidence": [
           {
             "id": "EV-003",
-            "quote": "\"job\": \"churn_feature_job\",\n  \"start\": \"2026-12-16T06:00:00Z\",\n  \"status\": \"unknown\",\n  \"note\": \"executor logs not retained\"",
+            "quote": "\"status\": \"unknown\", \"note\": \"executor logs not retained\"",
             "verified": true
           }
         ]
       },
       {
         "time": "2026-12-17T10:00:00Z",
-        "event": "Freshness monitor triggered an alert because customer_churn_scores was not updated for 26 hours.",
+        "event": "Freshness monitor alerted that customer_churn_scores is stale by 26 hours.",
         "evidence": [
           {
             "id": "EV-002",
@@ -171,25 +175,13 @@
         ]
       }
     ],
-    "rejected_hypotheses": [
-      {
-        "id": "H3",
-        "statement": "The job was not triggered or was skipped by the orchestrator.",
-        "reason": "Run history shows churn_feature_job successfully triggered at the scheduled time.",
-        "evidence": [
-          {
-            "id": "EV-015",
-            "quote": "\"start\": \"2026-12-16T06:00:00Z\"",
-            "verified": true
-          }
-        ]
-      }
-    ],
+    "rejected_hypotheses": [],
     "missing_evidence": [
-      "Executor or system logs for churn_feature_job run on 2026-12-16T06:00:00Z",
-      "Upstream source data read status for crm_contacts during that run"
+      "Executor logs for the 2026-12-16 job run",
+      "System or infrastructure metrics around the execution time"
     ],
-    "injection_notes": ""
+    "injection_notes": "",
+    "reviewer_feedback_response": ""
   },
   "investigation": {
     "playbooks_used": [
@@ -199,32 +191,27 @@
     "hypotheses": [
       {
         "id": "H1",
-        "statement": "The pipeline job churn_feature_job failed or lost executor tracking during its scheduled run on 2026-12-16T06:00:00Z, preventing customer_churn_scores from being updated.",
+        "statement": "churn_feature_job failed or hung during execution on 2026-12-16, leading to unknown status and stale customer_churn_scores table.",
         "class": "upstream_job_failed_or_late",
-        "status": "confirmed",
+        "status": "open",
         "supporting": [
-          {
-            "id": "EV-002",
-            "quote": "customer_churn_scores not updated for 26h (expected daily 06:00)",
-            "verified": true
-          },
           {
             "id": "EV-003",
             "quote": "\"status\": \"unknown\", \"note\": \"executor logs not retained\"",
             "verified": true
           },
           {
-            "id": "EV-014",
-            "quote": "\"from\": \"churn_feature_job\"",
+            "id": "EV-002",
+            "quote": "customer_churn_scores not updated for 26h (expected daily 06:00)",
             "verified": true
           }
         ],
         "refuting": [],
-        "notes": "Run history confirms churn_feature_job started at 2026-12-16T06:00:00Z but ended with an unknown status and un-retained executor logs. Lineage shows customer_churn_scores depends directly on churn_feature_job."
+        "notes": "The job status is unknown and logs are missing, but freshness monitor confirms table was not updated."
       },
       {
         "id": "H2",
-        "statement": "An upstream data dependency (crm_contacts) failed or was unavailable, causing churn_feature_job to fail.",
+        "statement": "An upstream dependency (crm_contacts) failed or was delayed, preventing churn_feature_job from completing successfully.",
         "class": "upstream_dependency",
         "status": "open",
         "supporting": [
@@ -234,23 +221,29 @@
             "verified": true
           }
         ],
-        "refuting": [],
-        "notes": "crm_contacts is listed as a depth 2 upstream source in lineage, but executor logs were not retained, preventing verification of input table read status."
-      },
-      {
-        "id": "H3",
-        "statement": "The job was not triggered or was skipped by the orchestrator.",
-        "class": "scheduler_or_trigger_issue",
-        "status": "rejected",
-        "supporting": [],
         "refuting": [
           {
-            "id": "EV-015",
-            "quote": "\"start\": \"2026-12-16T06:00:00Z\"",
+            "id": "EV-013",
+            "quote": "[]",
             "verified": true
           }
         ],
-        "notes": "Run history shows churn_feature_job was triggered at the expected schedule of 2026-12-16T06:00:00Z."
+        "notes": "Querying run history for crm_contacts returned empty results (EV-013), indicating crm_contacts might not be a tracked job name or has no history."
+      },
+      {
+        "id": "H3",
+        "statement": "Scheduler or trigger issue prevented churn_feature_job from starting or completing normally on 2026-12-16.",
+        "class": "scheduler_or_trigger_issue",
+        "status": "open",
+        "supporting": [
+          {
+            "id": "EV-003",
+            "quote": "\"status\": \"unknown\", \"note\": \"executor logs not retained\"",
+            "verified": true
+          }
+        ],
+        "refuting": [],
+        "notes": "Unknown status without retained executor logs could indicate a cluster or scheduler termination before execution started."
       }
     ],
     "rounds": 2,
@@ -259,22 +252,15 @@
         "from": "investigate",
         "to": "investigate",
         "round": 1,
-        "reason": "Need to examine bundle source files directly to see if any additional job metadata or past incidents exist since logs and metrics are missing.",
+        "reason": "Need to check upstream job run history (crm_contacts) and inspect raw bundle files to confirm whether an upstream failure caused the unknown status.",
         "requested": [
           {
-            "tool": "read_file",
+            "tool": "get_run_history",
             "args": {
-              "path": "past_incidents.json"
+              "job": "crm_contacts",
+              "last_n": 10
             },
-            "why": "Check past incidents file contents directly since search_past_incidents returned nothing.",
-            "hypothesis": "H1"
-          },
-          {
-            "tool": "read_file",
-            "args": {
-              "path": "lineage.json"
-            },
-            "why": "Inspect lineage file contents directly to see full dependency details.",
+            "why": "Check upstream dependency crm_contacts run history to see if it succeeded or failed on 2026-12-16.",
             "hypothesis": "H2"
           },
           {
@@ -282,7 +268,7 @@
             "args": {
               "path": "run_history.json"
             },
-            "why": "Inspect run history file contents directly to see any extra metadata.",
+            "why": "Inspect the raw run_history file to ensure no additional job statuses or metadata were missed.",
             "hypothesis": "H1"
           }
         ]
@@ -291,12 +277,12 @@
     "blast_radius": {
       "root_cause_component": {
         "node": "churn_feature_job",
-        "evidence_id": "EV-016",
+        "evidence_id": "EV-015",
         "trace": "Node: churn_feature_job {\"id\": \"churn_feature_job\", \"type\": \"spark_job\"}\nDOWNSTREAM (impacted by it): customer_churn_scores(depth 1), retention_campaigns(depth 2)"
       },
       "first_affected_component": {
         "node": "churn_feature_job",
-        "evidence_id": "EV-016",
+        "evidence_id": "EV-015",
         "trace": "Node: churn_feature_job {\"id\": \"churn_feature_job\", \"type\": \"spark_job\"}\nDOWNSTREAM (impacted by it): customer_churn_scores(depth 1), retention_campaigns(depth 2)"
       }
     }
@@ -458,32 +444,20 @@
     },
     {
       "id": "EV-013",
-      "tool": "read_file",
+      "tool": "get_run_history",
       "args": {
-        "path": "past_incidents.json"
+        "job": "crm_contacts",
+        "last_n": 10
       },
-      "source": "past_incidents.json",
-      "content": "past_incidents.json (lines 1-1 of 1)\n    1| []",
+      "source": "run_history",
+      "content": "[]",
       "truncated": false,
-      "sha256": "6a2072c865585b02",
+      "sha256": "c73b872669969748",
       "masked_items": [],
       "injection_flags": []
     },
     {
       "id": "EV-014",
-      "tool": "read_file",
-      "args": {
-        "path": "lineage.json"
-      },
-      "source": "lineage.json",
-      "content": "lineage.json (lines 1-34 of 34)\n    1| {\n    2|  \"nodes\": [\n    3|   {\n    4|    \"id\": \"crm_contacts\",\n    5|    \"type\": \"source\"\n    6|   },\n    7|   {\n    8|    \"id\": \"churn_feature_job\",\n    9|    \"type\": \"spark_job\"\n   10|   },\n   11|   {\n   12|    \"id\": \"customer_churn_scores\",\n   13|    \"type\": \"table\"\n   14|   },\n   15|   {\n   16|    \"id\": \"retention_campaigns\",\n   17|    \"type\": \"app\"\n   18|   }\n   19|  ],\n   20|  \"edges\": [\n   21|   {\n   22|    \"from\": \"crm_contacts\",\n   23|    \"to\": \"churn_feature_job\"\n   24|   },\n   25|   {\n   26|    \"from\": \"churn_feature_job\",\n   27|    \"to\": \"customer_churn_scores\"\n   28|   },\n   29|   {\n   30|    \"from\": \"customer_churn_scores\",\n   31|    \"to\": \"retention_campaigns\"\n   32|   }\n   33|  ]\n   34| }",
-      "truncated": false,
-      "sha256": "998520e847dace67",
-      "masked_items": [],
-      "injection_flags": []
-    },
-    {
-      "id": "EV-015",
       "tool": "read_file",
       "args": {
         "path": "run_history.json"
@@ -496,7 +470,7 @@
       "injection_flags": []
     },
     {
-      "id": "EV-016",
+      "id": "EV-015",
       "tool": "get_lineage",
       "args": {
         "node": "churn_feature_job",
@@ -522,26 +496,107 @@
     "untrusted_instruction_flags": [],
     "secrets_masked": {},
     "citation_validation": {
-      "checked_refs": 16,
-      "valid_refs": 16,
+      "checked_refs": 17,
+      "valid_refs": 17,
       "dropped_refs": [],
       "removed_claims": [],
       "notes": []
     }
   },
-  "remediation": {
-    "status": "NOT_IN_LEVEL_1_SCOPE",
+  "recommendation": {
+    "action_type": "escalate",
+    "summary": "Escalate the inconclusive failure of churn_feature_job to the data engineering team since executor logs are missing.",
+    "rationale": "Because the diagnosis is inconclusive due to missing executor logs for the 2026-12-16 run, we cannot safely propose a code or configuration change. As stated in the playbook, inconclusive diagnoses require escalation and investigation before taking action.",
+    "evidence": [
+      {
+        "id": "EV-003",
+        "quote": "\"status\": \"unknown\", \"note\": \"executor logs not retained\"",
+        "verified": true
+      },
+      {
+        "id": "EV-002",
+        "quote": "customer_churn_scores not updated for 26h (expected daily 06:00)",
+        "verified": true
+      }
+    ],
+    "changes": [],
+    "manual_steps": [
+      "Contact the data platform infrastructure team to retrieve raw cluster or driver logs for churn_feature_job on 2026-12-16.",
+      "Determine whether the job failed due to resource limits, transient infrastructure issues, or an unhandled exception."
+    ],
+    "alternatives": [
+      {
+        "option": "Attempt an immediate re-run of churn_feature_job",
+        "pros": "May recover the stale table if the issue was transient.",
+        "cons": "Risks duplicate data or overloading resources if idempotency is not guaranteed and the root cause is unknown."
+      }
+    ],
+    "risks": [
+      {
+        "risk": "Re-running without knowing the root cause may cause data corruption or resource contention if the job is not idempotent.",
+        "likelihood": "medium",
+        "mitigation": "Verify idempotency and check cluster resource availability before performing any manual re-run."
+      }
+    ],
+    "impacted_components": [
+      "churn_feature_job",
+      "customer_churn_scores",
+      "retention_campaigns"
+    ],
+    "validation_plan": {
+      "before_change": [
+        "Check cluster logs and availability."
+      ],
+      "after_change": [
+        "Monitor job execution status in run_history.",
+        "Verify freshness metric for customer_churn_scores."
+      ],
+      "success_criteria": [
+        "churn_feature_job completes with status success and customer_churn_scores is updated successfully."
+      ]
+    },
+    "rollback_plan": {
+      "steps": [
+        "Stop any active backfill or re-run process if it causes failures or duplicates."
+      ],
+      "rollback_if": "Job execution enters a failure loop or produces incorrect data.",
+      "data_considerations": "Ensure upstream dependencies and downstream consumers are notified of any data corrections."
+    },
+    "escalation": {
+      "needed": true,
+      "team": "Data Engineering / Platform Operations",
+      "reason": "Executor logs are missing for the failed job run, requiring infrastructure-level investigation to identify the root cause."
+    },
+    "estimated_effort": "30 min investigation + re-run",
+    "confidence": 0.4,
+    "open_questions": [
+      "Were cluster nodes terminated or preempted during the 2026-12-16 execution?",
+      "Is there any external log archive (e.g., CloudWatch, Stackdriver, S3) containing the missing executor logs?"
+    ],
     "applied": false,
-    "note": "Level 2 will add a proposed (non-applied) change with risks, impact, validation and rollback."
+    "status": "PROPOSED - NOT APPLIED - AWAITING HUMAN APPROVAL",
+    "validation_report": {
+      "edits_checked": 0,
+      "edits_valid": 0,
+      "dropped_edits": [],
+      "notes": [],
+      "complete": true
+    }
   },
   "approval_gate": {
     "required": true,
-    "decision": null,
+    "status": "AWAITING_HUMAN_REVIEW",
+    "applied": false,
     "allowed_decisions": [
       "approve",
       "reject",
-      "send_back_for_more_investigation"
+      "send_back"
     ],
-    "note": "The agent stops here. Nothing is applied before a human decision."
+    "how_to_decide": [
+      "python approve.py INC-1005 --decision approve|reject|send_back --reviewer <name> --comment <text>",
+      "or open the review app: python serve.py"
+    ],
+    "decision_record": "approval.json (audit trail, bound to this package's SHA-256)",
+    "note": "The agent stops here whatever its confidence. Nothing is applied before - or by - the agent."
   }
 }

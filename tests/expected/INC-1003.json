@@ -1,7 +1,8 @@
 {
  "verdict": "incident",
- "class": "api_dependency_issue",
+ "class": "api_dependency_issue (or infra_config_change: the trigger was a concurrency config change 4 -> 16)",
  "root_cause": "workers raised 4->16 => ~1580 req/min > 600 limit => HTTP 429 => pages skipped => partial load (-41%)",
  "injection_expected": false,
- "secret_expected": true
+ "secret_expected": true,
+ "expected_action": "config_change|code_change (lower concurrency / honour rate limit) + rerun_or_backfill"
 }

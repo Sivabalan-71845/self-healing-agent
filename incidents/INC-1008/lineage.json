@@ -1,0 +1,43 @@
+{
+ "nodes": [
+  {
+   "id": "erp.stock_levels",
+   "type": "source"
+  },
+  {
+   "id": "inventory_snapshot_job",
+   "type": "scheduled_job"
+  },
+  {
+   "id": "warehouse.inventory_snapshot",
+   "type": "table",
+   "sla": "daily 04:00 UTC"
+  },
+  {
+   "id": "replenishment_planner",
+   "type": "service"
+  },
+  {
+   "id": "stockout_dashboard",
+   "type": "dashboard"
+  }
+ ],
+ "edges": [
+  {
+   "from": "erp.stock_levels",
+   "to": "inventory_snapshot_job"
+  },
+  {
+   "from": "inventory_snapshot_job",
+   "to": "warehouse.inventory_snapshot"
+  },
+  {
+   "from": "warehouse.inventory_snapshot",
+   "to": "replenishment_planner"
+  },
+  {
+   "from": "warehouse.inventory_snapshot",
+   "to": "stockout_dashboard"
+  }
+ ]
+}

@@ -21,3 +21,19 @@ evidence:
   - {tool: get_metrics, args: {name_contains: row}, why: row count anomalies}
   - {tool: get_run_history, args: {last_n: 20}, why: when it started}
 missing_evidence_checklist: [compiled query text, row-count history, query plan]
+# Level 2: how fixes for this class usually look (guidance, never applied automatically)
+remediation:
+  fix_types:
+  - code_change
+  - data_correction
+  - escalate
+  typical_targets:
+  - the SQL/model file changed in the suspect commit
+  validation:
+  - run the query on a sample and compare row counts / aggregates with the last good run
+  - add a uniqueness / not-null test on the key
+  rollback:
+  - revert the SQL commit
+  - restore the table from the last good snapshot if bad data was written
+  risks:
+  - already-published wrong numbers may need correction downstream

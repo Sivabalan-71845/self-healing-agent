@@ -1,0 +1,8 @@
+[
+ {
+  "id": "PI-0310",
+  "title": "Regional BigQuery errors",
+  "root_cause": "provider incident in one region; jobs re-run after recovery",
+  "class": "gcp_service_issue"
+ }
+]

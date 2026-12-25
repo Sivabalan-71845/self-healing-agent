@@ -1,1 +1,1 @@
-"""Self-Healing Platform - Incident Intelligence Agent (Level 1: Observe -> Detect -> Investigate -> Diagnose)."""
+"""Self-Healing Platform agent: Observe -> Detect -> Investigate -> Diagnose (Level 1) -> Recommend -> Approval gate (Level 2)."""

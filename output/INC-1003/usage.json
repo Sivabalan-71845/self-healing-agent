@@ -10,17 +10,17 @@
   ],
   "temperature": 0,
   "seed": 42,
-  "llm_calls": 3,
-  "llm_calls_from_cache": 3,
-  "input_tokens": 19153,
-  "output_tokens": 3648,
+  "llm_calls": 4,
+  "llm_calls_from_cache": 4,
+  "input_tokens": 28553,
+  "output_tokens": 4924,
   "thinking_tokens": 0,
-  "total_tokens": 22801,
-  "tool_calls": 18,
+  "total_tokens": 33477,
+  "tool_calls": 20,
   "investigation_rounds": 1,
   "loops": 0,
-  "wall_clock_seconds": 0.5,
-  "llm_seconds_original": 13.4,
+  "wall_clock_seconds": 0.3,
+  "llm_seconds_original": 17.9,
   "per_call": [
     {
       "model_version": "gemini-3.5-flash-lite",
@@ -35,31 +35,43 @@
     },
     {
       "model_version": "gemini-3.5-flash-lite",
-      "input_tokens": 7632,
-      "output_tokens": 804,
+      "input_tokens": 7664,
+      "output_tokens": 1013,
       "thinking_tokens": 0,
-      "total_tokens": 8436,
+      "total_tokens": 8677,
       "model": "gemini-3.5-flash-lite",
       "step": "investigate_r1",
       "cached": true,
-      "seconds": 3.96
+      "seconds": 3.81
     },
     {
       "model_version": "gemini-3.5-flash-lite",
-      "input_tokens": 8754,
-      "output_tokens": 2303,
+      "input_tokens": 9020,
+      "output_tokens": 2428,
       "thinking_tokens": 0,
-      "total_tokens": 11057,
+      "total_tokens": 11448,
       "model": "gemini-3.5-flash-lite",
       "step": "diagnose_0",
       "cached": true,
-      "seconds": 6.43
+      "seconds": 6.08
+    },
+    {
+      "model_version": "gemini-3.5-flash-lite",
+      "input_tokens": 9102,
+      "output_tokens": 942,
+      "thinking_tokens": 0,
+      "total_tokens": 10044,
+      "model": "gemini-3.5-flash-lite",
+      "step": "recommend",
+      "cached": true,
+      "seconds": 5.01
     }
   ],
   "prompt_file_sha256": {
     "detect.txt": "6aa7c79dcccfd4ea",
-    "diagnose.txt": "0f01d819ae06bc84",
-    "investigate.txt": "af030e599346c75f",
+    "diagnose.txt": "1f6aada57b90e2d0",
+    "investigate.txt": "cacb1055d1108685",
+    "recommend.txt": "f6763b38d7795c1b",
     "system.txt": "11ba138cf20334ae"
   },
   "external_services": [

@@ -1,0 +1,36 @@
+{
+ "nodes": [
+  {
+   "id": "raw.hub_scan_events",
+   "type": "bq_table"
+  },
+  {
+   "id": "hub_scans_hourly",
+   "type": "scheduled_query",
+   "location": "asia-south1"
+  },
+  {
+   "id": "ops.hub_throughput",
+   "type": "bq_table"
+  },
+  {
+   "id": "hub_throughput_dashboard",
+   "type": "dashboard",
+   "consumers": "hub managers"
+  }
+ ],
+ "edges": [
+  {
+   "from": "raw.hub_scan_events",
+   "to": "hub_scans_hourly"
+  },
+  {
+   "from": "hub_scans_hourly",
+   "to": "ops.hub_throughput"
+  },
+  {
+   "from": "ops.hub_throughput",
+   "to": "hub_throughput_dashboard"
+  }
+ ]
+}

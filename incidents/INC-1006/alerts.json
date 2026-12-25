@@ -1,0 +1,30 @@
+[
+ {
+  "id": "AL-9001",
+  "trigger": true,
+  "ts": "2026-12-16T11:05:00Z",
+  "source": "cloud_monitoring",
+  "component": "hub_scans_hourly",
+  "name": "Scheduled query failing",
+  "message": "hub_scans_hourly failed 3 runs in a row (backendError)",
+  "severity": "high"
+ },
+ {
+  "id": "AL-9002",
+  "ts": "2026-12-16T11:30:00Z",
+  "source": "looker",
+  "component": "hub_throughput_dashboard",
+  "name": "Dashboard data stale",
+  "message": "hub_throughput_dashboard data older than 3h",
+  "severity": "medium"
+ },
+ {
+  "id": "AL-9003",
+  "ts": "2026-12-16T10:12:00Z",
+  "source": "node_exporter",
+  "component": "ci-runner-2",
+  "name": "Disk usage high",
+  "message": "disk 81% on ci-runner-2",
+  "severity": "low"
+ }
+]

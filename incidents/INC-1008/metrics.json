@@ -1,0 +1,32 @@
+[
+ {
+  "metric": "hours_since_update",
+  "component": "warehouse.inventory_snapshot",
+  "ts": "2026-12-13T04:00:00Z",
+  "value": 1
+ },
+ {
+  "metric": "hours_since_update",
+  "component": "warehouse.inventory_snapshot",
+  "ts": "2026-12-14T04:00:00Z",
+  "value": 1
+ },
+ {
+  "metric": "hours_since_update",
+  "component": "warehouse.inventory_snapshot",
+  "ts": "2026-12-15T04:00:00Z",
+  "value": 25
+ },
+ {
+  "metric": "hours_since_update",
+  "component": "warehouse.inventory_snapshot",
+  "ts": "2026-12-16T04:00:00Z",
+  "value": 49
+ },
+ {
+  "metric": "hours_since_update",
+  "component": "warehouse.inventory_snapshot",
+  "ts": "2026-12-17T04:00:00Z",
+  "value": 73
+ }
+]

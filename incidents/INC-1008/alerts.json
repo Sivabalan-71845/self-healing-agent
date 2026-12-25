@@ -1,0 +1,21 @@
+[
+ {
+  "id": "FR-31",
+  "trigger": true,
+  "ts": "2026-12-17T04:00:00Z",
+  "source": "freshness_monitor",
+  "component": "warehouse.inventory_snapshot",
+  "name": "Table freshness SLA breached",
+  "message": "warehouse.inventory_snapshot last updated 2026-12-14T03:05Z; expected daily by 04:00 UTC",
+  "severity": "high"
+ },
+ {
+  "id": "FR-32",
+  "ts": "2026-12-17T05:00:00Z",
+  "source": "planner",
+  "component": "replenishment_planner",
+  "name": "Planner used stale stock data",
+  "message": "replenishment_planner input older than 72h",
+  "severity": "high"
+ }
+]

@@ -23,11 +23,16 @@ llm:
 
 agent:
   max_investigation_rounds: 3   # loops investigate <-> evaluate (and diagnose -> investigate)
-  max_tool_calls: 40            # hard budget per incident
+  max_tool_calls: 45            # hard budget per incident
   max_tool_calls_per_round: 10
   wall_clock_limit_s: 900       # 15 minutes (Rule 9)
   evidence_char_limit: 3500     # max chars of one tool result kept as evidence
   prompt_evidence_char_limit: 60000  # max total evidence chars sent in one prompt
+
+remediation:                    # Level 2 (advice only - nothing is ever applied)
+  min_diagnosis_confidence_for_patch: 0.45   # below this the agent escalates instead of proposing a change
+  max_target_files: 4
+  target_char_limit: 6000
 
 confidence:                     # code-side calibration (see agent/validator.py)
   high: 0.75

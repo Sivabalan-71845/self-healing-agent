@@ -1,0 +1,532 @@
+{
+  "incident_id": "INC-1008",
+  "steps": [
+    {
+      "n": 1,
+      "t_s": 0.0,
+      "kind": "stage",
+      "message": "OBSERVE: collecting baseline read-only evidence"
+    },
+    {
+      "n": 2,
+      "t_s": 0.26,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "baseline observation",
+      "chars": 355,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 3,
+      "t_s": 0.51,
+      "kind": "tool_call",
+      "message": "get_alerts -> EV-002",
+      "tool": "get_alerts",
+      "args": {},
+      "evidence_id": "EV-002",
+      "reason": "baseline observation",
+      "chars": 567,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 4,
+      "t_s": 0.76,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-003",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 25
+      },
+      "evidence_id": "EV-003",
+      "reason": "baseline observation",
+      "chars": 828,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 5,
+      "t_s": 1.01,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "baseline observation",
+      "chars": 670,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 6,
+      "t_s": 1.27,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-005",
+      "tool": "get_lineage",
+      "args": {
+        "node": "warehouse.inventory_snapshot",
+        "direction": "both",
+        "depth": 4
+      },
+      "evidence_id": "EV-005",
+      "reason": "dependency trace of alerting component",
+      "chars": 290,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 7,
+      "t_s": 1.52,
+      "kind": "stage",
+      "message": "DETECT: real incident vs false alarm, class, severity"
+    },
+    {
+      "n": 8,
+      "t_s": 1.77,
+      "kind": "detect_result",
+      "message": "incident=True class=data_pipeline_failure severity=SEV2 first=inventory_snapshot_job"
+    },
+    {
+      "n": 9,
+      "t_s": 2.02,
+      "kind": "playbooks",
+      "message": "selected playbooks: ['data_pipeline_failure', 'data_quality_source', 'infra_config_change', 'generic']",
+      "playbooks": [
+        "data_pipeline_failure",
+        "data_quality_source",
+        "infra_config_change",
+        "generic"
+      ]
+    },
+    {
+      "n": 10,
+      "t_s": 2.27,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-006",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 30
+      },
+      "evidence_id": "EV-006",
+      "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
+      "chars": 828,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 11,
+      "t_s": 2.52,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-007",
+      "tool": "get_lineage",
+      "args": {
+        "node": "inventory_snapshot_job",
+        "direction": "upstream",
+        "depth": 4
+      },
+      "evidence_id": "EV-007",
+      "reason": "playbook: [data_pipeline_failure] find upstream producers",
+      "chars": 138,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 12,
+      "t_s": 2.78,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-008",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|timeout|killed|retry|exception"
+      },
+      "evidence_id": "EV-008",
+      "reason": "playbook: [data_pipeline_failure] job errors",
+      "chars": 72,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 13,
+      "t_s": 3.17,
+      "kind": "tool_call",
+      "message": "git_log -> EV-009",
+      "tool": "git_log",
+      "args": {
+        "max_count": 15
+      },
+      "evidence_id": "EV-009",
+      "reason": "playbook: [data_pipeline_failure] recent changes to DAG/job code",
+      "chars": 444,
+      "ms": 136,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 14,
+      "t_s": 3.42,
+      "kind": "tool_call",
+      "message": "get_metrics -> EV-004",
+      "tool": "get_metrics",
+      "args": {},
+      "evidence_id": "EV-004",
+      "reason": "playbook: [data_quality_source] volume/null/freshness metrics",
+      "chars": 670,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 15,
+      "t_s": 3.67,
+      "kind": "tool_call",
+      "message": "list_bundle -> EV-001",
+      "tool": "list_bundle",
+      "args": {},
+      "evidence_id": "EV-001",
+      "reason": "playbook: [data_quality_source] find source data samples",
+      "chars": 355,
+      "ms": 3,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 16,
+      "t_s": 3.93,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-010",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "null|duplicate|invalid|check|expect|quality|empty|rows"
+      },
+      "evidence_id": "EV-010",
+      "reason": "playbook: [data_quality_source] DQ failures",
+      "chars": 206,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 17,
+      "t_s": 4.18,
+      "kind": "tool_call",
+      "message": "get_run_history -> EV-011",
+      "tool": "get_run_history",
+      "args": {
+        "last_n": 20
+      },
+      "evidence_id": "EV-011",
+      "reason": "playbook: [data_quality_source] row counts over time",
+      "chars": 828,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 18,
+      "t_s": 4.6,
+      "kind": "tool_call",
+      "message": "git_log -> EV-012",
+      "tool": "git_log",
+      "args": {
+        "max_count": 20
+      },
+      "evidence_id": "EV-012",
+      "reason": "playbook: [infra_config_change] change timeline",
+      "chars": 444,
+      "ms": 167,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 19,
+      "t_s": 4.85,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-013",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "config|setting|env|version|deploy|missing|invalid"
+      },
+      "evidence_id": "EV-013",
+      "reason": "playbook: [infra_config_change] config errors",
+      "chars": 294,
+      "ms": 4,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 20,
+      "t_s": 5.11,
+      "kind": "tool_call",
+      "message": "search_logs -> EV-014",
+      "tool": "search_logs",
+      "args": {
+        "pattern": "error|fail|exception|denied|timeout|warn"
+      },
+      "evidence_id": "EV-014",
+      "reason": "playbook: [generic] any errors",
+      "chars": 395,
+      "ms": 9,
+      "masked": [],
+      "injection_flags": 1
+    },
+    {
+      "n": 21,
+      "t_s": 5.37,
+      "kind": "tool_call",
+      "message": "search_past_incidents -> EV-015",
+      "tool": "search_past_incidents",
+      "args": {
+        "query": "warehouse.inventory_snapshot last updated 2026-12-14T03:05Z; expected daily by 04:00 UTC"
+      },
+      "evidence_id": "EV-015",
+      "reason": "playbook: [generic] similar history",
+      "chars": 28,
+      "ms": 0,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 22,
+      "t_s": 5.62,
+      "kind": "stage",
+      "message": "INVESTIGATE round 1"
+    },
+    {
+      "n": 23,
+      "t_s": 5.87,
+      "kind": "hypothesis_opened",
+      "message": "H1: A recent config change in schedules.yaml modified the schedule of inventory_snapshot_job, causing it to stop running daily.",
+      "hypothesis": "H1",
+      "round": 1,
+      "status": "confirmed"
+    },
+    {
+      "n": 24,
+      "t_s": 6.12,
+      "kind": "hypothesis_confirmed",
+      "message": "H1 confirmed: git log shows config/schedules.yaml was modified, and scheduler log indicates the next run is pushed to December 20th instead of daily.",
+      "hypothesis": "H1",
+      "round": 1,
+      "evidence": [
+        "EV-009",
+        "EV-013"
+      ]
+    },
+    {
+      "n": 25,
+      "t_s": 6.37,
+      "kind": "hypothesis_opened",
+      "message": "H2: An upstream database failure or missing source data prevented the inventory snapshot job from executing.",
+      "hypothesis": "H2",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 26,
+      "t_s": 6.62,
+      "kind": "hypothesis_rejected",
+      "message": "H2 rejected: Run history shows no failures, only a complete lack of execution attempts due to scheduling changes.",
+      "hypothesis": "H2",
+      "round": 1,
+      "evidence": [
+        "EV-003",
+        "EV-010"
+      ]
+    },
+    {
+      "n": 27,
+      "t_s": 6.87,
+      "kind": "hypothesis_opened",
+      "message": "H3: Resource exhaustion or out-of-memory errors caused the job runner to kill the inventory snapshot job.",
+      "hypothesis": "H3",
+      "round": 1,
+      "status": "rejected"
+    },
+    {
+      "n": 28,
+      "t_s": 7.12,
+      "kind": "hypothesis_rejected",
+      "message": "H3 rejected: Logs show zero error or failure messages regarding resource limits.",
+      "hypothesis": "H3",
+      "round": 1,
+      "evidence": [
+        "EV-008"
+      ]
+    },
+    {
+      "n": 29,
+      "t_s": 7.37,
+      "kind": "LOOP",
+      "message": "investigate -> investigate (round 1): Need to view the exact diff of config/schedules.yaml to confirm how the job schedule was modified."
+    },
+    {
+      "n": 30,
+      "t_s": 7.76,
+      "kind": "tool_call",
+      "message": "git_show -> EV-016",
+      "tool": "git_show",
+      "args": {
+        "rev": "f4004ec87648263bf89b3a2483d5f6a87b1bd926"
+      },
+      "evidence_id": "EV-016",
+      "reason": "H1: Inspect the exact diff of the config/schedules.yaml change to confirm how the inventory_snapshot_job schedule was altered.",
+      "chars": 641,
+      "ms": 140,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 31,
+      "t_s": 8.02,
+      "kind": "stage",
+      "message": "INVESTIGATE round 2"
+    },
+    {
+      "n": 32,
+      "t_s": 8.27,
+      "kind": "investigate_done",
+      "message": "evidence judged sufficient: The root cause is definitively confirmed by git diff (EV-016) showing the schedule change and scheduler log (EV-013) showing the next scheduled run postponed to December 20th. No further tool calls are required."
+    },
+    {
+      "n": 33,
+      "t_s": 8.52,
+      "kind": "stage",
+      "message": "DIAGNOSE: root cause analysis"
+    },
+    {
+      "n": 34,
+      "t_s": 8.77,
+      "kind": "stage",
+      "message": "VALIDATE: checking every citation in code"
+    },
+    {
+      "n": 35,
+      "t_s": 9.03,
+      "kind": "validator",
+      "message": "22/22 citations verified, 0 claims removed, confidence=medium"
+    },
+    {
+      "n": 36,
+      "t_s": 9.28,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-017",
+      "tool": "get_lineage",
+      "args": {
+        "node": "config/schedules.yaml",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-017",
+      "reason": "blast radius of root_cause_component",
+      "chars": 178,
+      "ms": 1,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 37,
+      "t_s": 9.53,
+      "kind": "tool_call",
+      "message": "get_lineage -> EV-018",
+      "tool": "get_lineage",
+      "args": {
+        "node": "inventory_snapshot_job",
+        "direction": "downstream",
+        "depth": 6
+      },
+      "evidence_id": "EV-018",
+      "reason": "blast radius of first_affected_component",
+      "chars": 214,
+      "ms": 2,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 38,
+      "t_s": 9.79,
+      "kind": "stage",
+      "message": "RECOMMEND: proposing a minimal, non-applied remediation"
+    },
+    {
+      "n": 39,
+      "t_s": 10.49,
+      "kind": "tool_call",
+      "message": "git_show -> EV-019",
+      "tool": "git_show",
+      "args": {
+        "rev": "HEAD",
+        "path": "config/schedules.yaml"
+      },
+      "evidence_id": "EV-019",
+      "reason": "read current content of remediation target",
+      "chars": 173,
+      "ms": 142,
+      "masked": [],
+      "injection_flags": 0
+    },
+    {
+      "n": 40,
+      "t_s": 10.74,
+      "kind": "tool_call",
+      "message": "read_file -> EV-020",
+      "tool": "read_file",
+      "args": {
+        "path": "config/warehouse_db.yaml",
+        "max_lines": 400
+      },
+      "evidence_id": "EV-020",
+      "reason": "read current content of remediation target",
+      "chars": 144,
+      "ms": 1,
+      "masked": [
+        "SECRET_VALUE"
+      ],
+      "injection_flags": 0
+    },
+    {
+      "n": 41,
+      "t_s": 10.99,
+      "kind": "targets",
+      "message": "remediation target files: ['config/schedules.yaml', 'config/warehouse_db.yaml']"
+    },
+    {
+      "n": 42,
+      "t_s": 11.25,
+      "kind": "remediation_validator",
+      "message": "action=config_change edits verified 1/1, dropped 0, complete=True, applied=False"
+    },
+    {
+      "n": 43,
+      "t_s": 11.51,
+      "kind": "stage",
+      "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
+    }
+  ],
+  "loops": [
+    {
+      "from": "investigate",
+      "to": "investigate",
+      "round": 1,
+      "reason": "Need to view the exact diff of config/schedules.yaml to confirm how the job schedule was modified.",
+      "requested": [
+        {
+          "tool": "git_show",
+          "args": {
+            "rev": "f4004ec87648263bf89b3a2483d5f6a87b1bd926"
+          },
+          "why": "Inspect the exact diff of the config/schedules.yaml change to confirm how the inventory_snapshot_job schedule was altered.",
+          "hypothesis": "H1"
+        }
+      ]

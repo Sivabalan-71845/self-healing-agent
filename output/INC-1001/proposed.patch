@@ -1,0 +1,22 @@
+# PROPOSED CHANGE - NOT APPLIED. Requires human approval; apply only through your normal change process.
+# incident INC-1001 revision 2
+--- a/models/staging/stg_orders.sql
++++ b/models/staging/stg_orders.sql  (PROPOSED - NOT APPLIED)
+@@ -4,7 +4,7 @@
+     order_ts,
+     amount,
+     currency,
+-    customer_id
++    cust_id as customer_id
+   from {{ source('raw','orders') }}
+ )
+ select * from src where status != 'test'
+--- a/config/dbt_sources.yml
++++ b/config/dbt_sources.yml  (PROPOSED - NOT APPLIED)
+@@ -2,5 +2,5 @@
+   - name: raw
+     tables:
+       - name: orders
+-        columns: [order_id, customer_id, order_ts, amount, currency, status]
++        columns: [order_id, cust_id, order_ts, amount, currency, status]
+         # no contract enforcement configured

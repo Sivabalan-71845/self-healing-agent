@@ -1,0 +1,17 @@
+# PROPOSED CHANGE - NOT APPLIED. Requires human approval; apply only through your normal change process.
+# incident INC-1007 revision 1
+--- a/billing/weights.py
++++ b/billing/weights.py  (PROPOSED - NOT APPLIED)
+@@ -1,7 +1,12 @@
++LB_TO_KG = 0.45359237
++
++
+ def to_kg(value, unit):
+     unit = unit.lower()
+     if unit == "kg":
+         return float(value)
+     if unit == "g":
+         return float(value) / 1000
++    if unit in ("lb", "lbs"):
++        return float(value) * LB_TO_KG
+     raise ValueError(f"unsupported unit {unit!r}")

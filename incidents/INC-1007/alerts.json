@@ -1,0 +1,21 @@
+[
+ {
+  "id": "PG-401",
+  "trigger": true,
+  "ts": "2026-12-18T01:02:00Z",
+  "source": "airflow",
+  "component": "parcel_billing_job",
+  "name": "Job failed",
+  "message": "parcel_billing_job failed with ValueError",
+  "severity": "high"
+ },
+ {
+  "id": "PG-402",
+  "ts": "2026-12-18T02:00:00Z",
+  "source": "dq_monitor",
+  "component": "billing.invoices",
+  "name": "Invoice count drop",
+  "message": "billing.invoices: 0 invoices for region US today (baseline ~9,800)",
+  "severity": "high"
+ }
+]

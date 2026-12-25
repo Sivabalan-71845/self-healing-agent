@@ -1,0 +1,5 @@
+name: hub_scans_hourly
+location: asia-south1
+schedule: every 1 hours
+retries: 2
+notification_email: hub-data@example.com

@@ -3,13 +3,19 @@ import time
 
 
 class Trace:
-    def __init__(self):
+    def __init__(self, on_step=None):
         self.t0 = time.time()
         self.steps = []
+        self.on_step = on_step          # optional live callback (CLI live mode / review web app)
 
     def log(self, kind: str, message: str, **data):
         self.steps.append({"n": len(self.steps) + 1, "t_s": round(time.time() - self.t0, 2),
                            "kind": kind, "message": message, **data})
+        if self.on_step:
+            try:
+                self.on_step(self.steps[-1])
+            except Exception:
+                pass
 
     def hypotheses_delta(self, old: dict, new: list, round_no: int):
         """Record hypotheses opened / confirmed / rejected compared to the previous round."""

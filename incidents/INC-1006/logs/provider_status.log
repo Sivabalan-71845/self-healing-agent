@@ -1,0 +1,3 @@
+2026-12-16T08:52Z  Google Cloud status - BigQuery - asia-south1: We are investigating elevated error rates (503 backendError) for query jobs in asia-south1.
+2026-12-16T10:15Z  Google Cloud status - BigQuery - asia-south1: Root cause identified in a regional storage backend. Other regions are not affected.
+2026-12-16T11:40Z  Google Cloud status - BigQuery - asia-south1: Mitigation in progress, error rates decreasing. Next update 13:00 UTC.

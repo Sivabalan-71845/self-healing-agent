@@ -80,7 +80,7 @@ Everything the judges need is already **in this repository** — no website need
 | Score on all 8 incidents | [`output/EVALUATION.md`](output/EVALUATION.md) |
 | AI usage declaration (calls, tokens) | [`USAGE_DECLARATION.md`](USAGE_DECLARATION.md) |
 | Design document | [`docs/design.md`](docs/design.md) |
-| Presentation | [`docs/TRIVENGERS_Self_Healing_Platform.pptx`](docs/TRIVENGERS_Self_Healing_Platform.pptx) |
+| Presentation | [`docs/TRIVENGERS_Level2_Presentation.pptx`](docs/TRIVENGERS_Level2_Presentation.pptx) |
 | Demo script | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
 
 **Run the same website on your own computer (2 minutes):**

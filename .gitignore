@@ -10,3 +10,5 @@ __pycache__/
 # Office lock files
 ~$*
 .claude/
+docs/~$*
+docs/TRIVENGERS_Self_Healing_Platform.pptx

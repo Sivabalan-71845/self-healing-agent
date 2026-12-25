@@ -72,7 +72,7 @@ tokens of the original call.
 | requests | Apache-2.0 | HTTP calls to the LLM API |
 | PyYAML | MIT | config + playbooks |
 | python-dotenv | BSD-3-Clause | load API key from `.env` |
-| python-pptx (slides script only) | MIT | build `docs/TRIVENGERS_Self_Healing_Platform.pptx` |
+| python-pptx (slides script only) | MIT | build `docs/TRIVENGERS_Level2_Presentation.pptx` |
 | git (CLI) | GPL-2.0 (invoked as an external read-only tool, not linked) | read commit history in bundles |
 
 ## AI assistance declaration

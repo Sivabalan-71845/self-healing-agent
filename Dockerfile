@@ -6,5 +6,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY . .
-# incident bundles are mounted/copied read-only for the agent's purposes; default = run every bundle
+# incident bundles are mounted/copied read-only for the agent's purposes; default = start the review website
 CMD ["python", "serve.py", "--host", "0.0.0.0", "--no-browser"]

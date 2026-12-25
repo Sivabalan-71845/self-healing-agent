@@ -1,0 +1,14 @@
+# Render.com blueprint: public live demo of the review desk.
+# The Gemini key is NOT in this repo - add it in the Render dashboard as the secret env var GEMINI_API_KEY.
+services:
+  - type: web
+    name: trivengers-self-healing
+    runtime: docker
+    plan: free
+    dockerCommand: python serve.py --host 0.0.0.0 --no-browser
+    healthCheckPath: /api/ping
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false            # secret: entered in the dashboard, never committed
+      - key: RUN_LIMIT_PER_HOUR
+        value: "15"            # protects the API quota on a public link

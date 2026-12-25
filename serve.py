@@ -74,6 +74,12 @@ def start_job(inc, feedback=None):
         for j in JOBS.values():
             if j["incident"] == inc and not j["done"]:
                 return j["id"]
+        if any(not j["done"] for j in JOBS.values()):
+            raise ValueError("Another investigation is running right now - please wait about a minute and try again.")
+        recent = [j for j in JOBS.values() if time.time() - j["started"] < 3600]
+        cap = int(os.getenv("RUN_LIMIT_PER_HOUR", "0") or 0)   # set on public hosting to protect the API quota
+        if cap and len(recent) >= cap:
+            raise ValueError(f"Public demo limit reached ({cap} live runs per hour). The saved packages are still available.")
         jid = uuid.uuid4().hex[:10]
         JOBS[jid] = {"id": jid, "incident": inc, "steps": [], "done": False, "error": None, "started": time.time()}
 
@@ -314,7 +320,7 @@ class H(BaseHTTPRequestHandler):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=int, default=int(os.getenv("PORT", "8765")))
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--host", default="127.0.0.1", help="keep 127.0.0.1 (local only); use 0.0.0.0 only inside Docker")
     ap.add_argument("--incidents-dir", default="incidents", help="folder of incident bundles (e.g. the organisers' hidden set)")

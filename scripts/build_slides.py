@@ -335,7 +335,7 @@ for i, (g, t, d, fg, bg) in enumerate(G):
 pic = picture(s, os.path.join(IMG, "trust_checks.png"), 8.3, 1.65, w=4.45)
 text(s, 8.3, 1.65 + pic.height / 914400 + 0.25, 4.45, 0.8, [[("Every report shows these checks. Here an instruction hidden in a log line was caught and ignored.", {"size": 11, "italic": True, "color": MUTED})]], align=PP_ALIGN.CENTER)
 card(s, 8.3, 5.25, 4.45, 1.45, GREEN_BG, None, 0.1)
-text(s, 8.45, 5.33, 4.2, 1.35, [[("🧪  Proven by 20 automated tests", {"size": 14, "bold": True, "color": GREEN})],
+text(s, 8.45, 5.33, 4.2, 1.35, [[("🧪  Proven by 21 automated tests", {"size": 14, "bold": True, "color": GREEN})],
                                [("writes blocked · bundle unchanged · secrets masked · injection detected · fake citations removed · edits must match file · weak diagnosis ⇒ no patch · gate rules · tampered package refused", {"size": 10})]])
 
 # =========================================================== 8. RESULTS
@@ -381,7 +381,7 @@ text(s, 7.62, 1.65, 5.0, 2.5, [[("▶  Demo in three commands", {"size": 13, "bo
                                [("python run.py --all --incidents-dir <hidden bundles>", {"size": 10.5, "font": "Consolas", "color": WHITE})]], spacing=1.2)
 card(s, 7.45, 4.1, 5.3, 1.6, BLUE_BG, None, 0.08)
 text(s, 7.62, 4.18, 5.0, 1.65, [[("📦  In the repository", {"size": 13.5, "bold": True, "color": BLUE})],
-                                [("code · README · design doc · 8 approval packages (JSON + Markdown + HTML) · proposed patches · reasoning traces · approval audit trail · usage declaration · 20 tests", {"size": 11})]], spacing=1.1)
+                                [("code · README · design doc · 8 approval packages (JSON + Markdown + HTML) · proposed patches · reasoning traces · approval audit trail · usage declaration · 21 tests", {"size": 11})]], spacing=1.1)
 text(s, 7.45, 5.95, 5.3, 0.75, [[("Thank you!  ", {"size": 18, "bold": True, "color": BLUE}), (f"Team {TEAM}", {"size": 14, "bold": True})],
                                [("🔗 " + REPO, {"size": 11.5, "color": MUTED})]])
 

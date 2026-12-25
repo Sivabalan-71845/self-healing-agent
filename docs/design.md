@@ -92,7 +92,7 @@ gate → detail with evidence anchors), `proposed.patch`, `approval.json`, `trac
 Live demo: `python serve.py` (run live, watch each step, review, decide) or `python run.py --incident … --live`.
 
 ## 8. Testing
-`tests/test_guardrails.py` (no API key, 20 tests): blocked writes, path escape, git write, bundle unchanged, masking,
+`tests/test_guardrails.py` (no API key, 21 tests): blocked writes, path escape, git write, bundle unchanged, masking,
 injection detection, fabricated citations, low-evidence confidence, playbook fallback; **Level 2:** edits must match
 the real file, inline citations verified, invented files dropped, weak diagnosis gets no patch, missing rollback flagged + confidence capped,
 gate starts closed, one decision per revision, reviewer/comment rules, tampered package refused, send-back archive,

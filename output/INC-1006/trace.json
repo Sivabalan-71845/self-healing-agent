@@ -17,13 +17,13 @@
       "evidence_id": "EV-001",
       "reason": "baseline observation",
       "chars": 389,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 3,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_alerts -> EV-002",
       "tool": "get_alerts",
@@ -37,7 +37,7 @@
     },
     {
       "n": 4,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_run_history -> EV-003",
       "tool": "get_run_history",
@@ -61,7 +61,7 @@
       "evidence_id": "EV-004",
       "reason": "baseline observation",
       "chars": 1707,
-      "ms": 3,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
@@ -79,7 +79,7 @@
       "evidence_id": "EV-005",
       "reason": "dependency trace of alerting component",
       "chars": 250,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
@@ -108,7 +108,7 @@
     },
     {
       "n": 10,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_logs -> EV-006",
       "tool": "search_logs",
@@ -118,13 +118,13 @@
       "evidence_id": "EV-006",
       "reason": "playbook: [gcp_service_issue] service errors",
       "chars": 2663,
-      "ms": 7,
+      "ms": 3,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 11,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -132,13 +132,13 @@
       "evidence_id": "EV-004",
       "reason": "playbook: [gcp_service_issue] error-rate/latency spikes",
       "chars": 1707,
-      "ms": 3,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 12,
-      "t_s": 0.03,
+      "t_s": 0.02,
       "kind": "tool_call",
       "message": "search_all -> EV-007",
       "tool": "search_all",
@@ -148,13 +148,13 @@
       "evidence_id": "EV-007",
       "reason": "playbook: [gcp_service_issue] service config",
       "chars": 947,
-      "ms": 9,
+      "ms": 4,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 13,
-      "t_s": 0.18,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "git_log -> EV-008",
       "tool": "git_log",
@@ -164,13 +164,13 @@
       "evidence_id": "EV-008",
       "reason": "playbook: [gcp_service_issue] config/infra changes",
       "chars": 454,
-      "ms": 145,
+      "ms": 66,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 14,
-      "t_s": 0.18,
+      "t_s": 0.09,
       "kind": "tool_call",
       "message": "get_run_history -> EV-009",
       "tool": "get_run_history",
@@ -180,13 +180,13 @@
       "evidence_id": "EV-009",
       "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
       "chars": 1083,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 15,
-      "t_s": 0.18,
+      "t_s": 0.09,
       "kind": "tool_call",
       "message": "get_lineage -> EV-010",
       "tool": "get_lineage",
@@ -204,7 +204,7 @@
     },
     {
       "n": 16,
-      "t_s": 0.19,
+      "t_s": 0.09,
       "kind": "tool_call",
       "message": "search_logs -> EV-011",
       "tool": "search_logs",
@@ -214,13 +214,13 @@
       "evidence_id": "EV-011",
       "reason": "playbook: [data_pipeline_failure] job errors",
       "chars": 1927,
-      "ms": 6,
+      "ms": 3,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 17,
-      "t_s": 0.35,
+      "t_s": 0.14,
       "kind": "tool_call",
       "message": "git_log -> EV-012",
       "tool": "git_log",
@@ -230,13 +230,13 @@
       "evidence_id": "EV-012",
       "reason": "playbook: [data_pipeline_failure] recent changes to DAG/job code",
       "chars": 454,
-      "ms": 162,
+      "ms": 49,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 18,
-      "t_s": 0.35,
+      "t_s": 0.14,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -250,7 +250,7 @@
     },
     {
       "n": 19,
-      "t_s": 0.36,
+      "t_s": 0.14,
       "kind": "tool_call",
       "message": "search_logs -> EV-013",
       "tool": "search_logs",
@@ -260,13 +260,13 @@
       "evidence_id": "EV-013",
       "reason": "playbook: [generic] any errors",
       "chars": 1927,
-      "ms": 5,
+      "ms": 3,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 20,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "tool_call",
       "message": "get_run_history -> EV-014",
       "tool": "get_run_history",
@@ -276,13 +276,13 @@
       "evidence_id": "EV-014",
       "reason": "playbook: [generic] timeline",
       "chars": 1083,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 21,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "tool_call",
       "message": "search_past_incidents -> EV-015",
       "tool": "search_past_incidents",
@@ -298,13 +298,13 @@
     },
     {
       "n": 22,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "stage",
       "message": "INVESTIGATE round 1"
     },
     {
       "n": 23,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "hypothesis_opened",
       "message": "H1: Google Cloud BigQuery regional storage outage in asia-south1 caused hub_scans_hourly scheduled query runs to fail with 503 backendError.",
       "hypothesis": "H1",
@@ -313,7 +313,7 @@
     },
     {
       "n": 24,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "hypothesis_confirmed",
       "message": "H1 confirmed: Provider status logs confirm BigQuery backend incident in asia-south1 starting around 08:52Z, matching query failures from 09:00Z.",
       "hypothesis": "H1",
@@ -326,7 +326,7 @@
     },
     {
       "n": 25,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "hypothesis_opened",
       "message": "H2: Recent repository change or SQL modification broke the scheduled query execution.",
       "hypothesis": "H2",
@@ -335,7 +335,7 @@
     },
     {
       "n": 26,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "hypothesis_rejected",
       "message": "H2 rejected: The only recent commit was a dashboard title rename on 2026-12-15. The query succeeded on 2026-12-16 at 08:00Z after that commit.",
       "hypothesis": "H2",
@@ -348,7 +348,7 @@
     },
     {
       "n": 27,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "hypothesis_opened",
       "message": "H3: Local infrastructure disk space exhaustion on ci-runner-2 caused the job failure.",
       "hypothesis": "H3",
@@ -357,7 +357,7 @@
     },
     {
       "n": 28,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "hypothesis_rejected",
       "message": "H3 rejected: Alert AL-9003 for ci-runner-2 is unrelated; the query fails remotely on BigQuery backend in asia-south1.",
       "hypothesis": "H3",
@@ -369,13 +369,13 @@
     },
     {
       "n": 29,
-      "t_s": 0.36,
+      "t_s": 0.15,
       "kind": "LOOP",
       "message": "investigate -> investigate (round 1): Reading scheduled query configuration to complete verification of regional query target setup."
     },
     {
       "n": 30,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "tool_call",
       "message": "read_file -> EV-016",
       "tool": "read_file",
@@ -385,7 +385,7 @@
       "evidence_id": "EV-016",
       "reason": "H1: Verify configuration of hub_scans_hourly scheduled query.",
       "chars": 194,
-      "ms": 1,
+      "ms": 0,
       "masked": [
         "EMAIL"
       ],
@@ -393,37 +393,37 @@
     },
     {
       "n": 31,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "stage",
       "message": "INVESTIGATE round 2"
     },
     {
       "n": 32,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "investigate_done",
       "message": "evidence judged sufficient: All hypotheses evaluated with conclusive evidence. Root cause confirmed as GCP BigQuery regional storage backend incident in asia-south1 (EV-006, EV-004)."
     },
     {
       "n": 33,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "stage",
       "message": "DIAGNOSE: root cause analysis"
     },
     {
       "n": 34,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "stage",
       "message": "VALIDATE: checking every citation in code"
     },
     {
       "n": 35,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "validator",
       "message": "31/31 citations verified, 0 claims removed, confidence=medium"
     },
     {
       "n": 36,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "tool_call",
       "message": "get_lineage -> EV-017",
       "tool": "get_lineage",
@@ -441,7 +441,7 @@
     },
     {
       "n": 37,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "tool_call",
       "message": "get_lineage -> EV-018",
       "tool": "get_lineage",
@@ -459,13 +459,13 @@
     },
     {
       "n": 38,
-      "t_s": 0.37,
+      "t_s": 0.15,
       "kind": "stage",
       "message": "RECOMMEND: proposing a minimal, non-applied remediation"
     },
     {
       "n": 39,
-      "t_s": 0.76,
+      "t_s": 0.38,
       "kind": "tool_call",
       "message": "git_show -> EV-019",
       "tool": "git_show",
@@ -476,13 +476,13 @@
       "evidence_id": "EV-019",
       "reason": "read current content of remediation target",
       "chars": 37,
-      "ms": 140,
+      "ms": 71,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 40,
-      "t_s": 1.07,
+      "t_s": 0.48,
       "kind": "tool_call",
       "message": "git_show -> EV-020",
       "tool": "git_show",
@@ -493,13 +493,13 @@
       "evidence_id": "EV-020",
       "reason": "read current content of remediation target",
       "chars": 110,
-      "ms": 129,
+      "ms": 43,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 41,
-      "t_s": 1.08,
+      "t_s": 0.48,
       "kind": "tool_call",
       "message": "read_file -> EV-021",
       "tool": "read_file",
@@ -510,7 +510,7 @@
       "evidence_id": "EV-021",
       "reason": "read current content of remediation target",
       "chars": 194,
-      "ms": 1,
+      "ms": 0,
       "masked": [
         "EMAIL"
       ],
@@ -518,19 +518,19 @@
     },
     {
       "n": 42,
-      "t_s": 1.08,
+      "t_s": 0.48,
       "kind": "targets",
       "message": "remediation target files: ['dashboards/throughput.json', 'sql/hub_scans_hourly.sql', 'config/scheduled_query.yaml']"
     },
     {
       "n": 43,
-      "t_s": 1.08,
+      "t_s": 0.48,
       "kind": "remediation_validator",
       "message": "action=wait edits verified 0/0, dropped 0, complete=True, applied=False"
     },
     {
       "n": 44,
-      "t_s": 1.09,
+      "t_s": 0.48,
       "kind": "stage",
       "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }

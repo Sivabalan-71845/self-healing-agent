@@ -115,7 +115,7 @@ Restore the google_bigquery_dataset_iam_member resource for loader dataEditor pe
 - Usage: 4 LLM calls, 32236 tokens, 24 tool calls, models ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `c998ca1e6341ad74...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `1e4591df09f49620...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

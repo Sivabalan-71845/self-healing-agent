@@ -9,7 +9,7 @@
     },
     {
       "n": 2,
-      "t_s": 0.25,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -17,13 +17,13 @@
       "evidence_id": "EV-001",
       "reason": "baseline observation",
       "chars": 381,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 3,
-      "t_s": 0.51,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_alerts -> EV-002",
       "tool": "get_alerts",
@@ -31,13 +31,13 @@
       "evidence_id": "EV-002",
       "reason": "baseline observation",
       "chars": 279,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 4,
-      "t_s": 0.76,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_run_history -> EV-003",
       "tool": "get_run_history",
@@ -53,7 +53,7 @@
     },
     {
       "n": 5,
-      "t_s": 1.01,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -61,13 +61,13 @@
       "evidence_id": "EV-004",
       "reason": "baseline observation",
       "chars": 912,
-      "ms": 3,
+      "ms": 2,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 6,
-      "t_s": 1.27,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_lineage -> EV-005",
       "tool": "get_lineage",
@@ -85,19 +85,19 @@
     },
     {
       "n": 7,
-      "t_s": 1.52,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "DETECT: real incident vs false alarm, class, severity"
     },
     {
       "n": 8,
-      "t_s": 1.79,
+      "t_s": 0.01,
       "kind": "detect_result",
       "message": "incident=True class=data_quality_source severity=SEV3 first=wms_export"
     },
     {
       "n": 9,
-      "t_s": 2.04,
+      "t_s": 0.01,
       "kind": "playbooks",
       "message": "selected playbooks: ['data_quality_source', 'generic']",
       "playbooks": [
@@ -107,7 +107,7 @@
     },
     {
       "n": 10,
-      "t_s": 2.3,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -115,13 +115,13 @@
       "evidence_id": "EV-004",
       "reason": "playbook: [data_quality_source] volume/null/freshness metrics",
       "chars": 912,
-      "ms": 3,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 11,
-      "t_s": 2.55,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -129,13 +129,13 @@
       "evidence_id": "EV-001",
       "reason": "playbook: [data_quality_source] find source data samples",
       "chars": 381,
-      "ms": 4,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 12,
-      "t_s": 2.81,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_logs -> EV-006",
       "tool": "search_logs",
@@ -145,13 +145,13 @@
       "evidence_id": "EV-006",
       "reason": "playbook: [data_quality_source] DQ failures",
       "chars": 441,
-      "ms": 5,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 13,
-      "t_s": 3.06,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_run_history -> EV-007",
       "tool": "get_run_history",
@@ -161,13 +161,13 @@
       "evidence_id": "EV-007",
       "reason": "playbook: [data_quality_source] row counts over time",
       "chars": 662,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 14,
-      "t_s": 3.32,
+      "t_s": 0.02,
       "kind": "tool_call",
       "message": "search_logs -> EV-008",
       "tool": "search_logs",
@@ -177,13 +177,13 @@
       "evidence_id": "EV-008",
       "reason": "playbook: [generic] any errors",
       "chars": 71,
-      "ms": 3,
+      "ms": 2,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 15,
-      "t_s": 3.7,
+      "t_s": 0.11,
       "kind": "tool_call",
       "message": "git_log -> EV-009",
       "tool": "git_log",
@@ -193,13 +193,13 @@
       "evidence_id": "EV-009",
       "reason": "playbook: [generic] recent changes",
       "chars": 178,
-      "ms": 130,
+      "ms": 90,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 16,
-      "t_s": 3.95,
+      "t_s": 0.11,
       "kind": "tool_call",
       "message": "search_past_incidents -> EV-010",
       "tool": "search_past_incidents",
@@ -209,19 +209,19 @@
       "evidence_id": "EV-010",
       "reason": "playbook: [generic] similar history",
       "chars": 193,
-      "ms": 2,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 17,
-      "t_s": 4.2,
+      "t_s": 0.11,
       "kind": "stage",
       "message": "INVESTIGATE round 1"
     },
     {
       "n": 18,
-      "t_s": 4.46,
+      "t_s": 0.11,
       "kind": "hypothesis_opened",
       "message": "H1: Source volume reduction in warehouse exports due to a legitimate business holiday or calendar change (e.g., regional holiday similar to past incident PI-0207).",
       "hypothesis": "H1",
@@ -230,7 +230,7 @@
     },
     {
       "n": 19,
-      "t_s": 4.71,
+      "t_s": 0.11,
       "kind": "hypothesis_opened",
       "message": "H2: Upstream source files from wms_export contain fewer rows because of a filtering bug or configuration change in the source system.",
       "hypothesis": "H2",
@@ -239,7 +239,7 @@
     },
     {
       "n": 20,
-      "t_s": 4.96,
+      "t_s": 0.11,
       "kind": "hypothesis_opened",
       "message": "H3: The anomaly is a false alarm caused by comparing weekend or holiday movement numbers against a normal 7-day weekday average.",
       "hypothesis": "H3",
@@ -248,13 +248,13 @@
     },
     {
       "n": 21,
-      "t_s": 5.21,
+      "t_s": 0.11,
       "kind": "LOOP",
       "message": "investigate -> investigate (round 1): Need to check the business calendar file to confirm if the drop coincides with a holiday or weekend, matching historical pattern PI-0207."
     },
     {
       "n": 22,
-      "t_s": 5.46,
+      "t_s": 0.11,
       "kind": "tool_call",
       "message": "read_file -> EV-011",
       "tool": "read_file",
@@ -266,19 +266,19 @@
       "evidence_id": "EV-011",
       "reason": "H1: Check if Nov 8-9, 2026 fall on a holiday or weekend to validate business calendar impact",
       "chars": 210,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 23,
-      "t_s": 5.71,
+      "t_s": 0.11,
       "kind": "stage",
       "message": "INVESTIGATE round 2"
     },
     {
       "n": 24,
-      "t_s": 5.97,
+      "t_s": 0.11,
       "kind": "hypothesis_confirmed",
       "message": "H1 confirmed: Confirmed via business calendar and past incident PI-0207; the drop in volume is due to holiday closures rather than a technical failure.",
       "hypothesis": "H1",
@@ -292,7 +292,7 @@
     },
     {
       "n": 25,
-      "t_s": 6.22,
+      "t_s": 0.11,
       "kind": "hypothesis_rejected",
       "message": "H2 rejected: Rejected because validation passes cleanly and business calendar confirms holiday closures reduce operational activity.",
       "hypothesis": "H2",
@@ -304,7 +304,7 @@
     },
     {
       "n": 26,
-      "t_s": 6.47,
+      "t_s": 0.11,
       "kind": "hypothesis_confirmed",
       "message": "H3 confirmed: Confirmed as a false alarm resulting from holiday closures.",
       "hypothesis": "H3",
@@ -317,31 +317,31 @@
     },
     {
       "n": 27,
-      "t_s": 6.72,
+      "t_s": 0.11,
       "kind": "investigate_done",
       "message": "evidence judged sufficient: Root cause is fully identified and confirmed as a false alarm due to the Diwali holiday warehouse closures, backed by business calendar data and past incident history."
     },
     {
       "n": 28,
-      "t_s": 6.97,
+      "t_s": 0.11,
       "kind": "stage",
       "message": "DIAGNOSE: root cause analysis"
     },
     {
       "n": 29,
-      "t_s": 7.22,
+      "t_s": 0.11,
       "kind": "stage",
       "message": "VALIDATE: checking every citation in code"
     },
     {
       "n": 30,
-      "t_s": 7.48,
+      "t_s": 0.11,
       "kind": "validator",
       "message": "25/25 citations verified, 0 claims removed, confidence=high"
     },
     {
       "n": 31,
-      "t_s": 7.73,
+      "t_s": 0.11,
       "kind": "tool_call",
       "message": "get_lineage -> EV-012",
       "tool": "get_lineage",
@@ -353,13 +353,13 @@
       "evidence_id": "EV-012",
       "reason": "blast radius of root_cause_component",
       "chars": 183,
-      "ms": 3,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 32,
-      "t_s": 7.99,
+      "t_s": 0.11,
       "kind": "tool_call",
       "message": "get_lineage -> EV-012",
       "tool": "get_lineage",
@@ -371,19 +371,19 @@
       "evidence_id": "EV-012",
       "reason": "blast radius of first_affected_component",
       "chars": 183,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 33,
-      "t_s": 8.24,
+      "t_s": 0.11,
       "kind": "stage",
       "message": "RECOMMEND: proposing a minimal, non-applied remediation"
     },
     {
       "n": 34,
-      "t_s": 9.02,
+      "t_s": 0.27,
       "kind": "tool_call",
       "message": "git_show -> EV-013",
       "tool": "git_show",
@@ -394,25 +394,25 @@
       "evidence_id": "EV-013",
       "reason": "read current content of remediation target",
       "chars": 25,
-      "ms": 155,
+      "ms": 50,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 35,
-      "t_s": 9.27,
+      "t_s": 0.27,
       "kind": "targets",
       "message": "remediation target files: ['loader/load.py']"
     },
     {
       "n": 36,
-      "t_s": 9.52,
+      "t_s": 0.27,
       "kind": "remediation_validator",
       "message": "action=no_change edits verified 0/0, dropped 0, complete=True, applied=False"
     },
     {
       "n": 37,
-      "t_s": 9.78,
+      "t_s": 0.27,
       "kind": "stage",
       "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }

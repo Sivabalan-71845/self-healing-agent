@@ -19,7 +19,7 @@
   "tool_calls": 22,
   "investigation_rounds": 2,
   "loops": 1,
-  "wall_clock_seconds": 11.8,
+  "wall_clock_seconds": 0.4,
   "llm_seconds_original": 23.1,
   "per_call": [
     {
@@ -89,3 +89,4 @@
     "gemini API (LLM inference only)"
   ],
   "python": "3.13.7"
+}

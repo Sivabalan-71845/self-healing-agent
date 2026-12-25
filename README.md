@@ -50,7 +50,7 @@ python run.py --incident incidents/INC-1008 --live   # live step-by-step demo in
 python serve.py                                      # live demo + review app (browser)
 python approve.py INC-1007 --show                    # print package + proposed patch
 python approve.py INC-1007 --decision approve|reject|send_back --reviewer "Name" --comment "..." [--rerun]
-python -m unittest discover tests -v                 # 20 guardrail tests (no API key needed)
+python -m unittest discover tests -v                 # 21 guardrail tests (no API key needed)
 python scripts/evaluate.py                           # practice results vs expected table
 ```
 

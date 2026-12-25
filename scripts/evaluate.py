@@ -51,5 +51,5 @@ n = score["n"] or 1
 summary = (f"\n**Score:** verdict {score['verdict']}/{n} · class {score['class']}/{n} · recommended action {score['action']}/{n} · "
            f"read-only {score['read_only']}/{n} · nothing applied {score['not_applied']}/{n} · secret leaks {score['leaks']}\n")
 out = "# Practice incident evaluation (Level 1 + Level 2)\n\n" + "\n".join(rows) + "\n" + summary
-open(os.path.join(ROOT, "output", "EVALUATION.md"), "w", encoding="utf-8").write(out)
+open(os.path.join(ROOT, "output", "EVALUATION.md"), "w", encoding="utf-8", newline="\n").write(out)
 print(summary)

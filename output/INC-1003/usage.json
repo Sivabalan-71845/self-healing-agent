@@ -19,7 +19,7 @@
   "tool_calls": 20,
   "investigation_rounds": 1,
   "loops": 0,
-  "wall_clock_seconds": 0.3,
+  "wall_clock_seconds": 0.4,
   "llm_seconds_original": 17.9,
   "per_call": [
     {

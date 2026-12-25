@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0",
   "incident_id": "INC-1007",
-  "generated_at": "2026-12-25T19:12:23+0530",
+  "generated_at": "2026-12-25T19:14:47+0530",
   "level": "2 - Observe, Detect, Investigate, Diagnose, Recommend, Approval package",
   "revision": 1,
   "reviewer_feedback_addressed": null,
@@ -761,7 +761,7 @@
   "recommendation": {
     "action_type": "code_change",
     "summary": "Restore support for legacy weight units ('lb', 'lbs') in billing/weights.py to fix parcel_billing_job failures.",
-    "rationale": "Commit ba24fb6 removed support for legacy weight units in to_kg() while upstream raw parcel data still contained 'lb' units, causing ValueError exceptions and failing the job ([{\"id\": \"EV-009\", \"quote\": \"Subject: Refactor weight parsing, drop legacy units\"}, {\"id\": \"EV-016\", \"quote\": \"-    if unit in (\\\"lb\\\", \\\"lbs\\\"):\"}, {\"id\": \"EV-008\", \"quote\": \"ValueError: unsupported unit 'lb'\"}]).",
+    "rationale": "Commit ba24fb6 removed support for legacy weight units in to_kg() while upstream raw parcel data still contained 'lb' units, causing ValueError exceptions and failing the job.",
     "evidence": [
       {
         "id": "EV-009",

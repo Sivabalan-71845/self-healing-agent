@@ -81,7 +81,7 @@ def write_index(rows, cfg):
     tot = {"incidents": len(rows), "tokens": sum(r.get("tokens", 0) or 0 for r in rows),
            "tool_calls": sum(r.get("tool_calls", 0) or 0 for r in rows), "seconds": round(sum(r.get("seconds", 0) for r in rows), 1)}
     md.append(f"\n**Totals:** {tot}")
-    with open(os.path.join(cfg["paths"]["output"], "SUMMARY.md"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(cfg["paths"]["output"], "SUMMARY.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write("# Run summary\n\n" + "\n".join(md) + "\n")
     items = []
     for r in rows:
@@ -91,7 +91,7 @@ def write_index(rows, cfg):
             pkg = json.loads(load("package.json"))
             pkg["_gate"] = json.loads(load("approval.json")) if os.path.exists(os.path.join(d, "approval.json")) else {}
             items.append((pkg, json.loads(load("usage.json")), load("report.html")))
-    with open(os.path.join(cfg["paths"]["output"], "index.html"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(cfg["paths"]["output"], "index.html"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(build_dashboard(items))
 
 

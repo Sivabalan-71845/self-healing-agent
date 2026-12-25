@@ -128,7 +128,7 @@ Update the declared source column names for raw.orders to include cust_id.
 - Usage: 6 LLM calls, 80734 tokens, 30 tool calls, models ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `6c3fa5b8ead98cf2...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `1300db84c2080d12...`)
 
 - rev 1: **SENT_BACK** by Demo Reviewer at 2026-12-25T18:44:57+0530 - Should the producer rename be reverted instead? Check which other consumers read raw.orders.
 

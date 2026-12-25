@@ -17,7 +17,7 @@
       "evidence_id": "EV-001",
       "reason": "baseline observation",
       "chars": 404,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
@@ -61,13 +61,13 @@
       "evidence_id": "EV-004",
       "reason": "baseline observation",
       "chars": 725,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 6,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_lineage -> EV-005",
       "tool": "get_lineage",
@@ -85,7 +85,7 @@
     },
     {
       "n": 7,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "stage",
       "message": "DETECT: real incident vs false alarm, class, severity"
     },
@@ -118,7 +118,7 @@
       "evidence_id": "EV-006",
       "reason": "playbook: [api_dependency_issue] API errors",
       "chars": 1987,
-      "ms": 3,
+      "ms": 2,
       "masked": [
         "JWT",
         "JWT",
@@ -139,13 +139,13 @@
       "evidence_id": "EV-004",
       "reason": "playbook: [api_dependency_issue] request and row volume",
       "chars": 725,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 12,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_all -> EV-007",
       "tool": "search_all",
@@ -155,7 +155,7 @@
       "evidence_id": "EV-007",
       "reason": "playbook: [api_dependency_issue] client config",
       "chars": 720,
-      "ms": 7,
+      "ms": 3,
       "masked": [],
       "injection_flags": 0
     },
@@ -171,7 +171,7 @@
       "evidence_id": "EV-008",
       "reason": "playbook: [api_dependency_issue] client config/code changes",
       "chars": 479,
-      "ms": 56,
+      "ms": 55,
       "masked": [],
       "injection_flags": 0
     },
@@ -187,13 +187,13 @@
       "evidence_id": "EV-009",
       "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
       "chars": 619,
-      "ms": 0,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 15,
-      "t_s": 0.08,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "get_lineage -> EV-010",
       "tool": "get_lineage",
@@ -211,7 +211,7 @@
     },
     {
       "n": 16,
-      "t_s": 0.08,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "search_logs -> EV-011",
       "tool": "search_logs",
@@ -221,7 +221,7 @@
       "evidence_id": "EV-011",
       "reason": "playbook: [data_pipeline_failure] job errors",
       "chars": 1546,
-      "ms": 2,
+      "ms": 3,
       "masked": [
         "JWT",
         "API_KEY",
@@ -255,7 +255,7 @@
       "evidence_id": "EV-012",
       "reason": "playbook: [generic] any errors",
       "chars": 1546,
-      "ms": 2,
+      "ms": 3,
       "masked": [
         "JWT",
         "API_KEY",
@@ -275,7 +275,7 @@
       "evidence_id": "EV-013",
       "reason": "playbook: [generic] timeline",
       "chars": 619,
-      "ms": 0,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
@@ -472,7 +472,7 @@
     },
     {
       "n": 39,
-      "t_s": 0.24,
+      "t_s": 0.29,
       "kind": "tool_call",
       "message": "git_show -> EV-017",
       "tool": "git_show",
@@ -483,13 +483,13 @@
       "evidence_id": "EV-017",
       "reason": "read current content of remediation target",
       "chars": 111,
-      "ms": 46,
+      "ms": 44,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 40,
-      "t_s": 0.33,
+      "t_s": 0.39,
       "kind": "tool_call",
       "message": "git_show -> EV-018",
       "tool": "git_show",
@@ -500,25 +500,25 @@
       "evidence_id": "EV-018",
       "reason": "read current content of remediation target",
       "chars": 54,
-      "ms": 47,
+      "ms": 49,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 41,
-      "t_s": 0.33,
+      "t_s": 0.39,
       "kind": "targets",
       "message": "remediation target files: ['config/tracking_ingest.yaml', 'src/client.py']"
     },
     {
       "n": 42,
-      "t_s": 0.34,
+      "t_s": 0.39,
       "kind": "remediation_validator",
       "message": "action=config_change edits verified 1/1, dropped 0, complete=True, applied=False"
     },
     {
       "n": 43,
-      "t_s": 0.34,
+      "t_s": 0.4,
       "kind": "stage",
       "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }

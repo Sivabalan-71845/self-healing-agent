@@ -110,7 +110,7 @@ Reduce workers from 16 to 4 to prevent exceeding the API rate limit
 - Usage: 4 LLM calls, 33477 tokens, 20 tool calls, models ['gemini-3.5-flash-lite']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `107c8032cafe33b4...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `294c282e0d9370c3...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

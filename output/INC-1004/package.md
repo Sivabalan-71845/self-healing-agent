@@ -87,7 +87,7 @@ The alert is a false alarm caused by scheduled Diwali holiday closures where mos
 - Usage: 5 LLM calls, 28807 tokens, 16 tool calls, models ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `d2327867d30e1d94...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `926c01fc119e4810...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

@@ -90,7 +90,7 @@ Because the diagnosis is inconclusive due to missing executor logs for the 2026-
 - Usage: 6 LLM calls, 27540 tokens, 17 tool calls, models ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `62d2fa44d3c22e99...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `5846ceddb31cf298...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

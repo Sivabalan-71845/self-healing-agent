@@ -110,7 +110,7 @@ Restore daily cron schedule for inventory_snapshot_job
 - Usage: 5 LLM calls, 35831 tokens, 22 tool calls, models ['gemini-3.5-flash-lite']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `e39e9c287172fe33...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `4e767120fc16a6b4...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

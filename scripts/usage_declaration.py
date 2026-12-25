@@ -80,5 +80,5 @@ An AI coding assistant (**Anthropic Claude Code, model Claude Opus 5.5**) was us
 code, playbooks, test incidents and documentation, under Team TRIVENGERS' direction and review. The runtime agent itself uses
 only the Gemini model declared above.
 """
-open(os.path.join(ROOT, "USAGE_DECLARATION.md"), "w", encoding="utf-8").write(md)
+open(os.path.join(ROOT, "USAGE_DECLARATION.md"), "w", encoding="utf-8", newline="\n").write(md)
 print("wrote USAGE_DECLARATION.md")

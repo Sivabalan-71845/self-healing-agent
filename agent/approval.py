@@ -31,8 +31,8 @@ def _now():
 
 
 def package_sha(out_dir):
-    with open(os.path.join(out_dir, "package.json"), "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
+    with open(os.path.join(out_dir, "package.json"), "rb") as fh:   # line endings normalised (git may convert them)
+        return hashlib.sha256(fh.read().replace(b"\r\n", b"\n")).hexdigest()
 
 
 def load(out_dir):
@@ -44,7 +44,7 @@ def load(out_dir):
 
 
 def _save(out_dir, state):
-    with open(os.path.join(out_dir, "approval.json"), "w", encoding="utf-8") as fh:
+    with open(os.path.join(out_dir, "approval.json"), "w", encoding="utf-8", newline="\n") as fh:
         json.dump(state, fh, indent=2, ensure_ascii=False)
 
 

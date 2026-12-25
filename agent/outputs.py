@@ -29,7 +29,7 @@ def _write(path, obj):
     text, _ = mask(text)
     for attempt in range(5):        # Windows can briefly lock a file that a browser/scanner is reading
         try:
-            with open(path, "w", encoding="utf-8") as fh:
+            with open(path, "w", encoding="utf-8", newline="\n") as fh:   # LF everywhere: same bytes on every OS
                 fh.write(text)
             return
         except OSError:

@@ -41,7 +41,7 @@ The trigger alert PG-401 reports that parcel_billing_job failed with ValueError 
 ## 4. Recommendation (PROPOSED - NOT APPLIED)
 **Action:** `code_change` - confidence 0.95 - effort 15 min code fix + 30 min re-run and validation
 
-Commit ba24fb6 removed support for legacy weight units in to_kg() while upstream raw parcel data still contained 'lb' units, causing ValueError exceptions and failing the job ([{"id": "EV-009", "quote": "Subject: Refactor weight parsing, drop legacy units"}, {"id": "EV-016", "quote": "-    if unit in (\"lb\", \"lbs\"):"}, {"id": "EV-008", "quote": "ValueError: unsupported unit 'lb'"}]). `EV-009` `EV-016` `EV-008`
+Commit ba24fb6 removed support for legacy weight units in to_kg() while upstream raw parcel data still contained 'lb' units, causing ValueError exceptions and failing the job. `EV-009` `EV-016` `EV-008`
 
 ### Proposed change: `billing/weights.py`
 Restore LB_TO_KG constant and check for 'lb' and 'lbs' units in to_kg function.
@@ -117,7 +117,7 @@ Restore LB_TO_KG constant and check for 'lb' and 'lbs' units in to_kg function.
 - Usage: 5 LLM calls, 44237 tokens, 24 tool calls, models ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `62773c1db0f9fb82...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `eeb094b78a345b6c...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

@@ -93,7 +93,7 @@ The failure of hub_scans_hourly is caused by a regional GCP BigQuery storage bac
 - Usage: 5 LLM calls, 64155 tokens, 23 tool calls, models ['gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `5386e925ceec3718...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `2ef39ac859fdbb68...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

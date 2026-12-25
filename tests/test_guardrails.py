@@ -218,3 +218,17 @@ class NoWriteToolsExist(unittest.TestCase):
         from agent.tools import READ_ONLY_TOOLS
         bad = [t for t in READ_ONLY_TOOLS if any(w in t for w in ("write", "apply", "delete", "push", "commit", "restart", "grant"))]
         self.assertEqual(bad, [])
+
+
+class LineEndings(unittest.TestCase):
+    def test_package_hash_survives_git_line_ending_conversion(self):
+        d = tempfile.mkdtemp()
+        try:
+            with open(os.path.join(d, "package.json"), "wb") as fh:
+                fh.write(b'{\r\n "x": 1\r\n}')
+            approval.open_gate(d, "INC-T", 1)
+            with open(os.path.join(d, "package.json"), "wb") as fh:      # same content after checkout with LF
+                fh.write(b'{\n "x": 1\n}')
+            self.assertEqual(approval.record(d, "approve", "R")["status"], "APPROVED")
+        finally:
+            shutil.rmtree(d, ignore_errors=True)

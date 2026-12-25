@@ -17,7 +17,7 @@
       "evidence_id": "EV-001",
       "reason": "baseline observation",
       "chars": 215,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
@@ -31,13 +31,13 @@
       "evidence_id": "EV-002",
       "reason": "baseline observation",
       "chars": 279,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 4,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_run_history -> EV-003",
       "tool": "get_run_history",
@@ -47,13 +47,13 @@
       "evidence_id": "EV-003",
       "reason": "baseline observation",
       "chars": 230,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 5,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_metrics -> EV-004",
       "tool": "get_metrics",
@@ -67,7 +67,7 @@
     },
     {
       "n": 6,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_lineage -> EV-005",
       "tool": "get_lineage",
@@ -79,25 +79,25 @@
       "evidence_id": "EV-005",
       "reason": "dependency trace of alerting component",
       "chars": 210,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 7,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "stage",
       "message": "DETECT: real incident vs false alarm, class, severity"
     },
     {
       "n": 8,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "detect_result",
       "message": "incident=True class=data_pipeline_failure severity=SEV3 first=churn_feature_job"
     },
     {
       "n": 9,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "playbooks",
       "message": "selected playbooks: ['data_pipeline_failure', 'generic']",
       "playbooks": [
@@ -117,7 +117,7 @@
       "evidence_id": "EV-006",
       "reason": "playbook: [data_pipeline_failure] find failed/late/missing runs",
       "chars": 230,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
@@ -181,7 +181,7 @@
       "evidence_id": "EV-001",
       "reason": "playbook: [generic] know what evidence exists",
       "chars": 215,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
@@ -213,13 +213,13 @@
       "evidence_id": "EV-011",
       "reason": "playbook: [generic] timeline",
       "chars": 230,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 17,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_past_incidents -> EV-012",
       "tool": "search_past_incidents",
@@ -235,13 +235,13 @@
     },
     {
       "n": 18,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "INVESTIGATE round 1"
     },
     {
       "n": 19,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "hypothesis_opened",
       "message": "H1: churn_feature_job failed or hung during execution on 2026-12-16, leading to unknown status and stale customer_churn_scores table.",
       "hypothesis": "H1",
@@ -250,7 +250,7 @@
     },
     {
       "n": 20,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "hypothesis_opened",
       "message": "H2: An upstream dependency (crm_contacts) failed or was delayed, preventing churn_feature_job from completing successfully.",
       "hypothesis": "H2",
@@ -259,7 +259,7 @@
     },
     {
       "n": 21,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "hypothesis_opened",
       "message": "H3: Scheduler or trigger issue prevented churn_feature_job from starting or completing normally on 2026-12-16.",
       "hypothesis": "H3",
@@ -268,13 +268,13 @@
     },
     {
       "n": 22,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "LOOP",
       "message": "investigate -> investigate (round 1): Need to check upstream job run history (crm_contacts) and inspect raw bundle files to confirm whether an upstream failure caused the unknown status."
     },
     {
       "n": 23,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_run_history -> EV-013",
       "tool": "get_run_history",
@@ -291,7 +291,7 @@
     },
     {
       "n": 24,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "read_file -> EV-014",
       "tool": "read_file",
@@ -301,43 +301,43 @@
       "evidence_id": "EV-014",
       "reason": "H1: Inspect the raw run_history file to ensure no additional job statuses or metadata were missed.",
       "chars": 357,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 25,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "INVESTIGATE round 2"
     },
     {
       "n": 26,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "investigate_done",
       "message": "evidence judged sufficient: No further tool calls are expected to yield new data since logs and metrics are absent and run_history is exhausted."
     },
     {
       "n": 27,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "DIAGNOSE: root cause analysis"
     },
     {
       "n": 28,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "VALIDATE: checking every citation in code"
     },
     {
       "n": 29,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "validator",
       "message": "15/15 citations verified, 0 claims removed, confidence=low"
     },
     {
       "n": 30,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_lineage -> EV-015",
       "tool": "get_lineage",
@@ -355,7 +355,7 @@
     },
     {
       "n": 31,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "get_lineage -> EV-015",
       "tool": "get_lineage",
@@ -373,25 +373,25 @@
     },
     {
       "n": 32,
-      "t_s": 0.03,
+      "t_s": 0.01,
       "kind": "stage",
       "message": "RECOMMEND: proposing a minimal, non-applied remediation"
     },
     {
       "n": 33,
-      "t_s": 0.03,
+      "t_s": 0.02,
       "kind": "note",
       "message": "diagnosis is weak: no target files read, the agent will not propose a change"
     },
     {
       "n": 34,
-      "t_s": 0.03,
+      "t_s": 0.02,
       "kind": "remediation_validator",
       "message": "action=escalate edits verified 0/0, dropped 0, complete=True, applied=False"
     },
     {
       "n": 35,
-      "t_s": 0.03,
+      "t_s": 0.02,
       "kind": "stage",
       "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }

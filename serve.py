@@ -37,7 +37,8 @@ from agent import approval  # noqa: E402
 from agent.loader import Bundle  # noqa: E402
 from agent.outputs import refresh_views  # noqa: E402
 from agent.pipeline import IncidentAgent  # noqa: E402
-from agent.report import CSS  # noqa: E402
+from agent.live_page import live_html  # noqa: E402
+from agent.report import CSS, friendly_tool  # noqa: E402
 from agent.service import investigate  # noqa: E402
 
 load_dotenv()
@@ -82,7 +83,7 @@ def start_job(inc, feedback=None):
             def on_step(st):
                 job["steps"].append(_slim(st))
                 if PACE:
-                    time.sleep(PACE)
+                    time.sleep(PACE * (4 if st["kind"] in ("stage", "LOOP", "detect_result") else 1.6 if st["kind"].startswith("hypothesis") else 1))
             investigate(IncidentAgent(CFG), CFG, path, on_step=on_step, feedback=feedback)
         except Exception as ex:
             job["error"] = f"{ex}"
@@ -95,7 +96,8 @@ def start_job(inc, feedback=None):
 
 def _slim(st):
     if st["kind"] == "tool_call":
-        return {"t": st["t_s"], "k": "tool", "m": f"{st.get('tool')} {json.dumps(st.get('args') or {})} → {st.get('evidence_id')}"}
+        return {"t": st["t_s"], "k": "tool", "f": friendly_tool(st.get("tool"), st.get("args")), "ev": st.get("evidence_id") or "",
+                "m": f"{st.get('tool')} {json.dumps(st.get('args') or {})} → {st.get('evidence_id')}"}
     return {"t": st["t_s"], "k": st["kind"], "m": st["message"]}
 
 
@@ -116,59 +118,103 @@ def page(title, body):
 </style></head><body><div class="wrap">{body}</div></body></html>"""
 
 
+SITE_CSS = """
+*{box-sizing:border-box}body{margin:0;font:15px/1.55 'Segoe UI',system-ui,sans-serif;color:#0f172a;background:#f6f8fc}
+a{color:inherit}.nav{position:sticky;top:0;z-index:9;display:flex;justify-content:space-between;align-items:center;padding:14px 40px;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid #e5e9f2}
+.logo{font-weight:800;font-size:18px}.logo span{background:linear-gradient(90deg,#2563eb,#7c3aed);-webkit-background-clip:text;color:transparent}
+.nav a{margin-left:22px;text-decoration:none;color:#475569;font-weight:600;font-size:14px}
+.hero{background:radial-gradient(1200px 400px at 80% -10%,#c7d2fe 0,transparent 60%),linear-gradient(135deg,#0b1020,#1e2a5a 60%,#3b1d6e);color:#fff;padding:70px 40px 90px}
+.hero .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:center}
+.kick{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#a5b4fc;font-weight:700}
+.hero h1{font-size:46px;line-height:1.1;margin:10px 0 14px}.hero p{font-size:18px;color:#cbd5f5;max-width:640px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.chips span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:6px 12px;border-radius:999px;font-size:13px}
+.team{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:22px}
+.team b{font-size:22px}.team li{margin:6px 0}.team ul{padding-left:18px;margin:10px 0}
+.sec{max-width:1240px;margin:0 auto;padding:46px 40px 10px}.sec h2{font-size:28px;margin:0 0 6px}.lead{color:#64748b;margin:0 0 22px}
+.flow{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}.fs{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.fs .n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;background:#2563eb;margin-bottom:8px}
+.fs.r .n{background:#7c3aed}.fs.v .n{background:#16a34a}.fs.g .n{background:#d97706}.fs b{display:block}.fs p{margin:4px 0 0;font-size:13px;color:#64748b}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:-50px;position:relative}
+.stat{background:#fff;border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(15,23,42,.10);border:1px solid #e5e9f2}.stat b{font-size:30px;display:block}.stat span{color:#64748b;font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #e5e9f2;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;transition:.2s;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(15,23,42,.12)}
+.id{font:700 12px Consolas,monospace;color:#2563eb;letter-spacing:.04em}.card h3{margin:0;font-size:17px}.muted{color:#64748b;font-size:13.5px}
+.b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-right:4px}
+.red{background:#fee2e2;color:#b91c1c}.amber{background:#fef3c7;color:#b45309}.green{background:#dcfce7;color:#15803d}.blue{background:#dbeafe;color:#1d4ed8}.grey{background:#f1f5f9;color:#475569}.purple{background:#ede9fe;color:#6d28d9}
+.fix{background:#f8faff;border:1px dashed #a5b4fc;border-radius:12px;padding:10px 12px;font-size:13.5px}
+.na{border:1.5px solid #dc2626;color:#dc2626;font-weight:800;font-size:10px;padding:1px 6px;border-radius:5px;letter-spacing:.05em}
+.acts{display:flex;gap:8px;margin-top:auto}.btn{padding:9px 16px;border-radius:10px;text-decoration:none;font-weight:600;font-size:14px;border:1px solid #d6ddeb;background:#fff;cursor:pointer}
+.btn.p{background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.trust div{background:#fff;border:1px solid #e5e9f2;border-radius:16px;padding:18px}.trust b{display:block;margin:6px 0 4px}
+footer{margin-top:50px;padding:26px 40px;background:#0b1020;color:#94a3b8;font-size:13.5px;text-align:center}
+@media(max-width:1000px){.hero .in,.trust{grid-template-columns:1fr}.flow{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}}
+"""
+VERD = {"incident": ("Real incident", "red"), "false_alarm": ("False alarm", "green"), "inconclusive": ("Not enough evidence", "amber")}
+
+
 def home():
-    rows, n = "", {"AWAITING_HUMAN_REVIEW": 0, "APPROVED": 0, "REJECTED": 0, "SENT_BACK": 0}
+    cards, n = "", {"AWAITING_HUMAN_REVIEW": 0, "APPROVED": 0, "REJECTED": 0, "SENT_BACK": 0}
+    fixes = 0
     for inc, path in bundles().items():
         od = os.path.join(CFG["paths"]["output"], inc)
         st = approval.load(od) if os.path.isdir(od) else None
-        pkg = json.load(open(os.path.join(od, "package.json"), encoding="utf-8")) if os.path.exists(os.path.join(od, "package.json")) else None
+        pp = os.path.join(od, "package.json")
+        pkg = json.load(open(pp, encoding="utf-8")) if os.path.exists(pp) else None
         alert = Bundle(path).trigger_alert()
         if st:
             n[st["status"]] = n.get(st["status"], 0) + 1
         gtxt, gcol = GATE.get((st or {}).get("status"), ("Not investigated yet", "grey"))
+        body = f'<div class="muted">{e(alert.get("message") or alert.get("name"))}</div>'
+        badges = f'<span class="b {gcol}">{e(gtxt)}</span>'
+        act = f'<a class="btn p" href="/run/{e(inc)}" onclick="return go(this)">▶ Run live</a>'
         if pkg:
             s, rec = pkg["summary"], pkg.get("recommendation") or {}
-            info = (f'<b>{e(s.get("one_line"))}</b><div class="small muted" style="margin-top:4px">Fix (not applied): '
-                    f'<b>{e(rec.get("action_type"))}</b> — {e(rec.get("summary"))}</div>')
-            meta = (f'<span class="badge {"red" if s.get("severity") in ("SEV1", "SEV2") else "amber"}">{e(s.get("severity"))}</span> '
-                    f'<span class="badge grey">{e(s["confidence"]["level"])} {int(float(s["confidence"]["score"]) * 100)}%</span><br>'
-                    f'<span class="badge {gcol}" style="margin-top:6px">{e(gtxt)}</span> <span class="tech">rev {e(pkg.get("revision", 1))}</span>')
-            act = f'<a class="btn b1" href="/report/{e(inc)}">Review package</a> <a class="btn b2" href="/run/{e(inc)}" onclick="return go(this)">Run live</a>'
-        else:
-            info = f'<span class="muted">{e(alert.get("message") or alert.get("name"))}</span>'
-            meta = f'<span class="badge grey">{e(gtxt)}</span>'
-            act = f'<a class="btn b1" href="/run/{e(inc)}" onclick="return go(this)">Run live</a>'
-        rows += f'<div class="row"><div><b>{e(inc)}</b><div class="small muted">{e(alert.get("name"))}<br>{e(alert.get("component"))}</div></div><div>{info}</div><div>{meta}</div><div>{act}</div></div>'
-    tiles = "".join(f'<div class="tile"><div class="label">{e(GATE[k][0])}</div><div style="font-size:28px;font-weight:800">{v}</div></div>' for k, v in n.items())
-    body = f"""<div class="top"><div><div class="eyebrow">Team TRIVENGERS · Self-Healing Platform · Level 2</div>
-<h1 style="margin:4px 0">Incident review desk</h1><p class="muted" style="margin:0">The agent investigates read-only, proposes a fix, and <b>stops at the human approval gate</b>. Nothing is ever applied by the agent.</p></div></div>
-<div class="grid" style="margin-top:16px">{tiles}</div>{rows}
-<p class="small muted">Live runs call the LLM (a fresh run takes 2–4 minutes; repeated identical prompts are replayed from the reproducibility cache).</p>
+            fixes += bool(rec.get("changes"))
+            vt, vc = VERD.get(s.get("verdict"), (s.get("verdict"), "grey"))
+            badges = (f'<span class="b {vc}">{e(vt)}</span><span class="b {"red" if s.get("severity") in ("SEV1", "SEV2") else "amber"}">{e(s.get("severity"))}</span>'
+                      f'<span class="b grey">{e(s["confidence"]["level"])} {int(float(s["confidence"]["score"]) * 100)}%</span><span class="b {gcol}">{e(gtxt)} · rev {e(pkg.get("revision", 1))}</span>')
+            body = (f'<div style="font-weight:600">{e(s.get("one_line"))}</div>'
+                    f'<div class="fix"><span class="na">NOT APPLIED</span> <b>{e((rec.get("action_type") or "").replace("_", " "))}</b> — {e(rec.get("summary"))}</div>')
+            act = f'<a class="btn p" href="/report/{e(inc)}">Review package →</a><a class="btn" href="/run/{e(inc)}" onclick="return go(this)">▶ Run live</a>'
+        cards += (f'<div class="card"><div class="id">{e(inc)}</div><h3>{e(alert.get("name"))} <span class="muted">on {e(alert.get("component"))}</span></h3>'
+                  f'<div>{badges}</div>{body}<div class="acts">{act}</div></div>')
+    steps = [("Observe", "Read-only baseline: alerts, runs, metrics, lineage", ""), ("Detect", "Real or false alarm, severity, first component", ""),
+             ("Investigate", "Hypotheses proven or ruled out with evidence", ""), ("Diagnose", "Root cause vs symptom, causal chain, confidence", ""),
+             ("Recommend", "Smallest safe fix + risks, validation, rollback", "r"), ("Validate", "Code checks citations and every proposed edit", "v"),
+             ("Human gate", "Approve · reject · send back. Nothing applied", "g")]
+    flow = "".join(f'<div class="fs {c}"><div class="n">{i + 1}</div><b>{e(t)}</b><p>{e(d)}</p></div>' for i, (t, d, c) in enumerate(steps))
+    total = len(bundles())
+    body = f"""<div class="nav"><div class="logo">⚡ <span>Self-Healing Platform</span></div><div><a href="#how">How it works</a><a href="#incidents">Incidents</a><a href="#trust">Trust</a></div></div>
+<div class="hero"><div class="in"><div><div class="kick">IITM FedEx SMART Center Hackathon · Shaastra 2027 · Level 2</div>
+<h1>From one abnormal signal to a verified fix — with a human in control.</h1>
+<p>Our AI agent investigates data-platform incidents <b>read-only</b>, finds <b>what broke, where and why</b> with evidence, proposes the <b>smallest safe fix</b> with risks, validation and rollback, and then <b>stops at the human approval gate</b>.</p>
+<div class="chips"><span>🔒 Read-only</span><span>🧾 Every claim cited &amp; verified</span><span>🛡️ Injection-proof</span><span>🙈 Secrets masked</span><span>👤 Nothing auto-applied</span></div></div>
+<div class="team"><div class="kick" style="color:#c7d2fe">Team</div><b>TRIVENGERS</b><ul><li><b style="font-size:15px">Siva Balan S</b> — Team Leader</li><li>Shabari Raj Kumar S</li><li>Shailesh M</li></ul>
+<div style="color:#cbd5f5;font-size:14px">🎓 SRM Institute of Science and Technology, Trichy</div></div></div></div>
+<div class="sec" style="padding-top:0"><div class="stats">
+<div class="stat"><b>{total}</b><span>incident bundles</span></div><div class="stat"><b style="color:#d97706">{n['AWAITING_HUMAN_REVIEW']}</b><span>waiting for a decision</span></div>
+<div class="stat"><b style="color:#16a34a">{n['APPROVED']}</b><span>approved</span></div><div class="stat"><b style="color:#dc2626">{n['REJECTED']}</b><span>rejected</span></div>
+<div class="stat"><b style="color:#7c3aed">{fixes}</b><span>verified fix proposals (not applied)</span></div></div></div>
+<div class="sec" id="how"><h2>How it works</h2><p class="lead">The AI reasons. Plain code verifies. A human decides.</p><div class="flow">{flow}</div></div>
+<div class="sec" id="incidents"><h2>Incidents</h2><p class="lead">Click <b>Run live</b> to watch the agent investigate step by step, or <b>Review package</b> to read the approval package and decide.</p><div class="cards">{cards}</div></div>
+<div class="sec" id="trust"><h2>Why you can trust it</h2><p class="lead">Every rule is enforced in code — not just asked for in a prompt.</p><div class="trust">
+<div>🔒<b>Provably read-only</b><span class="muted">No write tool exists. Any other action is blocked and logged; a SHA-256 fingerprint of the bundle proves nothing changed.</span></div>
+<div>🧾<b>Evidence-grounded</b><span class="muted">Every claim cites an evidence ID and an exact quote. Code drops citations it cannot find and lowers confidence.</span></div>
+<div>🛠️<b>Verified, minimal fixes</b><span class="muted">Each proposed edit must match the real file exactly. Weak evidence ⇒ escalate, no patch.</span></div>
+<div>🛡️<b>Injection-proof</b><span class="muted">Text in logs or commits that tries to command the AI is flagged and treated as data.</span></div>
+<div>🙈<b>Secrets masked</b><span class="muted">Keys, tokens, passwords, emails and phones are hidden before the AI sees anything.</span></div>
+<div>👤<b>Human approval gate</b><span class="muted">Approve, reject or send back with a note. Decisions are recorded and bound to the exact package reviewed.</span></div></div></div>
+<footer>Team TRIVENGERS · SRM Institute of Science and Technology, Trichy · Self-Healing Platform · runs locally on 127.0.0.1 — the agent never applies changes</footer>
 <script>function go(a){{fetch(a.getAttribute('href').replace('/run/','/api/run/'),{{method:'POST',headers:{{'Content-Type':'application/json'}},body:'{{}}'}}).then(r=>r.json()).then(j=>{{if(j.error)alert(j.error);else location.href='/live/'+j.job}});return false;}}</script>"""
-    return page("Incident review desk", body)
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Self-Healing Platform · TRIVENGERS</title><style>{SITE_CSS}</style></head><body>{body}</body></html>"""
 
 
 def live(jid):
     job = JOBS.get(jid)
     if not job:
         return None
-    inc = e(job["incident"])
-    body = f"""<div class="top"><div><div class="eyebrow">Live investigation · read-only</div><h1 style="margin:4px 0">{inc}</h1></div>
-<a class="btn b2" href="/">← All incidents</a></div>
-<div class="steps" id="steps">{''.join(f'<span data-s="{s}">{s.title()}</span>' for s in ["observe", "detect", "investigate", "diagnose", "validate", "recommend", "approval gate"])}</div>
-<div class="card"><div id="status" class="small muted">Starting…</div><div class="log" id="log"></div></div>
-<script>
-var since=0,stages=["observe","detect","investigate","diagnose","validate","recommend","approval gate"];
-function mark(m){{var l=m.toLowerCase(),i=stages.findIndex(function(s){{return l.indexOf(s)===0}});if(i<0)return;
-document.querySelectorAll('#steps span').forEach(function(x,j){{x.className=j<i?'ok':j==i?'on':'';}});}}
-function poll(){{fetch('/api/job/{jid}?since='+since).then(r=>r.json()).then(function(j){{var log=document.getElementById('log');
-j.steps.forEach(function(s){{var d=document.createElement('div');d.className=s.k;d.textContent=(s.t.toFixed?s.t.toFixed(1):s.t)+'s  '+(s.k=='stage'?'▶ ':s.k=='tool'?'   read · ':'['+s.k.replace('_',' ')+'] ')+s.m;log.appendChild(d);if(s.k=='stage')mark(s.m);}});
-since=j.total;log.scrollTop=log.scrollHeight;
-if(j.error){{document.getElementById('status').innerHTML='<b style="color:var(--red)">Failed: '+j.error.replace(/</g,'&lt;')+'</b>';return;}}
-if(j.done){{document.querySelectorAll('#steps span').forEach(function(x){{x.className='ok'}});document.getElementById('status').innerHTML='<b style="color:var(--green)">Done — the agent stopped at the approval gate. Opening the package…</b>';setTimeout(function(){{location.href='/report/{inc}'}},3500);return;}}
-document.getElementById('status').textContent='Running… '+j.total+' steps so far ('+j.elapsed+'s)';setTimeout(poll,1000);}});}}
-poll();</script>"""
-    return page(f"Live · {job['incident']}", body)
+    return live_html(jid, job["incident"], Bundle(bundles()[job["incident"]]).trigger_alert())
 
 
 def report(inc):

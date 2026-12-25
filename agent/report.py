@@ -6,6 +6,7 @@ report.py - human-friendly HTML views.
       clicking an incident opens its full report inside the same page (works offline / in any viewer).
 """
 import html
+import re
 import json
 
 VERDICT = {"incident": ("Real incident", "red"), "false_alarm": ("False alarm", "green"),
@@ -57,6 +58,8 @@ ul{margin:4px 0;padding-left:20px}
 .steps{list-style:none;padding:0;margin:0}.steps li{padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .steps .k{display:inline-block;min-width:118px;font-size:12px;font-weight:600}
 .tile,.card li,.card p{overflow-wrap:anywhere}
+.explain{background:var(--soft);border-left:3px solid var(--acc);border-radius:8px;padding:10px 14px;margin:8px 0;font-size:14px;display:grid;gap:6px}.explain ul{margin:4px 0 0 18px;padding:0}.explain q{color:var(--mut);font-style:italic}
+details.raw{margin:6px 0}details.raw>summary{font-size:13px;color:var(--acc);cursor:pointer}
 .diff{background:var(--bg);border-radius:8px;padding:10px 0;font:12.5px/1.5 Consolas,ui-monospace,monospace;overflow:auto;max-height:420px}
 .diff div{padding:0 12px;white-space:pre}.diff .add{background:var(--greenbg);color:var(--green)}.diff .del{background:var(--redbg);color:var(--red)}.diff .hunk{color:var(--acc)}
 .notapplied{display:inline-block;border:2px solid var(--red);color:var(--red);font-weight:800;letter-spacing:.06em;font-size:12px;padding:2px 10px;border-radius:6px;transform:rotate(-2deg)}
@@ -97,6 +100,84 @@ def friendly_tool(tool, a):
         "query_source_data": f"Sampled source data {a.get('file', '')}",
     }
     return m.get(tool, tool)
+
+
+PURPOSE = {
+    "list_bundle": "An inventory of every evidence file the incident bundle contains, so the agent knows what it can and cannot check.",
+    "read_file": "The exact content of a file (configuration, code or data) as it is right now.",
+    "search_logs": "Log lines matching a search, used to find errors, warnings and when they started.",
+    "search_all": "Every file searched for a phrase, to see where a name or error appears.",
+    "get_alerts": "All alerts that fired, so related alerts can be grouped and unrelated noise ignored.",
+    "get_metrics": "Measured numbers over time (row counts, error rates, freshness), showing when behaviour changed.",
+    "get_run_history": "Past runs of the job: which succeeded, which failed and when the pattern changed.",
+    "get_lineage": "The dependency map: what feeds this component and what it feeds, used to trace cause and impact.",
+    "git_log": "Recent code / configuration changes with author, time and message: the usual suspects for 'what changed?'.",
+    "git_show": "The exact lines a change added or removed (or a file at that version).",
+    "git_ls_files": "The list of files in the code repository.",
+    "search_past_incidents": "Similar incidents from the past and how they were resolved.",
+    "query_source_data": "A sample of the raw source data, to check whether the data itself is wrong.",
+}
+ERR_RX = re.compile(r"error|exception|fail|denied|forbidden|timeout|\b4\d\d\b|\b5\d\d\b", re.I)
+
+
+def _cite_map(p):
+    """EV id -> list of (where it is used, quote) across the package."""
+    out = {}
+    def add(refs, where):
+        for r in refs or []:
+            if isinstance(r, dict) and r.get("id"):
+                out.setdefault(r["id"], []).append((where, r.get("quote", "")))
+    dg, det, rec = p.get("diagnosis") or {}, p.get("detection") or {}, p.get("recommendation") or {}
+    add((dg.get("root_cause") or {}).get("evidence"), "Proves the root cause")
+    add((dg.get("symptom") or {}).get("evidence"), "Shows the symptom")
+    for c in dg.get("causal_chain") or []:
+        add(c.get("evidence"), f"Step {c.get('step')} of the cause → symptom chain ({c.get('component')})")
+    for t in dg.get("timeline") or []:
+        add(t.get("evidence"), f"Timeline: {t.get('time')}")
+    for h in dg.get("rejected_hypotheses") or []:
+        add(h.get("evidence"), f"Rules out {h.get('id')}: {str(h.get('statement', ''))[:70]}")
+    for h in (p.get("investigation") or {}).get("hypotheses") or []:
+        add(h.get("supporting"), f"Supports {h.get('id')}: {str(h.get('statement', ''))[:70]}")
+        add(h.get("refuting"), f"Contradicts {h.get('id')}: {str(h.get('statement', ''))[:70]}")
+    add(det.get("evidence"), "Decides real incident vs false alarm")
+    add(rec.get("evidence"), "Justifies the recommended fix")
+    for ch in rec.get("changes") or []:
+        if ch.get("evidence_id"):
+            out.setdefault(ch["evidence_id"], []).append(("Current content of the file the fix would change", ""))
+    return out
+
+
+def explain_evidence(x, uses):
+    """Plain-English explanation of one evidence item - computed by code from the evidence itself (no AI)."""
+    c = str(x.get("content") or "")
+    lines = [l for l in c.splitlines() if l.strip()]
+    t = x.get("tool")
+    errs = [l for l in lines if ERR_RX.search(l)]
+    if t in ("search_logs", "search_all"):
+        found = "No matching lines were found — which is itself useful (it rules something out)." if not lines or "no match" in c.lower() \
+            else f"{len(lines)} matching line(s) found; {len(errs)} of them mention an error or failure."
+    elif t == "get_run_history":
+        fails = sum(1 for l in lines if re.search(r"fail|error", l, re.I))
+        found = f"{len(lines)} run record(s); {fails} failed." + (" The failures are what the agent then explains." if fails else " No failures recorded.")
+    elif t == "git_log":
+        found = f"{sum(1 for l in lines if re.match(r'^[0-9a-f]{7,40}\b|^commit ', l))} change(s) listed; the most recent one is checked against the time the problem started."
+    elif t == "get_lineage":
+        down = next((l.split(':', 1)[1].strip() for l in lines if l.startswith("DOWNSTREAM")), "")
+        found = f"Downstream (affected if this breaks): {down or 'none'}."
+    elif t == "get_alerts":
+        found = f"{len(lines)} line(s) of alerts; the agent groups the related ones and marks the rest as noise."
+    else:
+        found = f"{len(lines)} line(s) of content" + (f"; {len(errs)} mention an error or failure." if errs else ".")
+    extra = []
+    if x.get("masked_items"):
+        extra.append("Secrets / personal data in it were hidden before the AI read it (" + ", ".join(m.replace("_", " ").lower() for m in x["masked_items"]) + ").")
+    if x.get("injection_flags"):
+        extra.append("It contains text that tries to give orders to the AI. That text was flagged and treated only as data — never obeyed.")
+    used = "".join(f'<li>{e(w)}{(" — <q>" + e(q[:140]) + "</q>") if q else ""}</li>' for w, q in uses[:6]) or \
+        "<li>Background context only — not cited in the final conclusion.</li>"
+    return (f'<div class="explain"><div><b>What this is:</b> {e(PURPOSE.get(t, "Evidence read by the agent."))}</div>'
+            f'<div><b>What it shows:</b> {e(found)} {e(" ".join(extra))}</div>'
+            f'<div><b>How the agent used it:</b><ul>{used}</ul></div></div>')
 
 
 def label_list(xs):
@@ -264,12 +345,15 @@ def build_report(p: dict, u: dict, trace: list | None = None, state: dict | None
         msg = friendly_tool(st.get("tool"), st.get("args")) + f' → {st.get("evidence_id")}' if st["kind"] == "tool_call" else st["message"]
         steps += f'<li><span class="k {col} badge">{e(k)}</span> {e(msg)} <span class="tech">{e(st["t_s"])}s</span></li>'
 
-    evs = ""
+    evs, cmap = "", _cite_map(p)
     for x in p["evidence"]:
         flags = (' <span class="badge amber">suspicious text flagged</span>' if x.get("injection_flags") else "") + \
                 (f' <span class="badge green">{e(", ".join(m.replace("_", " ").lower() for m in x["masked_items"]))} hidden</span>' if x.get("masked_items") else "")
-        evs += (f'<details class="ev" id="{e(x["id"])}"><summary><span><b>{e(x["id"])}</b> &nbsp;{e(friendly_tool(x["tool"], x["args"]))}{flags}</span></summary>'
-                f'<div class="tech">tool: {e(x["tool"])} · source: {e(x["source"])} · sha256: {e(x["sha256"])}</div><pre>{e(x["content"])}</pre></details>')
+        uses = cmap.get(x["id"], [])
+        why = ("Used to: " + "; ".join(dict.fromkeys(w.split(" (")[0].split(":")[0] for w, _ in uses))[:160]) if uses else "Background context (not cited in the conclusion)"
+        evs += (f'<details class="ev" id="{e(x["id"])}"><summary><span><b>{e(x["id"])}</b> &nbsp;{e(friendly_tool(x["tool"], x["args"]))}{flags}'
+                f'<span class="small muted" style="display:block;font-weight:400;margin-top:2px">{e(PURPOSE.get(x["tool"], ""))} <b>{e(why)}</b></span></span></summary>'
+                f'{explain_evidence(x, cmap.get(x["id"], []))}<details class="raw"><summary>Show raw evidence</summary><div class="tech">tool: {e(x["tool"])} · source: {e(x["source"])} · sha256: {e(x["sha256"])}</div><pre>{e(x["content"])}</pre></details></details>')
 
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(p['incident_id'])} report</title><style>{CSS}</style></head><body><div class="wrap">

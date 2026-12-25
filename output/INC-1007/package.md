@@ -117,7 +117,7 @@ Restore LB_TO_KG constant and check for 'lb' and 'lbs' units in to_kg function.
 - Usage: 5 LLM calls, 44237 tokens, 24 tool calls, models ['gemini-3.5-flash-lite', 'gemini-3.6-flash']
 
 ## 6. Human approval gate
-Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `eeb094b78a345b6c...`)
+Status: **AWAITING_HUMAN_REVIEW** (decision bound to package sha256 `888420cddcd39789...`)
 
 
 Evidence items (EV-###) with full content are in `package.json` and `report.html`.

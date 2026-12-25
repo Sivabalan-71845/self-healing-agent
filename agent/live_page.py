@@ -107,7 +107,7 @@ function card(cls,icon,h,d,tag,t){{var f=$('feed'),x=document.createElement('div
  x.innerHTML='<div class="i">'+icon+'</div><div><div class="h">'+h+'</div>'+(d?'<div class="d">'+d+'</div>':'')+'</div><div style="text-align:right">'+(tag?'<span class="tag">'+esc(tag)+'</span><br>':'')+'<span class="t">'+t+'s</span></div>';
  f.appendChild(x);f.scrollTop=f.scrollHeight}}
 function hyps(){{var h='';Object.keys(hy).forEach(function(k){{var o=hy[k];h+='<div class="hy '+o.s+'"><small>'+k+' · '+(o.s=='open'?'testing':o.s)+'</small>'+esc(o.t)+'</div>'}});$('hyps').innerHTML=h||'<div class="sub">None yet</div>';$('k-hy').textContent=Object.keys(hy).length}}
-function show(s){{var t=(+s.t).toFixed(1),m=s.m||'';
+var lastT=0;function show(s){{var t=(+s.t).toFixed(1),m=s.m||'';lastT=t;
  if(s.k=='stage'){{var i=stage(m);var S={stages_js};card('stage',i!=null?S[i][2]:'▶','<span style="font-size:16px">'+esc(i!=null?S[i][1]:m)+'</span>',esc(i!=null?S[i][3]:m),'',t);return}}
  if(s.k=='tool'){{ev++;$('k-ev').textContent=ev;card('', '📄','Reading evidence: '+esc(s.f),'',s.ev,t);return}}
  if(s.k=='hypothesis_opened'){{var id=m.split(':')[0];hy[id]={{t:m.slice(id.length+1).trim(),s:'open'}};hyps();card('hyp','💡','New hypothesis '+esc(id),esc(hy[id].t),'',t);return}}
@@ -122,7 +122,7 @@ function show(s){{var t=(+s.t).toFixed(1),m=s.m||'';
  if(s.k=='investigate_done'){{card('good','✔️','Enough evidence collected',esc(m.replace(/^[^:]*:\\s*/,'')),'',t);return}}
  if(s.k=='BLOCKED'||s.k=='ALERT'){{card('bad','⛔',esc(s.k=='BLOCKED'?'Blocked a non-read action':'Alert'),esc(m),'',t);return}}
  card('','ℹ️',esc(m),'','',t)}}
-function finish(){{done=true;document.querySelectorAll('.st').forEach(function(x){{x.className='st ok'}});$('prog').style.width='100%';
+function finish(){{done=true;$('clock').textContent=Math.round(lastT)+'s';document.querySelectorAll('.st').forEach(function(x){{x.className='st ok'}});$('prog').style.width='100%';
  $('pill').className='pill done';$('ptxt').textContent='Stopped at human gate';
  fetch('/files/{e(inc)}/package.json').then(function(r){{return r.json()}}).then(function(p){{var s=p.summary,r=p.recommendation||{{}};
   var V={{incident:'Real incident',false_alarm:'False alarm',inconclusive:'Not enough evidence'}};

@@ -1,32 +1,108 @@
-# Self-Healing Platform — Incident Intelligence & Remediation Agent (Level 1 + Level 2)
+# Self-Healing Platform — AI Incident Investigation & Remediation Agent
 
-**IITM FedEx SMART Center Hackathon · Shaastra 2027**
+**IITM FedEx SMART Center Hackathon · Shaastra 2027 · Level 1 + Level 2**
 
 **Team TRIVENGERS** — Siva Balan S (Team Leader), Shabari Raj Kumar S, Shailesh M · SRM Institute of Science and Technology, Trichy
 
-An AI agentic workflow that takes **one abnormal signal** from a data platform plus an **incident bundle**
-(alerts, logs, metrics, run history, config, lineage, git history, past incidents) and — with no human digging —
-works out **what** went wrong, **where**, and **why**, with a **confidence level** and **verified evidence** — then
-**recommends the smallest safe fix** (as a verified diff) with **risks, impact, validation and rollback**, and hands a
-complete **approval package** to a human.
+## 🌐 Live website: **https://self-healing-agent-9h3o.onrender.com**
 
-> The agent is an **advisor, never an operator**. It is **read-only** against everything it investigates, it has **no
-> write tool at all**, and it **always stops at the human approval gate**: approve · reject · send back for more investigation.
-> **Observe → Detect → Investigate → Diagnose → Recommend → Approval package → Human decision.**
-
-## ▶ Live demo (2 minutes)
-```bash
-python serve.py          # opens http://127.0.0.1:8765  — the "Incident review desk"
-```
-1. Pick an incident → **Run live** → watch every step stream in (tools called, hypotheses opened/confirmed/rejected, loops).
-2. The **approval package** opens: one-screen summary → **Recommended fix (diff, PROPOSED · NOT APPLIED)** → risks, impact, validation, rollback.
-3. Decide at the **human gate**: ✓ Approve · ✗ Reject · ↺ **Send back** with a note → the agent re-investigates using your note (new revision, old one archived).
-
-Step-by-step presenter notes: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md).
-
-Terminal-only alternative: `python run.py --incident incidents/INC-1007 --live` then `python approve.py INC-1007 --decision approve --reviewer "Name"`.
+> Open the link → pick an incident → click **▶ Run live** → watch the agent investigate with real Gemini calls →
+> read the approval package → decide **Approve / Reject / Send back**.
+> *Free hosting: if the site was idle, the first load can take ~1 minute to wake up.*
+> **If the website is down, everything is still in this repo** — see [“If the website does not open”](#-if-the-website-does-not-open).
 
 ---
+
+## 📌 What it does — in one minute
+
+A data platform raises **one abnormal signal** (an alert). Our agent receives that signal plus an **incident bundle**
+(alerts, logs, metrics, run history, config, dependency map, git history, past incidents) and:
+
+| Step | What happens | Who does it |
+|---|---|---|
+| 1. **Observe** | Collects first read-only evidence | AI agent (read-only tools) |
+| 2. **Detect** | Real incident or false alarm? How severe? | AI agent |
+| 3. **Investigate** | Forms hypotheses, proves or rules out each one with evidence | AI agent |
+| 4. **Diagnose** | Root cause vs symptom, cause → symptom chain, confidence | AI agent |
+| 5. **Validate** | Checks every citation against the real evidence; sets confidence | **Plain code** (not AI) |
+| 6. **Recommend** | Smallest safe fix (as a diff) + **risks, impact, validation, rollback** | AI agent, checked by code |
+| 7. **Human gate** | **Stops.** A human approves, rejects or sends it back | **Human** |
+
+**The agent never changes anything.** It has no write tool, every fix is marked **PROPOSED · NOT APPLIED**,
+and it always stops at the human approval gate.
+
+---
+
+## 🖥️ How the website works (with screenshots)
+
+**1. Home page** — the team, how it works, and the 8 incidents with their verdict and proposed fix.
+
+![Home page](docs/img/web_home.png)
+
+**2. Incident cards** — each shows verdict, severity, confidence, the decision status and the fix (**NOT APPLIED**).
+Click **▶ Run live** to watch an investigation, or **Review package** to read the result.
+
+![Incident cards](docs/img/web_incidents.png)
+
+**3. Live run** — the 7 steps light up as the agent works. The feed shows every evidence item it reads,
+every hypothesis it opens, confirms or rules out, and every time it goes back for more evidence.
+
+![Live run in progress](docs/img/web_live_running.png)
+
+**4. Finished** — the agent stops at the human gate and shows verdict, severity, confidence, root cause and the proposed fix.
+
+![Live run finished](docs/img/web_live_finished.png)
+
+**5. Approval package** — summary → root cause & causal chain → recommended fix as a diff → risks, impact,
+validation plan, rollback plan → the decision buttons.
+
+![Recommended fix](docs/img/fix_diff.png)
+![Human approval gate](docs/img/gate.png)
+
+**6. Evidence, explained in plain English** — every evidence item says what it is, what it shows and exactly how the
+agent used it (with the quoted line). These explanations are generated by code from the evidence itself, not by the AI.
+
+![Evidence explanations](docs/img/web_evidence.png)
+
+---
+
+## 🧭 If the website does not open
+
+Everything the judges need is already **in this repository** — no website needed:
+
+| What | Where |
+|---|---|
+| Approval package for each incident (readable) | [`output/INC-1001/package.md`](output/INC-1001/package.md) … `output/INC-1008/package.md` |
+| Full visual report for each incident | `output/<incident>/report.html` (download and open in a browser) |
+| Proposed fix (diff, never applied) | `output/<incident>/proposed.patch` |
+| Human decision record | `output/<incident>/approval.json` |
+| Reasoning trace (every step and tool call) | `output/<incident>/trace.json` |
+| Score on all 8 incidents | [`output/EVALUATION.md`](output/EVALUATION.md) |
+| AI usage declaration (calls, tokens) | [`USAGE_DECLARATION.md`](USAGE_DECLARATION.md) |
+| Design document | [`docs/design.md`](docs/design.md) |
+| Presentation | [`docs/TRIVENGERS_Self_Healing_Platform.pptx`](docs/TRIVENGERS_Self_Healing_Platform.pptx) |
+| Demo script | [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) |
+
+**Run the same website on your own computer (2 minutes):**
+```bash
+git clone https://github.com/Sivabalan-71845/self-healing-agent
+cd self-healing-agent
+pip install -r requirements.txt
+echo GEMINI_API_KEY=your_key_here > .env     # free key from https://aistudio.google.com
+python serve.py                              # opens http://127.0.0.1:8765
+```
+Or with Docker: `docker build -t self-healing-agent . && docker run --rm -p 8765:8765 --env-file .env self-healing-agent`
+
+---
+
+## ✅ Results on 8 practice incidents
+
+**Verdict 8/8 · root-cause class 8/8 · recommended action 8/8 · read-only 8/8 · nothing applied 8/8 · secret leaks 0**
+(details: [`output/EVALUATION.md`](output/EVALUATION.md) and [section 7](#7-practice-results-8-incidents-outputevaluationmd)).
+
+---
+
+# Technical details
 
 ## 1. One-command setup & run
 
@@ -36,7 +112,7 @@ Terminal-only alternative: `python run.py --incident incidents/INC-1007 --live` 
 # Linux / macOS / Git-Bash
 ./setup.sh
 # Docker
-docker build -t self-healing-agent . && docker run --rm --env-file .env -v "$PWD/output:/app/output" self-healing-agent
+docker build -t self-healing-agent . && docker run --rm --env-file .env -v "$PWD/output:/app/output" self-healing-agent python run.py --all
 ```
 First run creates `.env` from `.env.example` — paste your `GEMINI_API_KEY` (free from Google AI Studio). `.env` is git-ignored.
 

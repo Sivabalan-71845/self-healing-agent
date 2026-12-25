@@ -45,7 +45,9 @@ def investigate(agent, cfg, bundle_path, on_step=None, feedback=None):
         elif state["status"] in ("APPROVED", "REJECTED"):
             approval.archive_revision(od, state["revision"])
             revision = state["revision"] + 1
-        else:
+        else:                          # re-running the SAME open revision: keep the note that produced it
             revision = state.get("revision", 1)
+            if not feedback and revision > 1:
+                feedback = approval.last_feedback(state)
     r = agent.run(bundle_path, feedback=feedback or "", on_step=on_step, revision=revision)
     return r, write_all(r, cfg)

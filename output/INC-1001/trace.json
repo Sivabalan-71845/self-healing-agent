@@ -37,13 +37,13 @@
       "evidence_id": "EV-002",
       "reason": "baseline observation",
       "chars": 816,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 5,
-      "t_s": 0.01,
+      "t_s": 0.0,
       "kind": "tool_call",
       "message": "get_run_history -> EV-003",
       "tool": "get_run_history",
@@ -53,7 +53,7 @@
       "evidence_id": "EV-003",
       "reason": "baseline observation",
       "chars": 1454,
-      "ms": 2,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
@@ -67,7 +67,7 @@
       "evidence_id": "EV-004",
       "reason": "baseline observation",
       "chars": 626,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
@@ -114,7 +114,7 @@
     },
     {
       "n": 11,
-      "t_s": 0.02,
+      "t_s": 0.01,
       "kind": "tool_call",
       "message": "search_logs -> EV-006",
       "tool": "search_logs",
@@ -124,13 +124,13 @@
       "evidence_id": "EV-006",
       "reason": "playbook: [sql_transformation_error] SQL errors",
       "chars": 1876,
-      "ms": 6,
+      "ms": 3,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 12,
-      "t_s": 0.08,
+      "t_s": 0.06,
       "kind": "tool_call",
       "message": "git_log -> EV-007",
       "tool": "git_log",
@@ -140,13 +140,13 @@
       "evidence_id": "EV-007",
       "reason": "playbook: [sql_transformation_error] recent SQL changes",
       "chars": 1021,
-      "ms": 65,
+      "ms": 52,
       "masked": [],
       "injection_flags": 1
     },
     {
       "n": 13,
-      "t_s": 0.08,
+      "t_s": 0.06,
       "kind": "tool_call",
       "message": "get_metrics -> EV-008",
       "tool": "get_metrics",
@@ -162,7 +162,7 @@
     },
     {
       "n": 14,
-      "t_s": 0.08,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "get_run_history -> EV-009",
       "tool": "get_run_history",
@@ -178,7 +178,7 @@
     },
     {
       "n": 15,
-      "t_s": 0.09,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "get_run_history -> EV-010",
       "tool": "get_run_history",
@@ -194,7 +194,7 @@
     },
     {
       "n": 16,
-      "t_s": 0.09,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "get_lineage -> EV-011",
       "tool": "get_lineage",
@@ -212,7 +212,7 @@
     },
     {
       "n": 17,
-      "t_s": 0.09,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "search_logs -> EV-012",
       "tool": "search_logs",
@@ -222,13 +222,13 @@
       "evidence_id": "EV-012",
       "reason": "playbook: [data_pipeline_failure] job errors",
       "chars": 1762,
-      "ms": 4,
+      "ms": 3,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 18,
-      "t_s": 0.09,
+      "t_s": 0.07,
       "kind": "tool_call",
       "message": "list_bundle -> EV-001",
       "tool": "list_bundle",
@@ -236,13 +236,13 @@
       "evidence_id": "EV-001",
       "reason": "playbook: [generic] know what evidence exists",
       "chars": 401,
-      "ms": 1,
+      "ms": 0,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 19,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "search_logs -> EV-013",
       "tool": "search_logs",
@@ -258,7 +258,7 @@
     },
     {
       "n": 20,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "search_past_incidents -> EV-014",
       "tool": "search_past_incidents",
@@ -274,13 +274,13 @@
     },
     {
       "n": 21,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "stage",
       "message": "INVESTIGATE round 1"
     },
     {
       "n": 22,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
       "message": "H1: Producer field rename from customer_id to cust_id in orders_extractor broke downstream stg_orders transformation model.",
       "hypothesis": "H1",
@@ -289,7 +289,7 @@
     },
     {
       "n": 23,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "hypothesis_confirmed",
       "message": "H1 confirmed: orders_extractor was changed to emit cust_id instead of customer_id, causing dbt run for stg_orders to fail with Unrecognized name: customer_id.",
       "hypothesis": "H1",
@@ -302,7 +302,7 @@
     },
     {
       "n": 24,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
       "message": "H2: Airflow worker CPU spike on worker-3 caused pipeline execution failure.",
       "hypothesis": "H2",
@@ -311,7 +311,7 @@
     },
     {
       "n": 25,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "hypothesis_rejected",
       "message": "H2 rejected: Airflow worker CPU high warning was caused by an expected backfill job, while dbt model failed due to an explicit SQL column name error.",
       "hypothesis": "H2",
@@ -323,7 +323,7 @@
     },
     {
       "n": 26,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "hypothesis_opened",
       "message": "H3: Reverting producer rename vs updating stg_orders model depending on other consumers of raw.orders.",
       "hypothesis": "H3",
@@ -332,13 +332,13 @@
     },
     {
       "n": 27,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "LOOP",
       "message": "investigate -> investigate (round 1): Addressing reviewer feedback to verify all downstream consumers of raw.orders and determine if producer rename should be reverted or downstream model updated."
     },
     {
       "n": 28,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "get_lineage -> EV-015",
       "tool": "get_lineage",
@@ -356,7 +356,7 @@
     },
     {
       "n": 29,
-      "t_s": 0.1,
+      "t_s": 0.08,
       "kind": "tool_call",
       "message": "search_all -> EV-016",
       "tool": "search_all",
@@ -372,7 +372,7 @@
     },
     {
       "n": 30,
-      "t_s": 0.16,
+      "t_s": 0.14,
       "kind": "tool_call",
       "message": "git_show -> EV-017",
       "tool": "git_show",
@@ -382,13 +382,13 @@
       "evidence_id": "EV-017",
       "reason": "H1: Inspect full changes in commit ef196879e49efe430431d9e5d7d1416a55426f03.",
       "chars": 889,
-      "ms": 59,
+      "ms": 52,
       "masked": [],
       "injection_flags": 1
     },
     {
       "n": 31,
-      "t_s": 0.16,
+      "t_s": 0.14,
       "kind": "tool_call",
       "message": "read_file -> EV-018",
       "tool": "read_file",
@@ -400,13 +400,13 @@
       "evidence_id": "EV-018",
       "reason": "H1: Examine stg_orders model SQL to verify column mapping and references.",
       "chars": 176,
-      "ms": 0,
+      "ms": 1,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 32,
-      "t_s": 0.16,
+      "t_s": 0.14,
       "kind": "tool_call",
       "message": "read_file -> EV-019",
       "tool": "read_file",
@@ -424,19 +424,19 @@
     },
     {
       "n": 33,
-      "t_s": 0.16,
+      "t_s": 0.14,
       "kind": "stage",
       "message": "INVESTIGATE round 2"
     },
     {
       "n": 34,
-      "t_s": 0.16,
+      "t_s": 0.14,
       "kind": "LOOP",
       "message": "investigate -> investigate (round 2): Need to check repository files via git tools to analyze all consumers of raw.orders and evaluate whether producer rename should be reverted or mapped."
     },
     {
       "n": 35,
-      "t_s": 0.23,
+      "t_s": 0.2,
       "kind": "tool_call",
       "message": "git_ls_files -> EV-020",
       "tool": "git_ls_files",
@@ -446,13 +446,13 @@
       "evidence_id": "EV-020",
       "reason": "H3: List all files in repository to find all models and consumers referencing raw.orders or customer_id/cust_id.",
       "chars": 95,
-      "ms": 65,
+      "ms": 58,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 36,
-      "t_s": 0.29,
+      "t_s": 0.25,
       "kind": "tool_call",
       "message": "git_show -> EV-021",
       "tool": "git_show",
@@ -463,25 +463,25 @@
       "evidence_id": "EV-021",
       "reason": "H3: Check producer implementation to determine how upstream v3 API payload is parsed.",
       "chars": 97,
-      "ms": 54,
+      "ms": 57,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 37,
-      "t_s": 0.29,
+      "t_s": 0.25,
       "kind": "stage",
       "message": "INVESTIGATE round 3"
     },
     {
       "n": 38,
-      "t_s": 0.29,
+      "t_s": 0.25,
       "kind": "LOOP",
       "message": "investigate -> investigate (round 3): Checking contents of models/staging/stg_orders.sql and models/marts/fct_daily_revenue.sql to complete reviewer check on consumer impacts."
     },
     {
       "n": 39,
-      "t_s": 0.34,
+      "t_s": 0.31,
       "kind": "tool_call",
       "message": "git_show -> EV-022",
       "tool": "git_show",
@@ -492,13 +492,13 @@
       "evidence_id": "EV-022",
       "reason": "H3: Read the SQL model definition for stg_orders to verify column names referenced.",
       "chars": 172,
-      "ms": 53,
+      "ms": 54,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 40,
-      "t_s": 0.4,
+      "t_s": 0.36,
       "kind": "tool_call",
       "message": "git_show -> EV-023",
       "tool": "git_show",
@@ -509,31 +509,31 @@
       "evidence_id": "EV-023",
       "reason": "H3: Read the SQL model definition for fct_daily_revenue to check downstream column usage.",
       "chars": 97,
-      "ms": 58,
+      "ms": 54,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 41,
-      "t_s": 0.4,
+      "t_s": 0.36,
       "kind": "stage",
       "message": "DIAGNOSE: root cause analysis"
     },
     {
       "n": 42,
-      "t_s": 0.4,
+      "t_s": 0.36,
       "kind": "stage",
       "message": "VALIDATE: checking every citation in code"
     },
     {
       "n": 43,
-      "t_s": 0.4,
+      "t_s": 0.37,
       "kind": "validator",
       "message": "28/28 citations verified, 0 claims removed, confidence=high"
     },
     {
       "n": 44,
-      "t_s": 0.4,
+      "t_s": 0.37,
       "kind": "tool_call",
       "message": "get_lineage -> EV-024",
       "tool": "get_lineage",
@@ -551,7 +551,7 @@
     },
     {
       "n": 45,
-      "t_s": 0.4,
+      "t_s": 0.37,
       "kind": "tool_call",
       "message": "get_lineage -> EV-025",
       "tool": "get_lineage",
@@ -569,13 +569,13 @@
     },
     {
       "n": 46,
-      "t_s": 0.4,
+      "t_s": 0.37,
       "kind": "stage",
       "message": "RECOMMEND: proposing a minimal, non-applied remediation"
     },
     {
       "n": 47,
-      "t_s": 0.57,
+      "t_s": 0.53,
       "kind": "tool_call",
       "message": "git_show -> EV-021",
       "tool": "git_show",
@@ -586,13 +586,13 @@
       "evidence_id": "EV-021",
       "reason": "read current content of remediation target",
       "chars": 97,
-      "ms": 54,
+      "ms": 49,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 48,
-      "t_s": 0.68,
+      "t_s": 0.64,
       "kind": "tool_call",
       "message": "git_show -> EV-022",
       "tool": "git_show",
@@ -603,13 +603,13 @@
       "evidence_id": "EV-022",
       "reason": "read current content of remediation target",
       "chars": 172,
-      "ms": 52,
+      "ms": 49,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 49,
-      "t_s": 0.78,
+      "t_s": 0.75,
       "kind": "tool_call",
       "message": "git_show -> EV-023",
       "tool": "git_show",
@@ -620,13 +620,13 @@
       "evidence_id": "EV-023",
       "reason": "read current content of remediation target",
       "chars": 97,
-      "ms": 50,
+      "ms": 56,
       "masked": [],
       "injection_flags": 0
     },
     {
       "n": 50,
-      "t_s": 0.78,
+      "t_s": 0.75,
       "kind": "tool_call",
       "message": "read_file -> EV-026",
       "tool": "read_file",
@@ -643,19 +643,19 @@
     },
     {
       "n": 51,
-      "t_s": 0.78,
+      "t_s": 0.75,
       "kind": "targets",
       "message": "remediation target files: ['ingestion/orders_extractor.py', 'models/staging/stg_orders.sql', 'models/marts/fct_daily_revenue.sql', 'config/dbt_sources.yml']"
     },
     {
       "n": 52,
-      "t_s": 0.78,
+      "t_s": 0.75,
       "kind": "remediation_validator",
       "message": "action=code_change edits verified 2/2, dropped 0, complete=True, applied=False"
     },
     {
       "n": 53,
-      "t_s": 0.79,
+      "t_s": 0.76,
       "kind": "stage",
       "message": "APPROVAL GATE: package ready - agent stops here, nothing applied"
     }
